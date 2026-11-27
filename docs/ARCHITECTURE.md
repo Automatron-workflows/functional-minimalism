@@ -35,7 +35,7 @@ flowchart TD
 
 The landing page is a demonstration layer, not part of the harness runtime.
 
-- **Recorded mode** reads `demo/runs/index.json`, four run JSON files and their rendered screenshots. Each run stores the model, prompt, first-draft HTML, harness-pass HTML and rendered screenshots. The page shows four equal cards under one shared Before and After control.
+- **Recorded mode** reads `demo/runs/index.json`, four run JSON files and their rendered screenshots. Each run stores the model, prompt, first-draft HTML, harness-pass HTML and rendered screenshots. The page shows four equal cards under one shared Before and After control. Selecting a recorded card renders the same stored HTML at 1280 by 800 in a sandboxed modal; the shared control stays authoritative.
 - **First draft** is a single provider call with a neutral output contract and the invoice fixture. It receives no brief, design pack or Functional Minimalism rules.
 - **Harness pass** is a second call with the same model. It receives the Atelier compact brief from `composeBrief`, invoice task guidance, the explicit Atelier visual system, the approved component gallery and a content-only outline of the first draft. CSS is deliberately omitted so the pass rebuilds composition instead of copying the draft.
 - **Approved gallery** is `gallery/templates.json`: manually reviewed HTML/CSS components with approval, provenance and MIT license. The live pass includes it; the hosted `/gallery/` page renders it. A downloaded proposal must be reviewed before it is merged.

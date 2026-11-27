@@ -57,6 +57,16 @@ test('each recorded model has a before and after card',()=>{
  assert.ok(!html.includes('Four free and open models'),'the recorded set includes a frontier reference, not only free models');
 });
 
+test('recorded designs can be inspected at full size',()=>{
+ assert.match(html,/id="viewer"/);
+ assert.match(html,/id="viewer-frame"/);
+ assert.match(html,/data-viewer-side="before"/);
+ assert.match(lab,/function openViewer/);
+ assert.match(lab,/function renderViewer/);
+ assert.match(lab,/button\.card-view/);
+ assert.match(css,/button\.card-view/);
+});
+
 test('the prompt lab keeps provider keys out of the repository',()=>{
  assert.match(html,/type="password"/);
  assert.match(html,/Remember on this device/);

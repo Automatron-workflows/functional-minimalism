@@ -1,7 +1,7 @@
 // Four recorded or live designs. Before is the model's first draft. After is the
 // same model with the Functional Minimalism brief, Atelier system and gallery.
-import {PROVIDERS,buildBaselineMessages,buildHarnessMessages,contentOnlyHTML,extractHTML,sanitizeHTML,requestProvider,listProviderModels} from '../src/lab.mjs?v=2026-11-27-1';
-import {composeBrief,validatePack,validateContract} from '../src/core.mjs?v=2026-11-27-1';
+import {PROVIDERS,buildBaselineMessages,buildHarnessMessages,contentOnlyHTML,extractHTML,sanitizeHTML,requestProvider,listProviderModels} from '../src/lab.mjs?v=2026-11-27-3';
+import {composeBrief,validatePack,validateContract} from '../src/core.mjs?v=2026-11-27-3';
 
 const $=(selector,root=document)=>root.querySelector(selector);
 const $$=(selector,root=document)=>[...root.querySelectorAll(selector)];
@@ -9,11 +9,12 @@ const fmtDate=value=>{if(!value)return'Date not recorded';const date=new Date(va
 const truncate=(value,length=110)=>{const text=String(value??'').replace(/\s+/g,' ').trim();return text.length>length?`${text.slice(0,length-1)}…`:text;};
 const emptyMemory={schema:'design-harness.memory/1',decisions:[]};
 const STORE_KEY='functional-minimalism.lab.connection.v1';
-const state={prompt:'',busy:false,connection:null,connector:null,abort:null,results:new Map(),targets:[],liveCards:new Map()};
+const state={prompt:'',busy:false,connection:null,connector:null,abort:null,results:new Map(),targets:[],liveCards:new Map(),side:'after',viewer:null};
 let data=null;
 
 const prompt=$('#prompt'),grid=$('#models-grid'),runButton=$('#run'),runLabel=$('#run-label'),runStatus=$('#run-status'),liveModel=$('#live-model'),headerConnect=$('#header-connect'),showRecordedButton=$('#show-recorded'),recordedNote=$('#recorded-note');
 const connectorNote=$('#connector-note'),noConnectorNote=$('#no-connector-note');
+const viewer=$('#viewer'),viewerFrame=$('#viewer-frame'),viewerTitle=$('#viewer-title'),viewerMeta=$('#viewer-meta'),viewerStage=$('#viewer-stage');
 const cardUpdaters=new WeakMap();
 const RECORDED_NOTE='Recorded 18 November 2026 · actual model output · via OpenCode Go';
 const startSide=()=>new URLSearchParams(location.search).get('view')==='before'?'before':'after';
@@ -94,11 +95,14 @@ function switchButtons(card,side){
  cardUpdaters.get(card)?.(side);
 }
 function setAllSides(side,{sync=true}={}){
+ state.side=side;
  for(const card of $$('.model-card'))switchButtons(card,side);
  for(const button of $$('[data-all-side]'))button.setAttribute('aria-pressed',String(button.dataset.allSide===side));
+ for(const button of $$('[data-viewer-side]'))button.setAttribute('aria-pressed',String(button.dataset.viewerSide===side));
+ if(viewer.open)renderViewer();
  if(sync){try{const url=new URL(location.href);url.searchParams.set('view',side);history.replaceState(null,'',url);}catch{}}
 }
-function cardShell(label,meta){
+function cardShell(label,meta,{openable=false}={}){
  const card=document.createElement('article');card.className='model-card';card.dataset.side='after';
  const head=document.createElement('header');head.className='card-head';
  const identity=document.createElement('div');
@@ -107,7 +111,8 @@ function cardShell(label,meta){
  identity.append(title,subtitle);
  const stateLabel=document.createElement('span');stateLabel.className='card-state';stateLabel.textContent='After';
  head.append(identity,stateLabel);
- const view=document.createElement('div');view.className='card-view';
+ const view=document.createElement(openable?'button':'div');view.className='card-view';
+ if(openable){view.type='button';view.title='Open at full size';view.setAttribute('aria-label',`Open ${label} comparison`);view.setAttribute('aria-haspopup','dialog');}
  card.append(head,view);
  return {card,view};
 }
@@ -122,11 +127,12 @@ function renderRecordedCards(){
   const run=data.runs.find(item=>item.model.id===model.id);
   if(!run)continue;
   count+=1;
-  const {card,view}=cardShell(model.label,model.free?'Free':model.via??'Open model');
+  const {card,view}=cardShell(model.label,model.free?'Free':model.via??'Open model',{openable:true});
   for(const side of ['before','after']){
    const image=document.createElement('img');image.className=`card-shot ${side}`;image.src=run.conditions[side].screenshot;image.alt=side==='before'?`${model.label} first draft`:`${model.label} with the harness`;image.loading='lazy';
    view.append(image);
   }
+  view.addEventListener('click',()=>openViewer({run,model}));
   cardUpdaters.delete(card);
   grid.append(card);
  }
@@ -179,6 +185,26 @@ function scaleCardFrames(){
   const view=frame.closest('.card-view');if(!view)continue;
   frame.style.transform=`scale(${Math.max(.1,(view.clientWidth-12)/1280)})`;
  }
+}
+function openViewer({run,model}){
+ if(!viewer||!run)return;
+ state.viewer={run,model};
+ if(!viewer.open)viewer.showModal();
+ renderViewer();
+}
+function renderViewer(){
+ if(!state.viewer)return;
+ const {run,model}=state.viewer,side=state.side;
+ viewerTitle.textContent=model.label;
+ viewerMeta.textContent=`${side==='after'?'With harness':'First draft'} · Recorded 18 November 2026 · actual model output`;
+ viewerFrame.title=`${model.label} ${side==='after'?'with the harness':'first draft'}`;
+ const html=run.conditions[side].html;
+ if(viewerFrame.srcdoc!==html)viewerFrame.srcdoc=html;
+ scaleViewer();
+}
+function scaleViewer(){
+ if(!viewer.open)return;
+ viewerFrame.style.transform=`scale(${Math.max(.1,(viewerStage.clientWidth-12)/1280)})`;
 }
 
 function genericBrief(promptText){
@@ -342,6 +368,20 @@ function runSelfTest(){
   check('after switch reaches every card',cards.every(card=>card.dataset.side==='after')&&cards.every(card=>card.querySelector('.card-state').textContent==='After'));
  }
  check('recorded provenance is visible',/Recorded 18 November 2026/.test($('#recorded-note')?.textContent??''));
+ const openButton=cards[0]?.querySelector('button.card-view');
+ if(openButton){
+  openButton.click();
+  check('recorded run opens at full size',viewer.open&&viewerTitle.textContent==='Beam');
+  check('viewer renders the recorded run',/North Studio/.test(viewerFrame.srcdoc));
+  const viewBefore=document.querySelector('[data-viewer-side="before"]'),viewAfter=document.querySelector('[data-viewer-side="after"]');
+  if(viewBefore&&viewAfter){
+   viewBefore.click();
+   check('viewer switch stays in sync',/First draft/.test(viewerMeta.textContent)&&cards.every(card=>card.dataset.side==='before'));
+   viewAfter.click();
+  }
+  viewer.querySelector('[data-close]').click();
+  check('viewer closes',!viewer.open);
+ }
  const passed=results.filter(result=>result.pass).length,failed=results.length-passed;
  const output=document.createElement('script');output.id='lab-test-results';output.type='application/json';output.textContent=JSON.stringify({width:innerWidth,passed,failed,results});document.body.append(output);
  if(failed)document.documentElement.dataset.labTest='fail';
@@ -353,12 +393,14 @@ function wire(){
  for(const button of $$('[data-open]'))button.addEventListener('click',()=>openDialog(button.dataset.open));
  for(const button of $$('[data-close]'))button.addEventListener('click',()=>closeDialog(button.closest('dialog')));
  for(const button of $$('[data-all-side]'))button.addEventListener('click',()=>setAllSides(button.dataset.allSide));
+ for(const button of $$('[data-viewer-side]'))button.addEventListener('click',()=>setAllSides(button.dataset.viewerSide));
  for(const dialog of $$('dialog'))dialog.addEventListener('click',event=>{if(event.target===dialog)closeDialog(dialog);});
+ viewer.addEventListener('close',()=>{state.viewer=null;});
  $('#provider').addEventListener('change',syncProviderFields);
  $('#connect-button').addEventListener('click',connectProvider);
  $('#disconnect-button').addEventListener('click',disconnectProvider);
  showRecordedButton.addEventListener('click',()=>{state.results=new Map();renderRecordedCards();runStatus.textContent='Recorded designs restored.';});
- window.addEventListener('resize',scaleCardFrames);
+ window.addEventListener('resize',()=>{scaleCardFrames();scaleViewer();});
  const info=$('#info'),details=$('#demo-details');
  const setInfo=open=>{details.hidden=!open;info.setAttribute('aria-expanded',String(open));};
  info.addEventListener('click',()=>setInfo(details.hidden));

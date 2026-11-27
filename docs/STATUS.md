@@ -6,7 +6,7 @@ The original product plan remains a proposal. This file tracks the implemented s
 | --- | --- |
 | Functional minimalism guidance with Dieter Rams reference | Implemented; human review guidance |
 | One-command first-screen setup and doctor | Implemented; compact brief by default |
-| Functional Minimalism brand, four model cards with one shared before/after control, live prompt lab, approved component gallery and setup panel | Implemented; source served in Chromium at 390px and 1440px |
+| Functional Minimalism brand, four model cards with one shared before/after control and a full-size viewer, live prompt lab, approved component gallery and setup panel | Implemented; source served in Chromium at 390px and 1440px |
 | Versioned packs, semantic tokens, alias validation | Implemented |
 | Eleven mapped HTML reference components | Implemented |
 | Pack composition patterns and contract binding | Implemented; document review and manual comparison |
@@ -22,7 +22,7 @@ The original product plan remains a proposal. This file tracks the implemented s
 | React stack adapters | 13 context adapters; manifest/config detection, explicit UI selection, brief composition and drift checks |
 | React version/build compatibility matrix | Not run; adapters do not certify installed API compatibility |
 | Four recorded model runs, three interactive fixture flows and static build | Implemented; direct starter brief copy/download added; four equal cards |
-| Local Chrome behavioral verification runner | Actual-width iframe runner implemented; GitHub CI passes 26 workshop and 6 prompt-lab assertions each at 390px and 1440px |
+| Local Chrome behavioral verification runner | Actual-width iframe runner implemented; GitHub CI passes 26 workshop and 10 prompt-lab assertions each at 390px and 1440px |
 | Live Figma / Code Connect importer | Pending |
 | Alps design pack | Pending actual source |
 | Harness runtime model calls | None; the optional prompt lab uses a host free connector or the provider a visitor connects |

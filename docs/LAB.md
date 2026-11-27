@@ -10,7 +10,8 @@ The lab shows one prompt through four models, with and without the design harnes
    - **Before** is that model's first draft, with no harness context.
    - **After** is the same model applying the Atelier visual system, the invoice fixture, the approved component gallery and the compact brief.
 4. The four recorded cards (Beam, Claude Haiku 5.5, LongCat 2.5, Qwen 3.8 Flash) are available without a key. The line above the grid names the recording date, states that these are actual model output and names the OpenCode Go gateway. A `?view=before` link opens the first drafts directly.
-5. Live generation replaces the recorded cards and the line becomes **Live · provider · date**. The recorded set can be restored without losing the key.
+5. Select a recorded card to open the same run at 1280 by 800 in a sandboxed modal. The modal switch stays in sync with the page, and Escape or the close control returns focus to the card.
+6. Live generation replaces the recorded cards and the line becomes **Live · provider · date**. The recorded set can be restored without losing the key.
 
 The harness pass receives a content-only outline of the draft, not its CSS, so it rebuilds composition instead of copying it.
 

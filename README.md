@@ -89,7 +89,7 @@ npm run build
 npm run dev
 ```
 
-Open **http://127.0.0.1:4178/demo/**. The page starts with a prefilled invoice prompt and four real model results. Each card is one model: **Before** is its own first draft; **After** is the same model with the Functional Minimalism brief, the Atelier visual system, the invoice fixture and the approved component gallery. Use the Before/After control on any card.
+Open **http://127.0.0.1:4178/demo/**. The page starts with a prefilled invoice prompt and four real model results recorded on 18 November 2026. Each card is one model: **Before** is its own first draft; **After** is the same model with the Functional Minimalism brief, the Atelier visual system, the invoice fixture and the approved component gallery. Use the shared Before/After control to flip all four cards. The provenance line separates recorded output from a live run.
 
 Write your own prompt and generate four designs, one per model. If the host configured the free connector, no key is needed. Otherwise connect an OpenRouter key; keys stay in this browser and are sent only to the provider. No real payment occurs. Set up gives the exact commands and downloadable source.
 

@@ -34,8 +34,8 @@ Both are Automatron projects. They work independently.
 - A plain lowercase wordmark on the page; the bracket/minus mark is used for the browser icon.
 - Midnight canvas, warm ivory, restrained copper accents. These belong to the demonstration, not every consuming application.
 - System sans-serif for the product and page. Authored source drafts may use their own model-like typography while they remain subordinate. Copper is reserved for the functional action inside the composed screen. No remote fonts.
-- The landing lab is manual: model-run thumbnails sit under each other in a stable rail, selecting one updates a before/after pair, and dragging the image or using the Before and After control reveals the harness result. The recorded runs are actual model output; the live lab can call the visitor's chosen provider. Each result keeps its own composition, palette and typography and one accent action. The landing shell's copper belongs to the page, not the results.
-- Short visual comparisons, one manual before/after control, and optional details. The comparison does not autoplay; recorded and live results are labelled separately.
+- The landing lab is manual: four model cards sit in one stable grid under a shared Before/After control, so the set flips together between first drafts and harness results. The recorded runs are actual model output, labelled with date and gateway; the live lab can call the visitor's chosen provider. Each result keeps its own composition, palette and typography and one accent action. The landing shell's copper belongs to the page, not the results.
+- Short visual comparisons, one manual before/after control for the set, and optional details. The comparison does not autoplay; recorded and live results are labelled separately.
 
 ## Claims
 

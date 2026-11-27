@@ -6,10 +6,11 @@ The lab shows one prompt through four models, with and without the design harnes
 
 1. A prefilled prompt sits at the top. Write anything in it.
 2. **Generate 4 designs** runs four models. Each model makes its own first draft, then a second pass with the Functional Minimalism brief.
-3. Four cards show the results. Every card has a **Before / After** control:
+3. Four cards show the results. One shared **Before / After** control flips the whole set:
    - **Before** is that model's first draft, with no harness context.
    - **After** is the same model applying the Atelier visual system, the invoice fixture, the approved component gallery and the compact brief.
-4. The four recorded cards (Beam, Claude Haiku 5.5, LongCat 2.5, Qwen 3.8 Flash) are available without a key. Live generation replaces them with the four current results.
+4. The four recorded cards (Beam, Claude Haiku 5.5, LongCat 2.5, Qwen 3.8 Flash) are available without a key. The line above the grid names the recording date, states that these are actual model output and names the OpenCode Go gateway. A `?view=before` link opens the first drafts directly.
+5. Live generation replaces the recorded cards and the line becomes **Live · provider · date**. The recorded set can be restored without losing the key.
 
 The harness pass receives a content-only outline of the draft, not its CSS, so it rebuilds composition instead of copying it.
 

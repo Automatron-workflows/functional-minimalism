@@ -48,9 +48,13 @@ test('each recorded model has a before and after card',()=>{
  const labels=index.models.map(model=>model.label);
  for(const label of ['Beam','Claude Haiku 5.5','LongCat 2.5','Qwen 3.8 Flash'])assert.ok(labels.includes(label),`${label} missing`);
  assert.match(lab,/models-grid/);
- assert.match(lab,/card-switch/);
+ assert.match(lab,/data-all-side/);
  assert.match(lab,/card-shot/);
- assert.match(lab,/Before and After on each card/);
+ assert.match(html,/Recorded 18 November 2026/);
+ assert.match(html,/actual model output/);
+ assert.match(lab,/Use Before and After above the designs/);
+ assert.ok(html.indexOf('id="recorded-note"')<html.indexOf('id="models-grid"'),'recorded provenance must precede the cards');
+ assert.ok(!html.includes('Four free and open models'),'the recorded set includes a frontier reference, not only free models');
 });
 
 test('the prompt lab keeps provider keys out of the repository',()=>{
@@ -74,9 +78,10 @@ test('brand css keeps raw colors inside the token block',()=>{
  assert.ok(!/#[0-9a-f]{3,8}\b|rgba?\(/i.test(rest),'raw color outside brand token block');
 });
 
-test('the model cards stay touch and keyboard reachable',()=>{
+test('the comparison stays touch and keyboard reachable',()=>{
  assert.match(html,/class="skip" href="#lab"/);
  assert.match(lab,/aria-pressed/);
- assert.match(css,/\.card-switch button/);
+ assert.match(css,/\.all-switch button/);
+ assert.match(css,/min-height: 36px/);
  assert.match(css,/prefers-reduced-motion/);
 });

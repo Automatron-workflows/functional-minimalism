@@ -1,4 +1,13 @@
-# Functional Minimalism verification · 18 November 2026
+# Functional Minimalism verification · 27 November 2026
+
+## Comparison update · 27 November 2026
+
+- The landing keeps one shared Before/After control for the four recorded cards. `?view=before` opens the first drafts directly; the control flips every card and its visible state label together.
+- The provenance line now names the recording date (18 November 2026), states that the designs are actual model output and names the OpenCode Go gateway. Live runs relabel it **Live · provider · date**. The information control states the one-run limit and that the page is not a benchmark, usability study or accessibility audit.
+- Hidden screenshots use `visibility: hidden`, not only opacity, so assistive technology reads the visible state rather than both images. The card titles are `h3` under the comparison `h2`.
+- The meta description no longer calls all four models free. Claude Haiku 5.5 is a frontier reference; Beam and LongCat 2.5 are free; Qwen 3.8 Flash is an open model.
+- 59 unit/CLI tests pass. Static build and source checks pass. `npm run test:browser` passes 26 workshop assertions and 6 prompt-lab assertions at actual 390px and 1440px widths, with zero browser failures.
+- The landing was inspected at 1440×1000, 390×844 and 320×800 in both states. The mobile prompt shows the full prefilled text, the switch and header remain readable, and the standalone preview still embeds the recorded runs.
 
 ## Prompt-lab update · 18 November 2026
 

@@ -36,8 +36,8 @@ Use this profile for a short product explanation or capability demonstration whe
 ### Manual comparison
 
 - Let the selected source and its adapted result carry the explanation. Do not add a headline, captions or tutorial copy above the stage when the pair is self-explanatory.
-- Keep model result thumbnails under each other in a stable rail. Selecting one updates the before/after pair.
-- Provide a visible before/after control labelled Before and After. Support pointer drag and keyboard; do not autoplay the comparison.
+- Keep the model results in one stable grid, with the model and its access level on each card.
+- Provide one visible before/after control for the set, labelled Before and After. Support pointer and keyboard; do not autoplay the comparison.
 - Keep the task, structure and essential facts identical across sources. Preserve each source's composition, palette and typography; do not collapse every source into one default theme.
 - Reserve each result's own accent for its single action. Keep the header, rail and action free of logo badges, rail icons, fake window chrome and button arrows.
 - Show whether results are recorded or live, and name the model, provider and date. State the one-run limits. A source name on stage is not enough disclosure, and one run is not a benchmark.

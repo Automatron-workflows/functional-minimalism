@@ -22,7 +22,7 @@ export async function inspectSystem(project){
    if(entry.name.startsWith('.')||ignored.has(entry.name)||entry.isSymbolicLink())continue;
    const file=path.posix.join(dir,entry.name);
    if(entry.isDirectory()){await walk(file);continue;}
-   if(!entry.isFile())continue;
+   if(!entry.isFile()||/\.(test|spec|stories)\.[cm]?[jt]sx?$/i.test(file))continue;
    if(/(^|\/)(design[^/]*|brand[^/]*|styleguide[^/]*)\.md$|^references\/.*\.md$/i.test(file))references.push(file);
    if(!/(\.css|tokens\.json|\.[cm]?[jt]sx?|^package\.json)$/i.test(file))continue;
    const absolute=path.join(project,file);
@@ -42,7 +42,10 @@ export async function inspectSystem(project){
      for(const [key,t] of Object.entries(json.tokens??json))add(tokens,key,{type:t?.type,value:t?.value});
     }catch{issues.push(`Invalid token map in ${file}`);}
    }else if(!file.endsWith('.json')){
-    for(const [,name] of source.matchAll(/^\s*export\s+(?:async\s+)?(?:function|class|const)\s+([A-Z][a-zA-Z0-9]*)\b/gm))add(components,name,{});
+    for(const [,kind,name] of source.matchAll(/^\s*export\s+(?:async\s+)?(function|class|const)\s+([A-Z][a-zA-Z0-9]*)\b/gm)){
+     if(kind==='const'&&!/[a-z]/.test(name))continue;
+     add(components,name,{});
+    }
    }
   }
  }
@@ -52,6 +55,17 @@ export async function inspectSystem(project){
   const {type,value}=rows[0];
   if(rows.some(t=>t.type!==type||t.value!==value)){issues.push(`Conflicting token ${key} in ${rows.map(t=>t.file).join(', ')}`);continue;}
   selected[key]={type,value};sources[key]=rows.map(t=>t.file);
+ }
+ // A.b and a-b would both emit --a-b. Avoid choosing either mapping silently.
+ const cssNames=new Map();
+ for(const key of Object.keys(selected)){
+  const css=key.replaceAll('.','-');
+  if(!cssNames.has(css))cssNames.set(css,[]);
+  cssNames.get(css).push(key);
+ }
+ for(const [css,keys] of cssNames)if(keys.length>1){
+  issues.push(`Conflicting CSS name --${css} for ${keys.join(', ')} in ${keys.flatMap(key=>sources[key]).join(', ')}`);
+  for(const key of keys){delete selected[key];delete sources[key];}
  }
  // Resolve CSS aliases only after seeing all declarations.
  for(let i=0;i<tokens.size;i++){

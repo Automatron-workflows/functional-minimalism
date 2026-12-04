@@ -92,7 +92,7 @@ npm run build
 npm run dev
 ```
 
-Open **http://127.0.0.1:4178/demo/**. Switch between the first draft and raw harness output. Choose **Reviewed** to see corrections, **All four models** for the overview or **About** for the workshop and gallery. The November recordings predate this release.
+Open **http://127.0.0.1:4178/demo/**. Switch between the first draft and raw harness output. Choose **Reviewed** to see corrections, **All four models** for the overview or the information icon for the workshop and gallery. The November recordings predate this release.
 
 Choose **Try it** to generate with a configured connector or your provider. Provider charges may apply. No real payment occurs. **Set up** includes the source archive and commands.
 

@@ -3,6 +3,7 @@
   "id": "invoice",
   "project": "studio-demo",
   "goal": "Review and confirm a simulated invoice payment",
+  "outcome": "After explicit confirmation, show the simulated result and state that no money moved.",
   "object": "Invoice",
   "primaryAction": "Review payment",
   "composition": "Document preview and explicit payment summary",

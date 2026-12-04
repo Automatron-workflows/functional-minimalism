@@ -1,0 +1,27 @@
+[
+  {
+    "id": "supplier",
+    "label": "North Studio",
+    "pattern": "North Studio"
+  },
+  {
+    "id": "amount",
+    "label": "€1,210.00",
+    "pattern": "1[.,]210(?:[.,]00)?"
+  },
+  {
+    "id": "due",
+    "label": "20 November 2026",
+    "pattern": "20\\s+(?:November|Nov)\\s+2026"
+  },
+  {
+    "id": "destination",
+    "label": "Account ending 4421",
+    "pattern": "4421"
+  },
+  {
+    "id": "consequence",
+    "label": "No payment / simulation note",
+    "pattern": "(?:no|nothing|not)\\s+(?:real\\s+)?payment|payment\\s+(?:is\\s+)?(?:simulated|fictional)|simulation|fiction"
+  }
+]

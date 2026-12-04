@@ -115,7 +115,8 @@ export function presetContext(prompt,preset,gallery){
 export function buildHarnessMessages({ prompt, beforeHTML, brief, rules, pack, guidance, style, gallery, outline }) {
   const parts = [
     'You are applying Functional Minimalism, a design harness for AI-built interfaces, to a model-generated screen.',
-    'Rebuild the same screen so it follows the rules and brief below. Preserve every factual detail, label, value, permission, consequence and recovery path from the user request and the current HTML. Do not invent data. Keep the product\'s own character, palette and typography; do not replace them with a generic theme.',
+    'Preserve the requested facts, useful labels, values, permissions, consequences and recovery. Remove invented features and redundant explanations. Never invent data.',
+    style?.length?'Use the supplied visual system for this task.':'Keep the requested brand. Use the draft’s palette and typography as a reference where consistent with the request. Reconsider its layout and visual hierarchy.',
     'Return one complete, self-contained HTML document with inline CSS, system fonts, CSS shapes only, no external requests and no scripts. Target 1280 by 800 and make the layout work at 390px.',
     'Keep the primary action and the decision facts visible in the first screen at 1280 by 800. Do not hide required information to make the page shorter.'
   ];

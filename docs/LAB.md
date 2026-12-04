@@ -6,7 +6,7 @@ Select a model, or use `?model=beam-free&view=before`. The URL also supports `vi
 
 **Try it** opens the editor. The invoice preset includes the approved gallery. Edited prompts use task-neutral guidance. Cancel stops pending work and keeps finished pairs. Return to recordings to restore the comparison.
 
-The harness pass receives a content-only outline of the draft, not its CSS, so it rebuilds composition instead of copying it.
+The exact invoice preset uses a content-only outline and a dedicated review-only contract. The workshop tests confirmation using a simulation. Custom requests pass the sanitized first draft, including CSS, to the same model so it can retain visual character. Longer drafts can increase input usage.
 
 ## Approved gallery
 

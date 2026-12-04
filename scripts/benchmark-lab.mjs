@@ -16,8 +16,8 @@ let chrome;
 for(const candidate of candidates){if(await access(candidate).then(()=>true,()=>false)){chrome=candidate;break;}}
 if(!chrome){console.error('Chrome not found. Set CHROME_BIN.');process.exit(1);}
 const measurementSource=(await readFile(path.join(root,'demo/measure.mjs'),'utf8')).replace(/^export /gm,'');
-const presets=await readJSON(path.join(root,'demo/presets.json'));
-const facts=presets.presets[0]?.facts??[];
+// Freeze the historical rubric. The original 'destination' check only matched the source suffix.
+const facts=await readJSON(path.join(root,'docs/benchmark/recorded-facts.json'));
 const workRoot=await mkdtemp(path.join(os.tmpdir(),'functional-minimalism-benchmark-'));
 const work=path.join(workRoot,'work');await mkdir(work,{recursive:true});
 
@@ -101,7 +101,7 @@ try{
  const report={
   schema:'functional-minimalism.lab-benchmark/1',
   generatedAt:new Date().toISOString(),
-  sample:{models:records.length,runsPerVersion:records.length,viewport:[1280,390],prompt:presets.presets[0].prompt},
+  sample:{models:records.length,runsPerVersion:records.length,viewport:[1280,390],prompt:v1Runs[0].prompt},
   harness:{v0:'studio@0.2.0, generic rules',v1:'atelier@1.0.0, explicit visual system, invoice fixture, page container, text budget'},
   records,
   summary:{
@@ -124,6 +124,8 @@ try{
  const markdown=`# Prompt-lab benchmark
 
 Generated ${new Date().toISOString().slice(0,10)} from ${records.length} recorded models. Each model has one run per harness version. The v1 first draft received the invoice fixture; v0 used the natural-language prompt without it. The v1 after pass received the Atelier brief, guidance and explicit visual system; v0 used the earlier Studio rules. Compare the before/after delta within each version, not the raw before scores across versions.
+
+> The archived fact check labelled “destination” matched 4421, the source account suffix. It did not verify the recipient. The historical rubric is frozen for reproducibility. New invoice evaluations check both fields separately.
 
 ## Craft heuristic
 

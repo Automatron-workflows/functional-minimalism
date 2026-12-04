@@ -4,6 +4,8 @@ Generated 2026-11-18 from 4 recorded models. Each model has one run per harness 
 
 > The November v1 experiment predates the 1.0 software release. The demo opens on Qwen for its legible transformation. That selection carries no ranking.
 
+> The archived fact check labelled “destination” matched 4421, the source account suffix. It did not verify the recipient. The historical rubric is frozen for reproducibility. New invoice evaluations check both fields separately.
+
 ## Craft heuristic
 
 The score is a transparent heuristic out of 100: text restraint (15), paragraph restraint (5), action clarity (20), hierarchy (15), visual cohesion (15), whitespace (10), responsive integrity (10), required facts (5) and contrast (5), with penalties for missing facts, overflow, a disabled primary action and extreme word counts. It measures rendered output at 1280 and 390px. It is not a beauty model, a usability study or the CLI audit.

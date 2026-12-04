@@ -82,6 +82,7 @@ export function validateContract(contract) {
   invariant(Array.isArray(contract.viewports) && contract.viewports.length > 0 && unique(contract.viewports) && contract.viewports.every(v => Number.isInteger(v) && v >= 280), 'Unique viewport widths required');
   invariant(strings(contract.components) && unique(contract.components), 'Component names required');
   invariant(Number.isInteger(contract.maxPrimaryActions) && contract.maxPrimaryActions >= 1, 'Primary-action limit required');
+  if(contract.outcome!==undefined)invariant(text(contract.outcome),'Expected a visible outcome');
   if(contract.explanationBudget!==undefined)invariant(Number.isInteger(contract.explanationBudget)&&contract.explanationBudget>=0,'Explanation budget must be a nonnegative integer');
   if(contract.pattern!==undefined)invariant(keyPattern.test(contract.pattern),'Screen pattern must be a lowercase slug');
   if(contract.consequential) invariant(contract.states.includes('confirmation') && contract.essential.includes('consequence'), 'Consequential actions require confirmation and consequence information');
@@ -160,13 +161,19 @@ export const designProcess=[
 function designContext(pack,contract){
   const references=Array.isArray(pack.source.references)?pack.source.references:[];
   const tokens=Object.entries(pack.tokens);
+  const resolved=resolveTokens(pack.tokens);
   const examples=new Map();
   for(const [key,token] of tokens)if(!examples.has(token.type))examples.set(token.type,key);
-  const names=[...new Set([...examples.values(),...Object.keys(pack.tokens)])].slice(0,12);
-  return [designProcess,
-    ...(contract.information??[]).map(i=>`${i.priority} ${i.id} at ${i.placement}: ${i.purpose}${i.repeat?' (repeat when useful)':''}`),
+  // Include type, spacing and the action color even when the palette was declared first.
+  const landmarks=[/accent|primary|brand/i,/space|spacing|gap|gutter/i,/display|heading/i,/canvas|background/i,/ink|foreground|text/i];
+  const keys=Object.keys(pack.tokens);
+  const names=[...new Set([...examples.values(),...landmarks.map(re=>keys.find(key=>re.test(key))).filter(Boolean),...keys])].slice(0,12);
+  return [
+    contract.outcome?`Visible outcome: ${contract.outcome}`:'Define a visible success state before building.',
+    designProcess,
+    ...(contract.information??[]).map(i=>`${i.priority} ${i.id} (${i.placement}): ${i.purpose}${i.repeat?' (repeat when useful)':''}`),
     ...(references.length?[`Check local references for approval: ${references.join(', ')}`]:[]),
-    `Use ${pack.id} tokens from the pinned pack. ${names.map(key=>key+'='+pack.tokens[key].value).join(', ')}`
+    `Use ${pack.id} tokens from the pinned pack. ${names.map(key=>key+'='+resolved[key]).join(', ')}`
   ].join('\n');
 }
 
@@ -178,13 +185,13 @@ export function composeBrief(pack, contract, memory={schema:'design-harness.memo
   const decisions=selectDecisions(memory,{pack:pack.id,project:contract.project,screen:contract.id});
   if(options.compact)return [
     `# ${contract.id} | ${pack.id}@${pack.version}`,
-    `Task: ${contract.goal}\nObject: ${contract.object}\nAction: ${contract.primaryAction}\nLayout: ${contract.composition}${pattern?`\nPattern: ${pattern.id} (${pattern.object})`:''}`,
+    `Task: ${contract.goal}\nObject: ${contract.object}\nAction: ${contract.primaryAction}\nLayout: ${contract.composition}${pattern?`\nPattern: ${pattern.id} (${pattern.object}) · ${pattern.structure.join(" → ")}`:''}`,
     `Preserve: ${contract.essential.join('; ')}`,
     designContext(pack,contract),
     ...(surfaceBrief(contract)?[surfaceBrief(contract)]:[]),
     `Rules:\n${[...pack.principles,...(pattern?.rules??[])].join('\n')}`,
     `Components:\n${components.map(c=>`${c.name}=${c.source}#${c.export} [${c.variants.join('|')}] ${c.rules.join(' ')}`).join('\n')}`,
-    `Accepted:\n${decisions.length?decisions.map(d=>`${d.scope}:${d.target}: ${d.rule} (${d.reason})`).join('\n'):'None.'}`,
+    ...(decisions.length?[`Accepted:\n${decisions.map(d=>`${d.scope}:${d.target}: ${d.rule} (${d.reason})`).join('\n')}`]:[]),
     `Verify: ${contract.viewports.join('/')}px; ${contract.states.join(', ')}. Exercise the task, keyboard, focus, contrast, enlarged text and reduced motion. Capture evidence; repair up to three passes, then report limits. Current instructions and task requirements override older preferences. Preserve function, access and consequences.`
   ].join('\n\n')+'\n';
   return [
@@ -202,6 +209,47 @@ export function composeBrief(pack, contract, memory={schema:'design-harness.memo
   ].join('\n\n')+'\n';
 }
 
+// Compare visible wording within a single state. Never rewrite the copy.
+// A repeated control in a list is expected. A heading echoing it deserves review.
+function reviewCopy(contract,snapshot,add){
+  const permitted=new Set((contract.information??[]).filter(i=>i.repeat).map(i=>i.id));
+  invariant(snapshot.otherFacts===undefined||strings(snapshot.otherFacts),'Invalid fact evidence');
+  const counts=new Map();
+  for(const id of [...snapshot.essential,...(snapshot.otherFacts??[])])counts.set(id,(counts.get(id)??0)+1);
+  for(const [id,count] of counts)if(!permitted.has(id)&&count>1){
+    add('warning','repeated-fact',`Review repeated ${id} within ${snapshot.state}. Keep necessary decision context.`);
+  }
+  if(snapshot.introBeforeObject===true)add('warning','intro-before-object','An explanation precedes the primary object. Check whether the object and its controls can lead.');
+  invariant(snapshot.copy===undefined||Array.isArray(snapshot.copy),'Invalid copy evidence');
+  const seen=new Map(),reported=new Set();
+  const filler=new Set(['the','your','our','this','that','please','you','can','here','for','and','with','from']);
+  for(const item of snapshot.copy??[]){
+    invariant(object(item)&&text(item.text)&&['heading','explanation','control'].includes(item.role),'Invalid copy evidence');
+    if(permitted.has(item.id))continue;
+    const normalized=item.text.normalize('NFKC').toLowerCase().replace(/[^\p{L}\p{N}]+/gu,' ').trim();
+    if(!normalized)continue;
+    const terms=new Set(normalized.split(' ').filter(w=>w.length>2&&!filler.has(w)));
+    const exact=seen.get(normalized);
+    if(exact){
+      if(item.role==='control'&&exact.role==='control')continue;
+      const code=item.role==='heading'&&exact.role==='heading'?'redundant-heading':'duplicate-copy';
+      const key=code+' '+normalized;
+      if(!reported.has(key))add('warning',code,`Review repeated wording: ${item.text}`);
+      reported.add(key);
+    }else if(terms.size>=2){
+      for(const entry of seen.values()){
+        if(item.role==='control'&&entry.role==='control')continue;
+        const shared=[...terms].filter(w=>entry.terms.has(w)).length;
+        if(shared>=2&&shared/Math.min(terms.size,entry.terms.size)>=0.75){
+          add('warning','similar-copy',`Check whether “${entry.text}” and “${item.text}” explain the same action.`);
+          break;
+        }
+      }
+    }
+    if(!exact||item.role==='heading'||exact.role==='control')seen.set(normalized,{...item,terms});
+  }
+}
+
 export function auditSnapshot(pack, contract, snapshot) {
   validatePack(pack); validateContract(contract);
   invariant(object(snapshot) && snapshot.schema==='design-harness.snapshot/1', 'Unsupported snapshot schema');
@@ -210,31 +258,7 @@ export function auditSnapshot(pack, contract, snapshot) {
   invariant(Array.isArray(snapshot.controls) && Array.isArray(snapshot.components) && strings(snapshot.essential) && Number.isInteger(snapshot.primaryActions) && snapshot.primaryActions>=0 && object(snapshot.words), 'Incomplete snapshot');
   const findings=[];
   const add=(severity,code,message)=>findings.push({severity,code,message});
-  const permitted=new Set((contract.information??[]).filter(i=>i.repeat).map(i=>i.id));
-  for(const id of new Set(snapshot.essential)){
-    if(!permitted.has(id)&&snapshot.essential.filter(k=>k===id).length>1)add('warning','repeated-fact',`Review repeated ${id} within ${snapshot.state}. Keep necessary decision context.`);
-  }
-  const seen=new Map();
-  for(const item of snapshot.copy??[]){
-    invariant(object(item)&&text(item.text)&&['heading','explanation','control'].includes(item.role),'Invalid copy evidence');
-    if(permitted.has(item.id))continue;
-    const normalized=item.text.normalize('NFKC').toLowerCase().replace(/[^\p{L}\p{N}]+/gu,' ').trim();
-    if(!normalized)continue;
-    const terms=new Set(normalized.split(' ').filter(w=>w.length>2));
-    for(const [prior,entry] of seen){
-      if(item.role==='control'&&entry.role==='control')continue;
-      if(prior===normalized){
-        add('warning',item.role==='heading'&&entry.role==='heading'?'redundant-heading':'duplicate-copy',`Review repeated wording: ${item.text}`);
-        break;
-      }
-      const shared=[...terms].filter(w=>entry.terms.has(w)).length;
-      if(shared>=2&&shared/Math.min(terms.size,entry.terms.size)>=0.75){
-        add('warning','similar-copy',`Check whether “${entry.text}” and “${item.text}” explain the same action.`);
-        break;
-      }
-    }
-    seen.set(normalized,{...item,terms});
-  }
+  reviewCopy(contract,snapshot,add);
   if(snapshot.scrollWidth>snapshot.width+2) add('error','horizontal-overflow',`Content overflows ${snapshot.width}px viewport by ${snapshot.scrollWidth-snapshot.width}px`);
   if(snapshot.primaryActions>contract.maxPrimaryActions) add('warning','competing-actions',`${snapshot.primaryActions} equally primary actions; expected at most ${contract.maxPrimaryActions}`);
   if(snapshot.state==='ready' && !snapshot.primaryActions) add('error','missing-primary','The ready state has no primary action');

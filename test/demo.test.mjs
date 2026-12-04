@@ -64,7 +64,7 @@ test('each recorded model has a before and after card',()=>{
  assert.match(lab,/data-all-side/);
  assert.match(lab,/card-shot/);
  assert.match(html,/Recorded 18 November 2026/);
- assert.match(html,/raw second pass/);
+ assert.match(html,/Raw second pass/);
  assert.match(lab,/side==='reviewed'/);
  assert.ok(html.includes('id="recorded-note"'),'recorded provenance stays visible');
  assert.ok(!html.includes('Four free and open models'),'the recorded set includes a frontier reference, not only free models');
@@ -83,7 +83,7 @@ test('recorded designs can be inspected at full size',()=>{
 test('the prompt lab keeps provider keys out of the repository',()=>{
  assert.match(html,/type="password"/);
  assert.match(html,/Remember on this device/);
- assert.match(html,/Keys stay in this browser/);
+ assert.match(html,/Keys are sent only to your provider/);
  assert.ok(!/sk-[a-z0-9]{20,}/i.test(html),'no API key in the page');
  assert.ok(!html.includes('OPENCODE_API_KEY'));
 });

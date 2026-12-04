@@ -2,10 +2,13 @@
 
 ## Release candidate 1.0
 
-- Local tests cover 69 cases including nine offline evaluation cases. The source check covers both packs and nine gallery components. The browser suite exercises 26 workshop assertions at 390 and 1440px and 15 demo assertions at 320, 390, 768, 1024, 1440 and 1920px. Discovery, invoice and project evidence passed.
+- Local tests cover 73 cases including 13 offline evaluation cases. The source check covers both packs and nine gallery components. The browser suite exercises 28 workshop assertions at 390 and 1440px and 19 demo assertions at 320, 390, 768, 1024, 1440 and 1920px. Discovery, invoice and project evidence passed.
 - A separate Chrome pass exercised four model choices, three recorded states, the overview, full-size dialog, Escape and focus return, setup, About and connection dialogs at all six widths. The raw before and after condition objects match commit `4f65db1` for every recording.
 - [Desktop](release/desktop.png) and [mobile](release/mobile.png) captures show the default stage. The first 320px pass left only 288px for the invoice. Removing the smallest viewport gutters restored the action and its right margin. The shell was also checked with reduced motion, keyboard switching and 2× CSS zoom.
 - With network access disabled in Chrome, the standalone preview opened its embedded workshop and gallery. The downloaded archive was extracted and the invoice starter passed `doctor`. A simulated connector produced two successful pairs, one failure and a cancellation. Completed results remained available.
+- Follow-up review found blank overview thumbnails during loading, a missing selection for Reviewed and an overly short stage at 1366 × 768. The overview now preloads both raw captures per model and retains an HTML fallback. The revised stage is 576px high at that viewport. After stays selected alongside the review indicator.
+- Chrome recovery exercises blocked the index, one recording and the preview images separately. Retry, partial results and opening the underlying HTML worked. Eight text samples from the comparison shell measured between 6.89:1 and 16.49:1. These checks exclude model-authored markup.
+- The original November benchmark looked for 4421 under the destination heading. That number identifies the paying account. New invoice fixtures distinguish it from the recipient. Historical scores do not establish destination visibility.
 - No paid generation, new model study, human comprehension study, assistive technology certification or production deployment was performed. A responsive frame preserves the recorded source, including its own layout defects. Automated copy findings need human interpretation.
 
 ## Reviewed outputs · 28 November 2026

@@ -13,6 +13,27 @@ export async function runBrowserTests(){
  check('Task can be completed and reopened',()=>{api.changeFlow('project');const input=document.querySelector('[data-task="2"]');input.click();assert(document.querySelector('[data-task="2"]').checked,'Task not complete');document.querySelector('[data-task="2"]').click();assert(!document.querySelector('[data-task="2"]').checked,'Task not reopened');});
  check('Empty task is rejected; entered text is escaped',()=>{click('[data-action="new-task"]');click('[data-action="add-task"]');assert(document.querySelector('#task-error').textContent.length>0,'Missing validation');document.querySelector('[name="taskName"]').value='<img src=x onerror=alert(1)> test';click('[data-action="add-task"]');assert(!document.querySelector('.tasks img'),'Unsafe task interpolation');assert(document.querySelector('.tasks').textContent.includes('<img'),'Task not added');});
  check('Task status filter keeps only completed items',()=>{click('[data-action="task-filter"][data-value="done"]');assert([...document.querySelectorAll('[data-task]')].every(el=>el.checked),'Incomplete task in completed list');click('[data-action="task-filter"][data-value="all"]');});
+ check('The workshop distinguishes an introduction from the object',()=>{
+  for(const flow of ['discovery','invoice','project']){
+   api.changeFlow(flow);
+   click('[data-mode="before"]');
+   assert(api.audit().findings.some(f=>f.code==='intro-before-object'),flow+' missed introduction');
+   click('[data-mode="after"]');
+   assert(!api.audit().findings.some(f=>f.code==='intro-before-object'),flow+' flagged object-first result');
+  }
+ });
+ check('Repeated facts stay separate from feedback and required facts',()=>{
+  const fixture=document.createElement('div');
+  fixture.innerHTML='<span data-fact="reference">0042</span><span data-fact="reference">0042</span><span data-fact="reference" hidden>0042</span><p data-copy="feedback" role="status"><button>Recovery fixture</button></p>';
+  document.querySelector('#scene').append(fixture);
+  try{
+   const snapshot=api.snapshot();
+   assert(snapshot.otherFacts.filter(x=>x==='reference').length===2,'Visible fact count');
+   assert(!snapshot.essential.includes('reference'),'Optional fact counted as essential');
+   assert(!snapshot.copy.some(i=>i.text==='Recovery fixture'),'Feedback counted as scaffolding');
+   assert(api.audit().findings.some(f=>f.code==='repeated-fact'),'No duplicate warning');
+  }finally{fixture.remove();}
+ });
  check('Before and after retain all essential task information',()=>{for(const flow of ['discovery','invoice','project']){api.changeFlow(flow);for(const mode of ['before','after']){click(`[data-mode="${mode}"]`);const snapshot=api.snapshot();assert(api.contracts[flow].essential.every(x=>snapshot.essential.includes(x)),`${flow}/${mode} loses essential information`);}}});
  for(const flow of ['discovery','invoice','project']){api.changeFlow(flow);click('[data-mode="after"]');for(const state of api.contracts[flow].states){api.setState(state);const snapshot=api.snapshot(),audit=api.audit();evidence.push(snapshot);check(`${flow}/${state} has no blocking DOM findings`,()=>assert(audit.status==='pass',JSON.stringify(audit.findings)));}}
  api.changeFlow('discovery');

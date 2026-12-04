@@ -1,7 +1,7 @@
 // Four recorded or live designs. Before is the model's first draft. After is the
 // same model with the Functional Minimalism brief, Atelier system and gallery.
-import {presetContext,PROVIDERS,buildBaselineMessages,buildHarnessMessages,contentOnlyHTML,extractHTML,sanitizeHTML,requestProvider,listProviderModels} from '../src/lab.mjs?v=2026-12-04-1';
-import {designProcess,composeBrief,validatePack,validateContract} from '../src/core.mjs?v=2026-12-04-1';
+import {presetContext,PROVIDERS,buildBaselineMessages,buildHarnessMessages,contentOnlyHTML,extractHTML,sanitizeHTML,requestProvider,listProviderModels} from '../src/lab.mjs?v=2026-12-04-2';
+import {designProcess,composeBrief,validatePack,validateContract} from '../src/core.mjs?v=2026-12-04-2';
 
 const $=(selector,root=document)=>root.querySelector(selector);
 const $$=(selector,root=document)=>[...root.querySelectorAll(selector)];
@@ -12,8 +12,8 @@ const state={prompt:'',busy:false,connection:null,connector:null,abort:null,resu
 let data=null;
 
 const prompt=$('#prompt'),grid=$('#models-grid'),runButton=$('#run'),runLabel=$('#run-label'),runStatus=$('#run-status'),liveModel=$('#live-model'),showRecordedButton=$('#show-recorded'),recordedNote=$('#recorded-note');
-const connectorNote=$('#connector-note'),noConnectorNote=$('#no-connector-note');
-const viewer=$('#viewer'),viewerFrame=$('#viewer-frame'),viewerTitle=$('#viewer-title'),viewerMeta=$('#viewer-meta'),viewerStage=$('#viewer-stage');
+const connectorNote=$('#connector-note');
+const viewer=$('#viewer'),viewerFrame=$('#viewer-frame'),viewerTitle=$('#viewer-title'),viewerMeta=$('#viewer-meta');
 const cardUpdaters=new WeakMap();
 const RECORDED_NOTE='Recorded 18 November 2026 · OpenCode Go';
 const startSide=()=>new URLSearchParams(location.search).get('view')==='before'?'before':'after';
@@ -80,7 +80,7 @@ function renderLiveModelLine(){
 }
 function renderRunButton(){
  const count=liveTargetsFor(state.connection??(state.connector?{provider:'connector'}:null)).length;
- runLabel.textContent=state.busy?'Generating…':count?`Generate ${count} ${count===1?'design':'designs'}`:'Connect a model';
+ runLabel.textContent=state.busy?'Generating…':count?`Generate ${count} ${count===1?'design':'designs'}`:state.connection?'Change provider':'Connect a model';
  runButton.disabled=state.busy;
  runButton.setAttribute('aria-busy',String(state.busy));
  runButton.title=runLabel.textContent;
@@ -91,6 +91,8 @@ const params=new URLSearchParams(location.search);
 let selected=params.get('model')??'qwen3.8-flash',all=params.get('layout')==='all',live=false;
 const activeRun=()=>data.runs.find(run=>run.model.id===selected);
 function renderStage(){
+ $('.compare-bar').hidden=!live&&!data.runs.length;
+ $('.stage-tools').hidden=live||all||!data.runs.length;
  stage.hidden=all||live||!data.runs.length;
  grid.hidden=!stage.hidden;
  picker.hidden=live||all||!data.runs.length;
@@ -117,6 +119,8 @@ function renderStage(){
   frame.setAttribute('sandbox','');
   frame.srcdoc=conditionFor(run,state.side).html;
   stage.append(frame);
+  // Commit the hidden start style so the first switch transitions too.
+  frame.getBoundingClientRect();
  }
  for(const child of stage.children){
   child.inert=child!==frame;
@@ -142,8 +146,9 @@ function setAllSides(side,{sync=true}={}){
  state.side=side;
  renderStage();
  for(const card of $$('.model-card'))switchButtons(card,side);
- for(const button of $$('[data-all-side]'))button.setAttribute('aria-pressed',String(button.dataset.allSide===side));
- for(const button of $$('[data-viewer-side]'))button.setAttribute('aria-pressed',String(button.dataset.viewerSide===side));
+ const selectedSide=side==='reviewed'?'after':side;
+ for(const button of $$('[data-all-side]'))button.setAttribute('aria-pressed',String(button.dataset.allSide===selectedSide));
+ for(const button of $$('[data-viewer-side]'))button.setAttribute('aria-pressed',String(button.dataset.viewerSide===selectedSide));
  if(viewer.open)renderViewer();
  if(sync)syncURL();
 }
@@ -167,16 +172,18 @@ function renderRecordedCards(){
  if(!activeRun())selected=data.runs[0]?.model.id;
  picker.value=selected;
  runStatus.textContent='';
+ $('#reload').hidden=data.runs.length===data.index.models.length;
  grid.replaceChildren();
  if(showRecordedButton)showRecordedButton.hidden=true;
  state.liveCards.clear();
  const models=(data?.index.models??[]).slice();
  if(!data.runs.length){
+  $('.compare-bar').hidden=$('.stage-tools').hidden=true;
   grid.hidden=false;stage.hidden=true;
   picker.hidden=overview.hidden=review.hidden=expand.hidden=true;
-  runStatus.textContent='Recordings unavailable. Reload to retry.';return;
+  runStatus.textContent='Recordings unavailable.';return;
  }
- if(data.runs.length!==models.length)runStatus.textContent='Some recordings could not load. Reload to retry.';
+ if(data.runs.length!==models.length)runStatus.textContent='Some recordings could not load.';
  if(!models.length){const empty=document.createElement('p');empty.className='rail-empty';empty.textContent='No recorded designs loaded.';grid.append(empty);return;}
  let count=0;
  for(const model of models){
@@ -187,7 +194,13 @@ function renderRecordedCards(){
   const {card,view}=cardShell(model.label,meta,{openable:true});
   for(const side of ['before','after']){
    const condition=conditionFor(run,side);
-   const image=document.createElement('img');image.className=`card-shot ${side}`;image.src=condition.screenshot;image.alt=side==='before'?`${model.label} first draft`:`${model.label} with the harness`;image.loading='lazy';
+   const image=document.createElement('img');image.className=`card-shot ${side}`;image.src=condition.screenshot;image.alt=side==='before'?`${model.label} first draft`:`${model.label} with the harness`;image.loading='eager';image.fetchPriority='low';
+   image.addEventListener('error',()=>{
+    const fallback=document.createElement('span');
+    fallback.className=`card-shot ${side} preview-failure`;
+    fallback.textContent='Preview unavailable. Open the design.';
+    image.replaceWith(fallback);
+   });
    view.append(image);
   }
   view.addEventListener('click',()=>openViewer({run,model}));
@@ -215,6 +228,7 @@ function liveCard(target){
 }
 function renderLiveCards(targets){
  live=true;
+ $('#reload').hidden=true;
  grid.replaceChildren();
  if(showRecordedButton)showRecordedButton.hidden=false;
  state.liveCards.clear();
@@ -262,17 +276,19 @@ function renderViewer(){
  if(viewerFrame.srcdoc!==condition.html)viewerFrame.srcdoc=condition.html;
 }
 
-function genericBrief(promptText){
- return [designProcess,`Task: ${promptText}`,'Keep the requested product identity. Preserve every decision fact and recovery path.'].join('\n');
+function genericBrief(){
+ return designProcess;
 }
 function briefFor(promptText){
  const item=preset();
- if(item&&promptText.trim()===item.prompt.trim()){try{return composeBrief(data.pack,data.contracts[item.id],emptyMemory,{compact:true});}catch{}}
- return genericBrief(promptText);
+ if(item&&promptText.trim()===item.prompt.trim()){
+  return composeBrief(data.pack,data.contracts[item.id],emptyMemory,{compact:true});
+ }
+ return genericBrief();
 }
 function guidanceFor(promptText){
  const item=preset();
- return item&&promptText.trim()===item.prompt.trim()?item.guidance??[]:['Identify the task, the main object and one primary action before composing.','Remove explanatory copy, repeated summaries and competing primary actions.','Keep every fact, label, value and consequence from the request.','Keep the primary action and the decision facts visible in the first 1280 by 800 screen.'];
+ return item&&promptText.trim()===item.prompt.trim()?item.guidance??[]:[];
 }
 function requestForPrompt(promptText){
  const item=preset(),fixture=data?.fixtures?.[item?.id];
@@ -315,12 +331,11 @@ function setBusy(busy){state.busy=busy;$('[data-open="playground"]').disabled=bu
 async function runComparison(){
  if(state.busy)return;
  const connection=state.connection??(state.connector?{provider:'connector'}:null);
- if(!connection){openDialog('connect');return;}
+ if(!connection||!liveTargetsFor(connection).length){openDialog('connect');return;}
  const promptText=prompt.value.trim();
  if(!promptText){$('#prompt-error').textContent='Write a prompt first.';prompt.focus();return;}
  state.prompt=promptText;
  const targets=liveTargetsFor(connection);
- if(!targets.length){$('#prompt-error').textContent='No models are available for this connection.';return;}
  closeDialog($('#playground'));$('#prompt-error').textContent='';
  state.results=new Map();state.targets=targets;
  renderLiveCards(targets);
@@ -348,7 +363,12 @@ async function runComparison(){
      const baseline=await call(buildBaselineMessages(request));
      const beforeHTML=sanitizeHTML(extractHTML(baseline.text));
      markLiveCard(target,'Harness');
-     const harness=await call(buildHarnessMessages({prompt:request,beforeHTML:contentOnlyHTML(beforeHTML),brief:briefFor(promptText),guidance:guidanceFor(promptText),...presetContext(promptText,preset(),data.gallery),outline:true}));
+     const context=presetContext(promptText,preset(),data.gallery);
+     const outline=!!context.style;
+     const harness=await call(buildHarnessMessages({
+      prompt:request,beforeHTML:outline?contentOnlyHTML(beforeHTML):beforeHTML,
+      brief:briefFor(promptText),guidance:guidanceFor(promptText),...context,outline
+     }));
      const afterHTML=sanitizeHTML(extractHTML(harness.text));
      const result={target,beforeHTML,afterHTML};
      state.results.set(target.id,result);
@@ -388,9 +408,8 @@ function syncProviderFields(){
 function prepareConnect(){
  syncProviderFields();
  $('#api-key').value='';
- $('#connect-status').textContent=state.connection?'Connected. Close this panel and generate.':state.connector?'Free connector ready. No key needed.':'Connect a model to generate four designs.';
+ $('#connect-status').textContent=state.connection?'Connected to '+providerLabel():'';
  connectorNote.hidden=!state.connector;
- noConnectorNote.hidden=!!state.connector;
  if(state.connector)connectorNote.textContent=`Free ${state.connector.kind==='local'?'local':'public'} connector active: ${state.connector.models.map(model=>model.label).join(', ')}. No key is needed.`;
  $('#disconnect-button').hidden=!state.connection;
 }
@@ -402,6 +421,7 @@ async function connectProvider(){
   let models=await listProviderModels(providerId,{key});
   if(providerId==='openai')models=models.filter(model=>!/(embedding|moderation|tts|whisper|transcribe|image|dall-e|audio|realtime|search|computer-use|codex-mini)/i.test(model.id));
   if(!models.length)throw new Error('This key has no chat models available.');
+  if(providerId==='openrouter'&&!models.some(model=>model.free))throw new Error('No free models available. Choose another provider.');
   state.connection={provider:providerId,key,models};
   writeStore(state.connection,$('#remember').checked);
   status.textContent='Connected. Close this panel and generate.';
@@ -411,10 +431,12 @@ async function connectProvider(){
 }
 function disconnectProvider(){state.connection=null;clearStore();$('#connect-status').textContent='Disconnected. The key was removed from this browser.';$('#disconnect-button').hidden=true;renderLiveModelLine();}
 
-function runSelfTest(){
+async function runSelfTest(){
  const results=[];const check=(name,pass,detail='')=>results.push({name,pass,detail});
  const cards=$$('.model-card');
  check('generic prompts exclude invoice styling',!genericBrief('Set a timer').includes('atelier')&&!Object.keys(presetContext('Set a timer',preset(),data.gallery)).length);
+ const invoiceBrief=briefFor(preset().prompt);
+ check('preview brief stops at review',invoiceBrief.includes('No payment is made or scheduled.')&&!invoiceBrief.includes('After explicit confirmation'));
  check('four recorded cards',cards.length===4,`${cards.length} cards`);
  check('each card has before and after',cards.every(card=>card.querySelectorAll('img.card-shot').length===2));
  check('prompt prefilled',prompt.value.includes('North Studio'));
@@ -428,11 +450,19 @@ function runSelfTest(){
  check('recorded provenance is visible',/Recorded 18 November 2026/.test($('#recorded-note')?.textContent??''));
  check('default stage shows raw output',stage.querySelector('.current')?.srcdoc===activeRun().conditions.after.html);
  review.click();
+ check('review keeps after selected',after.getAttribute('aria-pressed')==='true'&&review.getAttribute('aria-pressed')==='true');
  check('review is separate',stage.querySelector('.current')?.srcdoc===activeRun().review.html&&!$('#review-note').hidden);
  review.click();
  check('no shell overflow',document.documentElement.scrollWidth<=innerWidth);
  overview.click();
  check('all models visible',!grid.hidden&&stage.hidden);
+ const previews=$$('.card-shot',grid);
+ await Promise.all(previews.map(img=>img.complete?undefined:new Promise(resolve=>{
+  img.addEventListener('load',resolve,{once:true});
+  img.addEventListener('error',resolve,{once:true});
+ })));
+ check('both raw previews loaded for each model',previews.length===8&&previews.every(img=>img.naturalWidth>0));
+ check('only the selected preview is visible',cards.every(card=>getComputedStyle($('.card-shot.after',card)).visibility==='visible'&&getComputedStyle($('.card-shot.before',card)).visibility==='hidden'));
  const openButton=cards[0]?.querySelector('button.card-view');
  if(openButton){
   openButton.click();
@@ -453,6 +483,10 @@ function runSelfTest(){
 }
 
 function wire(){
+ $('#reload').addEventListener('click',()=>location.reload());
+ document.addEventListener('visibilitychange',()=>{
+  if(document.hidden)for(const frame of stage.children)for(const motion of frame.getAnimations())motion.finish();
+ });
  prompt.addEventListener('input',()=>{state.prompt=prompt.value;});
  $('#prompt-form').addEventListener('submit',event=>{event.preventDefault();runComparison();});
  for(const button of $$('[data-open]'))button.addEventListener('click',()=>openDialog(button.dataset.open));
@@ -481,16 +515,21 @@ function wire(){
 
 async function boot(){
  restoreConnection();
- try{data=await loadData();}catch(error){wire();runStatus.textContent=`The designs could not load: ${error.message}`;runButton.disabled=true;return;}
+ wire();
+ try{data=await loadData();}catch{
+  runStatus.textContent='Could not load the designs.';
+  $('#reload').hidden=false;
+  return;
+ }
+ $('[data-open="playground"]').disabled=false;
 
  const item=preset();
  state.prompt=item?.prompt??data.runs[0]?.prompt??'';
  prompt.value=state.prompt;
- wire();
- renderRunButton();renderLiveModelLine();
+ renderLiveModelLine();
  renderRecordedCards();
  detectConnector().then(renderLiveModelLine);
- if(new URLSearchParams(location.search).has('selftest')||window.frameElement?.hasAttribute('data-selftest'))runSelfTest();
+ if(new URLSearchParams(location.search).has('selftest')||window.frameElement?.hasAttribute('data-selftest'))await runSelfTest();
 }
 window.__lab={state,get data(){return data;},runComparison};
-try{await boot();}catch(error){runStatus.textContent=`The demo could not start: ${error.message}`;runButton.disabled=true;}
+try{await boot();}catch(error){runStatus.textContent='Could not open the comparison.';$('#reload').hidden=false;runButton.disabled=true;console.error(error);}

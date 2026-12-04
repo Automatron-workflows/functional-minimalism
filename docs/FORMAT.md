@@ -31,7 +31,7 @@ Figma integration path: use approved Figma structured context/variable exports; 
 
 ## Screen — `design-harness.screen/1`
 
-Required fields: `id`, `project`, `goal`, `object`, `primaryAction`, `composition`, unique `essential` information IDs, unique `states` containing ready, viewport widths, component names, and `maxPrimaryActions`. `explanationBudget` is advisory. Optional `pattern` names a composition pattern from the pack. `consequential: true` requires a confirmation state and consequence information.
+Required fields: `id`, `project`, `goal`, `object`, `primaryAction`, `composition`, unique `essential` information IDs, unique `states` containing ready, viewport widths, component names, and `maxPrimaryActions`. `explanationBudget` is advisory. Optional `outcome` describes the visible result of the action in both brief formats. Optional `pattern` names a composition pattern from the pack. `consequential: true` requires a confirmation state and consequence information.
 
 Annotate a rendered flow:
 
@@ -79,3 +79,21 @@ Snapshots from the collector now include `features` from visible `data-feature` 
 Pass the active overlay DOM root to collectSnapshot when a React library renders dialogs through a portal. The harness does not infer library component identity from a DOM attribute.
 
 The React inventory and connection formats are `design-harness.react-inventory/1` and `design-harness.react-connection/1`. See [architecture](ARCHITECTURE.md). They record manifest declarations and config fingerprints, not resolved lockfile versions or runtime verification. Read their evidence level before making compatibility claims.
+
+## Local discovery and information review in 1.0
+
+`inspect` reads CSS custom properties, normalized flat `*tokens.json` maps, named PascalCase function, class and const exports in JavaScript or TypeScript, design Markdown paths and declared React adapters. It skips symlinks, hidden directories, common dependency/build folders and files over 1 MiB. It does not execute project code. CSS scanning is lexical. Scoped themes, computed values, re-exports, default exports, inferred types and component states need review. Tests, stories and all-uppercase constants are skipped as component candidates. Ambiguous exports, conflicting token declarations and colliding CSS names are omitted with findings. Check CSS aliases and normalized names against the source.
+
+`propose-pack` writes a new pack with candidate mappings, source paths, placeholder default variants and ready states. Revise the proposal, including its principles, before `init --pack … --accept`. The acceptance applies to that local copy. A missing component or unsupported token does not justify substituting Studio. Manually authored packs keep their existing initialization path.
+
+A screen can declare the following optional array.
+
+```json
+"information": [
+  {"id":"amount","priority":"primary","placement":"document and payment decision","purpose":"Verify the charge","repeat":true}
+]
+```
+
+Use `primary`, `secondary` or `supporting`. Each ID must be unique. Use `data-essential` for required facts and `data-fact` for other text whose permitted repetition should be recognized. Mark the main object with `data-object` and introductory paragraphs with `data-copy="explanation"`. A visible explanation entirely above the object triggers an advisory check. Use `data-copy="feedback"` or `data-copy="consequence"` for protected copy. Optional `data-fact` annotations never satisfy required `data-essential` checks. The collector records visible headings, explanations and button text in optional `snapshot.copy`. Old snapshots remain valid. Review evidence for private content before sharing.
+
+Repeated fact IDs are checked within one state. Copy checks normalize casing, punctuation and whitespace. After filtering common English filler words, two shared terms covering at least three quarters of the shorter term set trigger a possible overlap. This heuristic can miss paraphrases and flag intentional repetition. Labels and consequences remain protected by separate checks. No copy is edited automatically.

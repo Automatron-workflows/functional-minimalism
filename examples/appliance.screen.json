@@ -3,6 +3,7 @@
   "id": "kitchen-timer",
   "project": "appliance-study",
   "goal": "Set a duration and start a kitchen timer",
+  "outcome": "After Start, the remaining time counts down and Pause becomes available.",
   "object": "Remaining time",
   "primaryAction": "Start timer",
   "composition": "A dominant time value, directly adjustable duration, one adjacent start control, quiet presets",

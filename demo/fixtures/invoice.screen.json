@@ -1,0 +1,54 @@
+{
+  "schema": "design-harness.screen/1",
+  "id": "invoice",
+  "project": "atelier-demo",
+  "goal": "Review the fictional invoice and check payment details",
+  "outcome": "The invoice and proposed payment are visible. No payment is made or scheduled.",
+  "object": "Invoice",
+  "primaryAction": "Review payment",
+  "composition": "Document and one payment decision beside it",
+  "pattern": "document-review",
+  "essential": [
+    "supplier",
+    "amount",
+    "due",
+    "source",
+    "destination",
+    "consequence"
+  ],
+  "states": [
+    "ready"
+  ],
+  "viewports": [
+    390,
+    1280
+  ],
+  "components": [
+    "Receipt",
+    "PaymentSummary",
+    "Button"
+  ],
+  "maxPrimaryActions": 1,
+  "explanationBudget": 25,
+  "information": [
+    {
+      "id": "amount",
+      "priority": "primary",
+      "placement": "document total and payment decision",
+      "purpose": "Verify the charge without a second summary",
+      "repeat": true
+    },
+    {
+      "id": "destination",
+      "priority": "secondary",
+      "placement": "beside the review action",
+      "purpose": "Check who receives the payment"
+    },
+    {
+      "id": "source",
+      "priority": "secondary",
+      "placement": "beside the destination",
+      "purpose": "Distinguish the paying account from the recipient"
+    }
+  ]
+}

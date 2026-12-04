@@ -4,16 +4,20 @@
 <body>
   <a class="skip-link" href="#scene">Skip to example</a>
   <div class="page-shell">
-    <header class="site-header"><a class="brand" href="./" aria-label="Automatron Design Harness home"><span><b>Functional Minimalism</b></span></a><div class="header-actions"><button type="button" class="text-button" data-shell="memory">Design memory</button><button type="button" class="text-button" data-shell="guide">Set up <span aria-hidden="true">↗</span></button></div></header>
+    <header class="site-header">
+      <h1 class="workshop-title"><a class="brand" href="./" aria-label="Functional Minimalism home">functional minimalism</a></h1>
+      <div class="header-actions">
+        <button type="button" class="button primary" data-shell="brief">Get screen brief</button>
+      </div>
+    </header>
     <main>
-      <section class="intro" aria-labelledby="headline"><h1 id="headline">One screen.<br/> <em>A better start.</em></h1><button type="button" class="button primary" data-shell="brief">Get screen brief <span aria-hidden="true">↗</span></button></section>
       <section class="showcase" aria-label="Interactive design examples">
         <div class="showcase-toolbar"><div class="flow-tabs" role="group" aria-label="Example"><button type="button" data-flow="discovery" aria-pressed="true">Discover</button><button type="button" data-flow="invoice" aria-pressed="false">Approve</button><button type="button" data-flow="project" aria-pressed="false">Organize</button></div><div class="mode-switch" role="group" aria-label="Design version"><button type="button" data-mode="before" aria-pressed="false">Before</button><button type="button" data-mode="after" aria-pressed="true">With harness</button></div></div>
         <div id="scene" class="scene" tabindex="-1" aria-label="Example application"></div>
-        <div class="showcase-footer"><span class="fixture-note">Illustrated comparison · local fixtures</span><div><button type="button" class="text-button" data-shell="reset">Reset</button><button type="button" class="text-button" data-shell="inspect">Inspect <span aria-hidden="true">↗</span></button></div></div>
+        <div class="showcase-footer"><button type="button" class="text-button" data-shell="memory">Design memory</button><div><button type="button" class="text-button" data-shell="reset">Reset</button><button type="button" class="text-button" data-shell="inspect">Inspect</button></div></div>
       </section>
     </main>
-    <footer class="site-footer"><span>FUNCTIONAL MINIMALISM · v0.3</span><a href="../README.md">Documentation <span aria-hidden="true">↗</span></a></footer>
+    <footer class="site-footer"><span>Interactive examples · v1.0</span><div><button type="button" class="text-button" data-shell="guide">Set up</button><a href="../README.md">Guide</a></div></footer>
   </div>
   <div class="sr-only" role="status" aria-live="polite" id="announcement"></div>
   <script type="module" src="./app.mjs"></script>

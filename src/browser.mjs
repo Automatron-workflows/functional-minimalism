@@ -25,7 +25,7 @@ export function collectSnapshot(root, {screen,state='ready'}={}) {
     }
     return {tag:el.tagName.toLowerCase(),id:el.dataset.control??el.dataset.action??null,name:name(el),width:r.width,height:r.height,clipped};
   });
-  const words={content:0,control:0,explanation:0,consequence:0,unclassified:0};
+  const words={content:0,control:0,explanation:0,consequence:0,feedback:0,unclassified:0};
   const walker=doc.createTreeWalker(root,win.NodeFilter.SHOW_TEXT);
   while(walker.nextNode()) {
     const node=walker.currentNode,el=node.parentElement;
@@ -33,9 +33,24 @@ export function collectSnapshot(root, {screen,state='ready'}={}) {
     const role=el.closest('[data-copy]')?.dataset.copy??'unclassified';
     words[Object.hasOwn(words,role)?role:'unclassified']+=(node.textContent.trim().match(/\S+/g)||[]).length;
   }
+  const facts=[...root.querySelectorAll('[data-essential],[data-fact]')].filter(visible);
+  const ids=value=>value?.trim().split(/\s+/).filter(Boolean)??[];
+  const essential=facts.flatMap(el=>ids(el.dataset.essential));
+  const otherFacts=facts.flatMap(el=>ids(el.dataset.fact).filter(id=>!ids(el.dataset.essential).includes(id)));
+  const objectElement=[...root.querySelectorAll('[data-object]')].find(visible);
+  const copy=[];
+  let introBeforeObject=false;
+  for(const el of root.querySelectorAll('h1,h2,h3,h4,h5,h6,[role="heading"],[data-copy="explanation"],button,[role="button"],a[href],input[type="submit"]')){
+    if(!visible(el)||el.closest('[data-copy="consequence"],[data-copy="feedback"],[role="alert"],[role="status"]'))continue;
+    const role=el.matches('button,[role="button"],a[href],input')?'control':el.matches('h1,h2,h3,h4,h5,h6,[role="heading"]')?'heading':'explanation';
+    const text=(el.matches('input')?el.value:el.innerText??el.textContent).trim();
+    if(!text)continue;
+    if(role==='explanation'&&objectElement&&el.getBoundingClientRect().bottom<=objectElement.getBoundingClientRect().top)introBeforeObject=true;
+    copy.push({role,text,id:el.dataset.fact??el.dataset.essential});
+  }
   return {schema:'design-harness.snapshot/1',screen,state,width:win.innerWidth,scrollWidth:doc.documentElement.scrollWidth,
+    copy,essential,otherFacts,introBeforeObject,
     features:[...new Set([root,...root.querySelectorAll('[data-feature]')].filter(el=>el.hasAttribute('data-feature')&&visible(el)).map(el=>el.dataset.feature))],
     primaryActions:[...root.querySelectorAll('[data-primary]')].filter(visible).length,
-    essential:[...root.querySelectorAll('[data-essential]')].filter(visible).flatMap(el=>el.dataset.essential.split(/\s+/)),
     components:[...root.querySelectorAll('[data-component]')].filter(visible).map(el=>({name:el.dataset.component,variant:el.dataset.variant??'default'})),controls,words};
 }

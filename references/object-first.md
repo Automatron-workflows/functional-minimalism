@@ -35,3 +35,19 @@ Digital inclusion is evaluated through successful use, keyboard and assistive-te
 Use annotated browser snapshots to catch objective regressions. Use visual review for proportion, hierarchy and brand coherence. Use observed task attempts with intended users for comprehension. Keep these conclusions separate.
 
 An agent can propose a correction, but only explicitly accepted corrections enter memory. Scope them to the relevant screen, project or pack. Do not convert a timer's quiet composition into a universal rule against data tables or editorial content.
+
+## Composition studies
+
+Before generating a screen, privately choose the visible outcome, included features, reading order, reductions and brand expression. Render it. Trace the path from object through action to result. If an introduction seems necessary, first try changing position, grouping or the example. Keep a short label wherever it reduces uncertainty.
+
+| Task | Compose around | Remove first | Protect |
+| --- | --- | --- | --- |
+| Review an invoice | The actual document, aligned figures and one payment decision | A second summary of every line | Currency, due date, recipient, account, explicit confirmation |
+| Read an article | A distinctive headline, byline, image and comfortable measure | A card describing the article above its title | Editorial voice, captions and reading controls |
+| Choose a film | Artwork, title and the selected film's action | A paragraph explaining how to browse | Availability, duration and accessibility options |
+| Organize tasks | A dense aligned list with direct editing | A dashboard of counts repeated by the list | Ownership, status, due dates, undo and errors |
+| Set a timer | A dominant time value with adjacent adjustment and Start | Welcome copy, decorative gauges and preset cards | Units, pause, reset and running state |
+
+Treat the whitespace between groups as part of the hierarchy. Align to the visible edge of glyphs and objects. Check typography with the longest real values before shrinking it. Prefer the brand's actual imagery, materials and type rhythm. Reserve motion for a change the person needs to follow.
+
+For a payment review, compare “Review payment” as a heading, a paragraph describing review and the same text on a button. Try keeping only the button next to the amount and recipient. Preserve the document total where the invoice itself requires it. Recheck what remains visible at confirmation. Similar words are a review signal, never a deletion instruction.

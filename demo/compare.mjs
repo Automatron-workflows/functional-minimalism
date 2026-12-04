@@ -1,51 +1,58 @@
 // Four recorded or live designs. Before is the model's first draft. After is the
 // same model with the Functional Minimalism brief, Atelier system and gallery.
-import {PROVIDERS,buildBaselineMessages,buildHarnessMessages,contentOnlyHTML,extractHTML,sanitizeHTML,requestProvider,listProviderModels} from '../src/lab.mjs?v=2026-11-27-3';
-import {composeBrief,validatePack,validateContract} from '../src/core.mjs?v=2026-11-27-3';
+import {presetContext,PROVIDERS,buildBaselineMessages,buildHarnessMessages,contentOnlyHTML,extractHTML,sanitizeHTML,requestProvider,listProviderModels} from '../src/lab.mjs?v=2026-12-04-3';
+import {designProcess,composeBrief,validatePack,validateContract} from '../src/core.mjs?v=2026-12-04-3';
 
 const $=(selector,root=document)=>root.querySelector(selector);
 const $$=(selector,root=document)=>[...root.querySelectorAll(selector)];
 const fmtDate=value=>{if(!value)return'Date not recorded';const date=new Date(value);if(Number.isNaN(date.valueOf()))return'Date not recorded';return new Intl.DateTimeFormat('en-GB',{day:'numeric',month:'short',year:'numeric'}).format(date);};
-const truncate=(value,length=110)=>{const text=String(value??'').replace(/\s+/g,' ').trim();return text.length>length?`${text.slice(0,length-1)}…`:text;};
 const emptyMemory={schema:'design-harness.memory/1',decisions:[]};
 const STORE_KEY='functional-minimalism.lab.connection.v1';
 const state={prompt:'',busy:false,connection:null,connector:null,abort:null,results:new Map(),targets:[],liveCards:new Map(),side:'after',viewer:null};
 let data=null;
 
-const prompt=$('#prompt'),grid=$('#models-grid'),runButton=$('#run'),runLabel=$('#run-label'),runStatus=$('#run-status'),liveModel=$('#live-model'),headerConnect=$('#header-connect'),showRecordedButton=$('#show-recorded'),recordedNote=$('#recorded-note');
-const connectorNote=$('#connector-note'),noConnectorNote=$('#no-connector-note');
-const viewer=$('#viewer'),viewerFrame=$('#viewer-frame'),viewerTitle=$('#viewer-title'),viewerMeta=$('#viewer-meta'),viewerStage=$('#viewer-stage');
+const prompt=$('#prompt'),grid=$('#models-grid'),runButton=$('#run'),runLabel=$('#run-label'),runStatus=$('#run-status'),liveModel=$('#live-model'),showRecordedButton=$('#show-recorded'),recordedNote=$('#recorded-note');
+const connectorNote=$('#connector-note');
+const viewer=$('#viewer'),viewerFrame=$('#viewer-frame'),viewerTitle=$('#viewer-title'),viewerMeta=$('#viewer-meta');
 const cardUpdaters=new WeakMap();
-const RECORDED_NOTE='Recorded 18 November 2026 · actual model output · via OpenCode Go';
+const RECORDED_NOTE='Recorded 18 November 2026 · OpenCode Go';
 const startSide=()=>new URLSearchParams(location.search).get('view')==='before'?'before':'after';
 const stateDate=()=>new Intl.DateTimeFormat('en-GB',{day:'numeric',month:'long',year:'numeric'}).format(new Date());
 function setProvenance(text){if(recordedNote)recordedNote.textContent=text;}
+function conditionFor(run,side){return side==='reviewed'?run.review:run.conditions[side];}
 
 function readStore(storage){try{const raw=storage.getItem(STORE_KEY);return raw?JSON.parse(raw):null;}catch{return null;}}
 function writeStore(connection,remember){try{if(remember){localStorage.setItem(STORE_KEY,JSON.stringify(connection));sessionStorage.removeItem(STORE_KEY);}else{localStorage.removeItem(STORE_KEY);sessionStorage.setItem(STORE_KEY,JSON.stringify(connection));}}catch{}}
 function clearStore(){try{localStorage.removeItem(STORE_KEY);sessionStorage.removeItem(STORE_KEY);}catch{}}
-function restoreConnection(){const stored=readStore(localStorage)??readStore(sessionStorage);if(stored&&PROVIDERS[stored.provider]&&stored.key&&Array.isArray(stored.models)&&stored.models.length)state.connection=stored;}
-function preset(){return data?.presets.presets[0]??null;}
-function modelLabel(id){const model=state.connection?.models?.find(item=>item.id===id)??state.connector?.models?.find(item=>item.id===id);return model?.label??id;}
+function restoreConnection(){let stored;try{stored=readStore(localStorage)??readStore(sessionStorage);}catch{return;}if(stored&&PROVIDERS[stored.provider]&&stored.key&&Array.isArray(stored.models)&&stored.models.length)state.connection=stored;}
+function preset(){return data?.presets?.presets[0]??null;}
 
 async function fetchJSON(url){const response=await fetch(url,{cache:'no-store'});if(!response.ok)throw new Error(`${url} returned ${response.status}`);return response.json();}
-async function loadData(){
+async function loadRecordings(){
  if(globalThis.__labData)return globalThis.__labData;
  const index=await fetchJSON('./runs/index.json');
- const presets=await fetchJSON('./presets.json');
- const pack=validatePack(await fetchJSON('../packs/atelier/pack.json'));
- const contracts={},fixtures={};
- for(const item of presets.presets){
-  contracts[item.id]=validateContract(await fetchJSON(item.contract));
-  if(item.fixture)fixtures[item.id]=await fetchJSON(item.fixture);
- }
  const settled=await Promise.allSettled(index.runs.map(row=>fetchJSON(`./runs/${row.id}.json`)));
  const runs=settled.filter(result=>result.status==='fulfilled').map(result=>result.value);
- let gallery=null;
- try{gallery=await fetchJSON('../gallery/templates.json');}catch{}
- return {index,presets,pack,contracts,fixtures,runs,gallery};
+ return {index,runs};
+}
+
+// The recorded comparison can run even when the optional playground is unavailable.
+async function loadPlayground(){
+ if(globalThis.__labData)return globalThis.__labData;
+ const [presets,pack,gallery]=await Promise.all([
+  fetchJSON('./presets.json'),fetchJSON('../packs/atelier/pack.json').then(validatePack),
+  fetchJSON('../gallery/templates.json')
+ ]);
+ const contracts={},fixtures={};
+ await Promise.all(presets.presets.map(async item=>{
+  const [contract,fixture]=await Promise.all([fetchJSON(item.contract),item.fixture?fetchJSON(item.fixture):null]);
+  contracts[item.id]=validateContract(contract);
+  if(fixture)fixtures[item.id]=fixture;
+ }));
+ return {presets,pack,contracts,fixtures,gallery};
 }
 async function detectConnector(){
+ if(location.protocol==='file:')return;
  let config=null;
  try{config=await fetchJSON('./lab-config.json');}catch{}
  const endpoints=[];
@@ -64,9 +71,10 @@ async function detectConnector(){
 }
 function providerLabel(){return PROVIDERS[state.connection?.provider]?.label??state.connection?.provider??'';}
 function renderLiveModelLine(){
+ renderRunButton();
  liveModel.replaceChildren();
  if(state.connection){
-  const strong=document.createElement('strong');strong.textContent=`${providerLabel()} · 4 models`;
+  const strong=document.createElement('strong');strong.textContent=`${providerLabel()} · ${liveTargetsFor(state.connection).length} models`;
   const change=document.createElement('button');change.type='button';change.className='connect-link';change.textContent='Change';
   change.addEventListener('click',()=>openDialog('connect'));
   liveModel.append('Run with ',strong,' · ',change);
@@ -74,33 +82,82 @@ function renderLiveModelLine(){
   const strong=document.createElement('strong');strong.textContent=`${state.connector.models.length} models`;
   liveModel.append(state.connector.kind==='local'?'Free local connector · ':'Free public connector · ',strong,' · no key');
  }else{
-  const button=document.createElement('button');button.type='button';button.className='connect-link';button.textContent='Connect a model';
-  button.addEventListener('click',()=>openDialog('connect'));
-  liveModel.append(button,' to generate four designs.');
+  liveModel.textContent='Your provider may charge for generation.';
  }
- headerConnect.textContent=state.connection?'Connected':state.connector?'Free connector':'Connect a model';
- headerConnect.classList.toggle('is-connected',!!(state.connection||state.connector));
 }
 function renderRunButton(){
- runLabel.textContent=state.busy?'Generating…':'Generate 4 designs';
+ const count=liveTargetsFor(state.connection??(state.connector?{provider:'connector'}:null)).length;
+ runLabel.textContent=state.busy?'Generating…':count?`Generate ${count} ${count===1?'design':'designs'}`:state.connection?'Change provider':'Connect a model';
  runButton.disabled=state.busy;
  runButton.setAttribute('aria-busy',String(state.busy));
- runButton.title=state.connection||state.connector?'Generate four designs with the harness':'Connect a model to generate four designs';
+ runButton.title=runLabel.textContent;
 }
 
+const stage=$('#stage'),picker=$('#model'),overview=$('#overview'),review=$('#review'),expand=$('#expand');
+const params=new URLSearchParams(location.search);
+let selected=params.get('model')??'qwen3.8-flash',all=params.get('layout')==='all',live=false;
+const activeRun=()=>data.runs.find(run=>run.model.id===selected);
+function renderStage(){
+ $('.compare-bar').hidden=!live&&!data.runs.length;
+ $('.stage-tools').hidden=live||all||!data.runs.length;
+ stage.hidden=all||live||!data.runs.length;
+ grid.hidden=!stage.hidden;
+ picker.hidden=live||all||!data.runs.length;
+ $('#single').hidden=!all||live;
+ overview.hidden=live||all||!data.runs.length;
+ overview.textContent=data.runs.length===4?'All four models':'All models';
+ expand.hidden=stage.hidden;
+ const run=activeRun();
+ review.hidden=stage.hidden||!run?.review;
+ review.setAttribute('aria-pressed',String(state.side==='reviewed'));
+ const note=$('#review-note');
+ note.hidden=stage.hidden||state.side!=='reviewed';
+ if(!note.hidden)note.textContent=run.review.notes.join(' ');
+ if(stage.hidden||!run)return;
+ if(stage.dataset.model!==selected){
+  stage.replaceChildren();
+  stage.dataset.model=selected;
+ }
+ let frame=stage.querySelector(`[data-pass="${state.side}"]`);
+ if(!frame){
+  frame=document.createElement('iframe');
+  frame.dataset.pass=state.side;
+  frame.title=`${run.model.label} · ${state.side} · fictional invoice`;
+  frame.setAttribute('sandbox','');
+  frame.srcdoc=conditionFor(run,state.side).html;
+  stage.append(frame);
+  // Commit the hidden start style so the first switch transitions too.
+  frame.getBoundingClientRect();
+ }
+ for(const child of stage.children){
+  child.inert=child!==frame;
+  child.classList.toggle('current',child===frame);
+ }
+}
+function syncURL(){
+ if(live)return;
+ try{
+  const url=new URL(location.href);
+  url.searchParams.set('model',selected);
+  url.searchParams.set('view',state.side);
+  if(all)url.searchParams.set('layout','all');else url.searchParams.delete('layout');
+  history.replaceState(null,'',url);
+ }catch{}
+}
 function switchButtons(card,side){
  card.dataset.side=side;
- const label=$('.card-state',card);
- if(label)label.textContent=side==='after'?'After':'Before';
  cardUpdaters.get(card)?.(side);
 }
 function setAllSides(side,{sync=true}={}){
+ if(side==='reviewed'&&(all||live||!activeRun()?.review))side='after';
  state.side=side;
+ renderStage();
  for(const card of $$('.model-card'))switchButtons(card,side);
- for(const button of $$('[data-all-side]'))button.setAttribute('aria-pressed',String(button.dataset.allSide===side));
- for(const button of $$('[data-viewer-side]'))button.setAttribute('aria-pressed',String(button.dataset.viewerSide===side));
+ const selectedSide=side==='reviewed'?'after':side;
+ for(const button of $$('[data-all-side]'))button.setAttribute('aria-pressed',String(button.dataset.allSide===selectedSide));
+ for(const button of $$('[data-viewer-side]'))button.setAttribute('aria-pressed',String(button.dataset.viewerSide===selectedSide));
  if(viewer.open)renderViewer();
- if(sync){try{const url=new URL(location.href);url.searchParams.set('view',side);history.replaceState(null,'',url);}catch{}}
+ if(sync)syncURL();
 }
 function cardShell(label,meta,{openable=false}={}){
  const card=document.createElement('article');card.className='model-card';card.dataset.side='after';
@@ -109,39 +166,60 @@ function cardShell(label,meta,{openable=false}={}){
  const title=document.createElement('h3');title.className='card-title';title.textContent=label;
  const subtitle=document.createElement('p');subtitle.className='card-meta';subtitle.textContent=meta;
  identity.append(title,subtitle);
- const stateLabel=document.createElement('span');stateLabel.className='card-state';stateLabel.textContent='After';
- head.append(identity,stateLabel);
+ head.append(identity);
  const view=document.createElement(openable?'button':'div');view.className='card-view';
  if(openable){view.type='button';view.title='Open at full size';view.setAttribute('aria-label',`Open ${label} comparison`);view.setAttribute('aria-haspopup','dialog');}
  card.append(head,view);
  return {card,view};
 }
 function renderRecordedCards(){
+ live=false;
+ picker.replaceChildren();
+ for(const run of data.runs)picker.add(new Option(run.model.label,run.model.id));
+ if(!activeRun())selected=data.runs[0]?.model.id;
+ picker.value=selected;
+ runStatus.textContent='';
+ $('#reload').hidden=data.runs.length===data.index.models.length;
  grid.replaceChildren();
  if(showRecordedButton)showRecordedButton.hidden=true;
  state.liveCards.clear();
  const models=(data?.index.models??[]).slice();
+ if(!data.runs.length){
+  $('.compare-bar').hidden=$('.stage-tools').hidden=true;
+  grid.hidden=false;stage.hidden=true;
+  picker.hidden=overview.hidden=review.hidden=expand.hidden=true;
+  runStatus.textContent='Recordings unavailable.';return;
+ }
+ if(data.runs.length!==models.length)runStatus.textContent='Some recordings could not load.';
  if(!models.length){const empty=document.createElement('p');empty.className='rail-empty';empty.textContent='No recorded designs loaded.';grid.append(empty);return;}
  let count=0;
  for(const model of models){
   const run=data.runs.find(item=>item.model.id===model.id);
   if(!run)continue;
   count+=1;
-  const {card,view}=cardShell(model.label,model.free?'Free':model.via??'Open model',{openable:true});
+  const meta=model.free?'Free':model.via??'Open model';
+  const {card,view}=cardShell(model.label,meta,{openable:true});
   for(const side of ['before','after']){
-   const image=document.createElement('img');image.className=`card-shot ${side}`;image.src=run.conditions[side].screenshot;image.alt=side==='before'?`${model.label} first draft`:`${model.label} with the harness`;image.loading='lazy';
+   const condition=conditionFor(run,side);
+   const image=document.createElement('img');image.className=`card-shot ${side}`;image.src=condition.screenshot;image.alt=side==='before'?`${model.label} first draft`:`${model.label} with the harness`;image.loading='eager';image.fetchPriority='low';
+   image.addEventListener('error',()=>{
+    const fallback=document.createElement('span');
+    fallback.className=`card-shot ${side} preview-failure`;
+    fallback.textContent='Preview unavailable. Open the design.';
+    image.replaceWith(fallback);
+   });
    view.append(image);
   }
   view.addEventListener('click',()=>openViewer({run,model}));
   cardUpdaters.delete(card);
   grid.append(card);
  }
- setAllSides(startSide(),{sync:false});
+ setAllSides(new URLSearchParams(location.search).get('view')==='reviewed'?'reviewed':startSide(),{sync:false});
  setProvenance(RECORDED_NOTE);
  if(!count){const empty=document.createElement('p');empty.className='rail-empty';empty.textContent='No recorded designs loaded.';grid.append(empty);}
 }
 function liveCard(target){
- const {card,view}=cardShell(target.label??target.id,target.free?'Free':'Open model');
+ const {card,view}=cardShell(target.label??target.id,target.free?'Free':providerLabel()||'Connector');
  const status=document.createElement('p');status.className='card-status';status.textContent='Queued';
  view.append(status);
  cardUpdaters.set(card,side=>{
@@ -156,6 +234,8 @@ function liveCard(target){
  return {card,view,status};
 }
 function renderLiveCards(targets){
+ live=true;
+ $('#reload').hidden=true;
  grid.replaceChildren();
  if(showRecordedButton)showRecordedButton.hidden=false;
  state.liveCards.clear();
@@ -171,7 +251,7 @@ function updateLiveCard(target,result){
  const item=state.liveCards.get(target.id);if(!item)return;
  item.card.classList.add('is-ready');
  item.status.remove();
- const frame=document.createElement('iframe');frame.className='card-live';frame.title=`${target.label??target.id} with the harness`;frame.setAttribute('sandbox','allow-same-origin');frame.setAttribute('tabindex','-1');frame.srcdoc=result.afterHTML;
+ const frame=document.createElement('iframe');frame.className='card-live';frame.title=`${target.label??target.id} with the harness`;frame.setAttribute('sandbox','');frame.setAttribute('tabindex','-1');frame.srcdoc=result.afterHTML;
  item.view.append(frame);
  switchButtons(item.card,item.card.dataset.side||'after');
  scaleCardFrames();
@@ -194,30 +274,28 @@ function openViewer({run,model}){
 }
 function renderViewer(){
  if(!state.viewer)return;
- const {run,model}=state.viewer,side=state.side;
+ const {run,model}=state.viewer,side=state.side,condition=conditionFor(run,side);
  viewerTitle.textContent=model.label;
- viewerMeta.textContent=`${side==='after'?'With harness':'First draft'} · Recorded 18 November 2026 · actual model output`;
- viewerFrame.title=`${model.label} ${side==='after'?'with the harness':'first draft'}`;
- const html=run.conditions[side].html;
- if(viewerFrame.srcdoc!==html)viewerFrame.srcdoc=html;
- scaleViewer();
-}
-function scaleViewer(){
- if(!viewer.open)return;
- viewerFrame.style.transform=`scale(${Math.max(.1,(viewerStage.clientWidth-12)/1280)})`;
+ const name={before:'First draft',after:'Raw harness output',reviewed:'Reviewed'}[side];
+ viewerMeta.textContent=`${name} · ${fmtDate(side==='reviewed'?run.review.reviewedAt:run.createdAt)}`;
+ $('.viewer-note').textContent=side==='reviewed'?run.review.notes.join(' '):'Recorded model output. No payment occurs.';
+ viewerFrame.title=`${model.label} ${name}`;
+ if(viewerFrame.srcdoc!==condition.html)viewerFrame.srcdoc=condition.html;
 }
 
-function genericBrief(promptText){
- return [`# lab | ${data.pack.id}@${data.pack.version}`,`Task: ${promptText}`,'Object: the main object the screen acts on','Action: one primary action','Layout: compose around the object and the task','Preserve: every fact, label, value, permission and consequence in the request',`Rules:\n${data.pack.principles.join('\n')}`,'Verify: 1280/390px; ready state. Exercise the task, keyboard, focus, contrast and reduced motion. Preserve function, access and consequences.'].join('\n\n');
+function genericBrief(){
+ return designProcess;
 }
 function briefFor(promptText){
  const item=preset();
- if(item&&promptText.trim()===item.prompt.trim()){try{return composeBrief(data.pack,data.contracts[item.id],emptyMemory,{compact:true});}catch{}}
- return genericBrief(promptText);
+ if(item&&promptText.trim()===item.prompt.trim()){
+  return composeBrief(data.pack,data.contracts[item.id],emptyMemory,{compact:true});
+ }
+ return genericBrief();
 }
 function guidanceFor(promptText){
  const item=preset();
- return item&&promptText.trim()===item.prompt.trim()?item.guidance??[]:['Identify the task, the main object and one primary action before composing.','Remove explanatory copy, repeated summaries and competing primary actions.','Keep every fact, label, value and consequence from the request.','Keep the primary action and the decision facts visible in the first 1280 by 800 screen.'];
+ return item&&promptText.trim()===item.prompt.trim()?item.guidance??[]:[];
 }
 function requestForPrompt(promptText){
  const item=preset(),fixture=data?.fixtures?.[item?.id];
@@ -256,16 +334,16 @@ function liveTargetsFor(connection){
  if(connection.provider==='connector')return state.connector?.models??[];
  return preferredModels(connection).slice(0,4).map(model=>({id:model.id,label:model.label,free:!!model.free}));
 }
-function setBusy(busy){state.busy=busy;renderRunButton();}
+function setBusy(busy){state.busy=busy;$('[data-open="playground"]').disabled=busy;$('#cancel').hidden=!busy;showRecordedButton.disabled=busy;renderRunButton();}
 async function runComparison(){
  if(state.busy)return;
  const connection=state.connection??(state.connector?{provider:'connector'}:null);
- if(!connection){runStatus.textContent='Connect a model to generate four designs.';openDialog('connect');return;}
+ if(!connection||!liveTargetsFor(connection).length){openDialog('connect');return;}
  const promptText=prompt.value.trim();
- if(!promptText){runStatus.textContent='Write a prompt first.';prompt.focus();return;}
+ if(!promptText){$('#prompt-error').textContent='Write a prompt first.';prompt.focus();return;}
  state.prompt=promptText;
  const targets=liveTargetsFor(connection);
- if(!targets.length){runStatus.textContent='No models are available for this connection.';return;}
+ closeDialog($('#playground'));$('#prompt-error').textContent='';
  state.results=new Map();state.targets=targets;
  renderLiveCards(targets);
  setBusy(true);
@@ -275,6 +353,7 @@ async function runComparison(){
   let completed=0;
   const results=await mapLimit(targets,2,async target=>{
    try{
+    if(controller.signal.aborted)throw new Error('Cancelled');
     markLiveCard(target,'Drafting');
     const local=new AbortController();
     const forward=()=>local.abort();
@@ -291,7 +370,12 @@ async function runComparison(){
      const baseline=await call(buildBaselineMessages(request));
      const beforeHTML=sanitizeHTML(extractHTML(baseline.text));
      markLiveCard(target,'Harness');
-     const harness=await call(buildHarnessMessages({prompt:request,beforeHTML:contentOnlyHTML(beforeHTML),brief:briefFor(promptText),guidance:guidanceFor(promptText),style:preset()?.style,gallery:data.gallery,outline:true}));
+     const context=presetContext(promptText,preset(),data.gallery);
+     const outline=!!context.style;
+     const harness=await call(buildHarnessMessages({
+      prompt:request,beforeHTML:outline?contentOnlyHTML(beforeHTML):beforeHTML,
+      brief:briefFor(promptText),guidance:guidanceFor(promptText),...context,outline
+     }));
      const afterHTML=sanitizeHTML(extractHTML(harness.text));
      const result={target,beforeHTML,afterHTML};
      state.results.set(target.id,result);
@@ -301,12 +385,12 @@ async function runComparison(){
      return result;
     }finally{clearTimeout(timer);controller.signal.removeEventListener('abort',forward);}
    }catch(error){
-    markLiveCard(target,controller.signal.aborted?'Cancelled':'Failed');
+    markLiveCard(target,controller.signal.aborted?'Cancelled':error.name==='AbortError'?'Timed out. Try again.':'Failed. Check the connection and retry.');
     throw error;
    }
   });
   const successes=results.filter(result=>result.status==='fulfilled').length;
-  runStatus.textContent=controller.signal.aborted?`Cancelled. ${successes} of ${targets.length} designs finished.`:`${successes} of ${targets.length} designs ready. Use Before and After above the designs.`;
+  runStatus.textContent=controller.signal.aborted?`Cancelled. ${successes} of ${targets.length} designs finished.`:`${successes} of ${targets.length} designs ready. `;
  }finally{
   state.abort=null;setBusy(false);
  }
@@ -331,9 +415,8 @@ function syncProviderFields(){
 function prepareConnect(){
  syncProviderFields();
  $('#api-key').value='';
- $('#connect-status').textContent=state.connection?'Connected. Close this panel and generate.':state.connector?'Free connector ready. No key needed.':'Connect a model to generate four designs.';
+ $('#connect-status').textContent=state.connection?'Connected to '+providerLabel():'';
  connectorNote.hidden=!state.connector;
- noConnectorNote.hidden=!!state.connector;
  if(state.connector)connectorNote.textContent=`Free ${state.connector.kind==='local'?'local':'public'} connector active: ${state.connector.models.map(model=>model.label).join(', ')}. No key is needed.`;
  $('#disconnect-button').hidden=!state.connection;
 }
@@ -345,29 +428,49 @@ async function connectProvider(){
   let models=await listProviderModels(providerId,{key});
   if(providerId==='openai')models=models.filter(model=>!/(embedding|moderation|tts|whisper|transcribe|image|dall-e|audio|realtime|search|computer-use|codex-mini)/i.test(model.id));
   if(!models.length)throw new Error('This key has no chat models available.');
+  if(providerId==='openrouter'&&!models.some(model=>model.free))throw new Error('No free models available. Choose another provider.');
   state.connection={provider:providerId,key,models};
   writeStore(state.connection,$('#remember').checked);
   status.textContent='Connected. Close this panel and generate.';
   $('#api-key').value='';$('#disconnect-button').hidden=false;
-  renderLiveModelLine();
+  renderLiveModelLine();closeDialog($('#connect'));
  }catch(error){status.textContent=error.message;}finally{button.disabled=false;}
 }
 function disconnectProvider(){state.connection=null;clearStore();$('#connect-status').textContent='Disconnected. The key was removed from this browser.';$('#disconnect-button').hidden=true;renderLiveModelLine();}
 
-function runSelfTest(){
+async function runSelfTest(){
  const results=[];const check=(name,pass,detail='')=>results.push({name,pass,detail});
  const cards=$$('.model-card');
+ check('generic prompts exclude invoice styling',!genericBrief('Set a timer').includes('atelier')&&!Object.keys(presetContext('Set a timer',preset(),data.gallery)).length);
+ const invoiceBrief=briefFor(preset().prompt);
+ check('preview brief stops at review',invoiceBrief.includes('No payment is made or scheduled.')&&!invoiceBrief.includes('After explicit confirmation'));
+ check('playground has a keyless workshop link',!!$('#playground .workshop-link')?.href);
  check('four recorded cards',cards.length===4,`${cards.length} cards`);
  check('each card has before and after',cards.every(card=>card.querySelectorAll('img.card-shot').length===2));
  check('prompt prefilled',prompt.value.includes('North Studio'));
  const before=document.querySelector('[data-all-side="before"]'),after=document.querySelector('[data-all-side="after"]');
  if(before&&after){
   before.click();
-  check('before switch reaches every card',cards.every(card=>card.dataset.side==='before')&&cards.every(card=>card.querySelector('.card-state').textContent==='Before'));
+  check('before switch reaches every card',cards.every(card=>card.dataset.side==='before')&&before.getAttribute('aria-pressed')==='true');
   after.click();
-  check('after switch reaches every card',cards.every(card=>card.dataset.side==='after')&&cards.every(card=>card.querySelector('.card-state').textContent==='After'));
+  check('after switch reaches every card',cards.every(card=>card.dataset.side==='after')&&after.getAttribute('aria-pressed')==='true');
  }
  check('recorded provenance is visible',/Recorded 18 November 2026/.test($('#recorded-note')?.textContent??''));
+ check('default stage shows raw output',stage.querySelector('.current')?.srcdoc===activeRun().conditions.after.html);
+ review.click();
+ check('review keeps after selected',after.getAttribute('aria-pressed')==='true'&&review.getAttribute('aria-pressed')==='true');
+ check('review is separate',stage.querySelector('.current')?.srcdoc===activeRun().review.html&&!$('#review-note').hidden);
+ review.click();
+ check('no shell overflow',document.documentElement.scrollWidth<=innerWidth);
+ overview.click();
+ check('all models visible',!grid.hidden&&stage.hidden);
+ const previews=$$('.card-shot',grid);
+ await Promise.all(previews.map(img=>img.complete?undefined:new Promise(resolve=>{
+  img.addEventListener('load',resolve,{once:true});
+  img.addEventListener('error',resolve,{once:true});
+ })));
+ check('both raw previews loaded for each model',previews.length===8&&previews.every(img=>img.naturalWidth>0));
+ check('only the selected preview is visible',cards.every(card=>getComputedStyle($('.card-shot.after',card)).visibility==='visible'&&getComputedStyle($('.card-shot.before',card)).visibility==='hidden'));
  const openButton=cards[0]?.querySelector('button.card-view');
  if(openButton){
   openButton.click();
@@ -388,6 +491,10 @@ function runSelfTest(){
 }
 
 function wire(){
+ $('#reload').addEventListener('click',()=>location.reload());
+ document.addEventListener('visibilitychange',()=>{
+  if(document.hidden)for(const frame of stage.children)for(const motion of frame.getAnimations())motion.finish();
+ });
  prompt.addEventListener('input',()=>{state.prompt=prompt.value;});
  $('#prompt-form').addEventListener('submit',event=>{event.preventDefault();runComparison();});
  for(const button of $$('[data-open]'))button.addEventListener('click',()=>openDialog(button.dataset.open));
@@ -399,13 +506,14 @@ function wire(){
  $('#provider').addEventListener('change',syncProviderFields);
  $('#connect-button').addEventListener('click',connectProvider);
  $('#disconnect-button').addEventListener('click',disconnectProvider);
- showRecordedButton.addEventListener('click',()=>{state.results=new Map();renderRecordedCards();runStatus.textContent='Recorded designs restored.';});
- window.addEventListener('resize',()=>{scaleCardFrames();scaleViewer();});
- const info=$('#info'),details=$('#demo-details');
- const setInfo=open=>{details.hidden=!open;info.setAttribute('aria-expanded',String(open));};
- info.addEventListener('click',()=>setInfo(details.hidden));
- document.addEventListener('click',event=>{if(!details.hidden&&!event.target.closest('.demo-info'))setInfo(false);});
- document.addEventListener('keydown',event=>{if(event.key==='Escape')setInfo(false);});
+ showRecordedButton.addEventListener('click',()=>{state.results=new Map();renderRecordedCards();});
+ window.addEventListener('resize',()=>{scaleCardFrames();});
+ picker.addEventListener('change',()=>{selected=picker.value;all=false;setAllSides(state.side);});
+ overview.addEventListener('click',()=>{all=true;setAllSides(state.side);$('#single').focus();});
+ $('#single').addEventListener('click',()=>{all=false;setAllSides(state.side);picker.focus();});
+ review.addEventListener('click',()=>setAllSides(state.side==='reviewed'?'after':'reviewed'));
+ expand.addEventListener('click',()=>openViewer({run:activeRun(),model:activeRun().model}));
+ $('#cancel').addEventListener('click',()=>state.abort?.abort());
  const command=()=>`node bin/functional-minimalism.mjs setup ../my-app --template ${$('#template').value} --client ${$('#client').value}\nnode bin/functional-minimalism.mjs doctor --project ../my-app`;
  const updateCommand=()=>{$('#command').textContent=command();$('#copy-status').textContent='';};
  for(const select of $$('.setup-fields select'))select.addEventListener('change',updateCommand);
@@ -415,15 +523,31 @@ function wire(){
 
 async function boot(){
  restoreConnection();
- try{data=await loadData();}catch(error){runStatus.textContent=`The designs could not load: ${error.message}`;runButton.disabled=true;return;}
- await detectConnector();
+ wire();
+ const playground=loadPlayground().catch(()=>null);
+ try{data=await loadRecordings();}catch{
+  runStatus.textContent='Could not load the designs.';
+  $('#reload').hidden=false;
+  return;
+ }
+ renderRecordedCards();
+ const resources=await playground;
+ if(!resources){
+  // The workshop remains usable without generation, a provider or a key.
+  $('#playground .prompt-row').hidden=true;
+  liveModel.textContent='Prompt generation unavailable.';
+  $('#try-title').textContent='Interactive examples';
+  $('[data-open="playground"]').disabled=false;
+  return;
+ }
+ Object.assign(data,resources);
+ $('[data-open="playground"]').disabled=false;
  const item=preset();
  state.prompt=item?.prompt??data.runs[0]?.prompt??'';
  prompt.value=state.prompt;
- wire();
- renderRunButton();renderLiveModelLine();
- renderRecordedCards();
- if(new URLSearchParams(location.search).has('selftest')||window.frameElement?.hasAttribute('data-selftest'))runSelfTest();
+ renderLiveModelLine();
+ detectConnector().then(renderLiveModelLine);
+ if(new URLSearchParams(location.search).has('selftest')||window.frameElement?.hasAttribute('data-selftest'))await runSelfTest();
 }
 window.__lab={state,get data(){return data;},runComparison};
-try{await boot();}catch(error){runStatus.textContent=`The demo could not start: ${error.message}`;runButton.disabled=true;}
+try{await boot();}catch(error){runStatus.textContent='Could not open the comparison.';$('#reload').hidden=false;runButton.disabled=true;console.error(error);}

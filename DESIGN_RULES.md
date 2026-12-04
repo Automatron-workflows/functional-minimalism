@@ -36,11 +36,12 @@ Use this profile for a short product explanation or capability demonstration whe
 ### Manual comparison
 
 - Let the selected source and its adapted result carry the explanation. Do not add a headline, captions or tutorial copy above the stage when the pair is self-explanatory.
-- Keep the model results in one stable grid, with the model and its access level on each card.
+- For Functional Minimalism, open on one legible raw result. Offer all models in a stable overview with their access levels. This direction was selected by Matthias on 4 December 2026.
 - Provide one visible before/after control for the set, labelled Before and After. Support pointer and keyboard; do not autoplay the comparison.
 - Keep the task, structure and essential facts identical across sources. Preserve each source's composition, palette and typography; do not collapse every source into one default theme.
 - Reserve each result's own accent for its single action. Keep the header, rail and action free of logo badges, rail icons, fake window chrome and button arrows.
 - Show whether results are recorded or live, and name the model, provider and date. State the one-run limits. A source name on stage is not enough disclosure, and one run is not a benchmark.
+- If a result includes a human correction, label it as reviewed and keep the raw pass available. Never present a corrected result as raw model output.
 
 ## Functional interface profile
 

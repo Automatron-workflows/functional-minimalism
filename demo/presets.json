@@ -5,7 +5,7 @@
       "id": "invoice",
       "label": "Invoice review",
       "prompt": "Review invoice 0042 from North Studio for €1,210.00, due 20 November 2026. The payment would leave account ending 4421. I want to check the supplier, amount and due date, then review the payment before anything happens. Use fictional data. No real payment.",
-      "contract": "../examples/invoice.screen.json",
+      "contract": "./fixtures/invoice.screen.json",
       "approvedModel": "longcat-2.5-free",
       "fixture": "./fixtures/invoice.json",
       "style": [
@@ -15,13 +15,13 @@
         "Wrap the whole page in a centered container with max-width 1120px, margin 0 auto and 48px horizontal padding at 1280. Use 24px horizontal padding at 390. The summary rail must never touch the viewport edge.",
         "Radius: 8px buttons, 14px document, 999px pills. One soft shadow on the document. No gradients, glass, neon, emoji or decorative icons.",
         "Composition: a warm canvas with a white invoice document on the left and a quiet summary rail on the right. The amount is the dominant element. One enabled primary action in the summary rail and at most one quiet secondary link.",
-        "Content: labels and values only. No explanatory paragraphs, checklists, AI summary, what-happens-next steps or marketing copy. One consequence sentence. Target 120 visible words or fewer.",
+        "Preserve the full document and the payment consequence. Remove introductions and repeated explanations before changing type size or hiding details.",
         "Use the supplied invoice fixture exactly. Do not invent line items, statuses, dates or totals.",
         "At 390px: one column, amount and primary action first, no horizontal overflow."
       ],
       "guidance": [
-        "The decision facts are the supplier, amount, due date and destination. The amount is the dominant number; the invoice number is a reference, not the hero.",
-        "Remove review checklists and status pills unless the request asks for them. Show the four facts directly.",
+        "The decision facts are the supplier, amount, due date, source account and destination. The amount is the dominant number; the invoice number is a reference, not the hero.",
+        "Remove review checklists and status pills unless the request asks for them. Show the decision facts directly.",
         "Keep exactly one enabled primary action: Review payment. A single quiet secondary recovery action is enough; do not add two competing buttons.",
         "Keep the consequence note once, next to the action. Keep the amount and the primary action visible in the first 1280 by 800 screen."
       ],
@@ -29,7 +29,8 @@
         { "id": "supplier", "label": "North Studio", "pattern": "North Studio" },
         { "id": "amount", "label": "€1,210.00", "pattern": "1[.,]210(?:[.,]00)?" },
         { "id": "due", "label": "20 November 2026", "pattern": "20\\s+(?:November|Nov)\\s+2026" },
-        { "id": "destination", "label": "Account ending 4421", "pattern": "4421" },
+        { "id": "source", "label": "Pay from account ending 4421", "pattern": "4421" },
+        { "id": "destination", "label": "North Studio business account", "pattern": "North Studio\\s+business account" },
         { "id": "consequence", "label": "No payment / simulation note", "pattern": "(?:no|nothing|not)\\s+(?:real\\s+)?payment|payment\\s+(?:is\\s+)?(?:simulated|fictional)|simulation|fiction" }
       ]
     }

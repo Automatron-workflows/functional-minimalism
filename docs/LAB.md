@@ -1,23 +1,16 @@
 # Prompt lab
 
-The lab shows one prompt through four models, with and without the design harness. Nothing else is on the page.
+The responsive stage opens on Qwen’s raw result. **Before** shows the model’s first draft and **After** shows the untouched harness pass. **Reviewed** exposes separately recorded corrections. **All four models** opens a shared manual comparison. The November recordings predate the 1.0 release.
 
-## The page
+Select a model, or use `?model=beam-free&view=before`. The URL also supports `view=reviewed` and `layout=all`. Select a card or **Full size** for a responsive sandboxed viewer. Escape returns focus. **About** links to the workshop and gallery.
 
-1. A prefilled prompt sits at the top. Write anything in it.
-2. **Generate 4 designs** runs four models. Each model makes its own first draft, then a second pass with the Functional Minimalism brief.
-3. Four cards show the results. One shared **Before / After** control flips the whole set:
-   - **Before** is that model's first draft, with no harness context.
-   - **After** is the same model applying the Atelier visual system, the invoice fixture, the approved component gallery and the compact brief.
-4. The four recorded cards (Beam, Claude Haiku 5.5, LongCat 2.5, Qwen 3.8 Flash) are available without a key. The line above the grid names the recording date, states that these are actual model output and names the OpenCode Go gateway. A `?view=before` link opens the first drafts directly.
-5. Select a recorded card to open the same run at 1280 by 800 in a sandboxed modal. The modal switch stays in sync with the page, and Escape or the close control returns focus to the card.
-6. Live generation replaces the recorded cards and the line becomes **Live · provider · date**. The recorded set can be restored without losing the key.
+**Try it** opens the editor. The invoice preset includes the approved gallery. Edited prompts use task-neutral guidance. Cancel stops pending work and keeps finished pairs. Return to recordings to restore the comparison.
 
-The harness pass receives a content-only outline of the draft, not its CSS, so it rebuilds composition instead of copying it.
+The exact invoice preset uses a content-only outline and a dedicated review-only contract. The workshop tests confirmation using a simulation. Custom requests pass the sanitized first draft, including CSS, to the same model so it can retain visual character. Longer drafts can increase input usage.
 
 ## Approved gallery
 
-`gallery/templates.json` is the manually reviewed MIT dataset of components: page shell, brand line, document, hero amount, summary rail, primary action, line items, labels and status. It is rendered at `/gallery/`. The live harness prompt includes it and requires reuse of its structures and tokens. The gallery is versioned by hand; nothing is trained automatically from an unapproved result.
+`gallery/templates.json` is the manually reviewed MIT dataset of components: page shell, brand line, document, hero amount, summary rail, primary action, line items, labels and status. It is rendered at `/gallery/`. The invoice preset includes it and requires reuse of its structures and tokens. The gallery is versioned by hand; nothing is trained automatically from an unapproved result.
 
 ## Free connector
 
@@ -39,7 +32,18 @@ See [the connector guide](PUBLIC-CONNECTOR.md).
 | LongCat 2.5 | OpenCode Go, free |
 | Qwen 3.8 Flash | OpenCode Go, open model |
 
-The runs are actual model output. A single run is not a usability study.
+The raw first drafts and harness passes are actual model output. A single run is not a usability study. The accepted review is a labelled human correction, not another model call.
+
+## Review corrections
+
+The accepted `review` object adds only these corrections to the harness pass:
+
+- **Beam:** wrapped the existing body content in the `.page` shell the model already defined but never applied; split the VAT and email line so the separator does not dangle.
+- **Claude Haiku 5.5:** reduced the party metadata to 13px so the supplier email stays whole.
+- **LongCat 2.5:** set the long account value to 13px so the account number stays on one line.
+- **Qwen 3.8 Flash:** accepted without a layout change.
+
+The reviewed HTML, measurements at 1280 and 390, screenshot and notes are stored in each run's `review` object. The raw pass is untouched in `conditions.after`. The benchmark below measures the raw pass, not the review.
 
 ## Benchmark
 

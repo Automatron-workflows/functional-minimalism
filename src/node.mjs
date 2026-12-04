@@ -55,13 +55,19 @@ export async function verifySources(pack, root) {
   return findings;
 }
 
-export async function initialize(project, packPath, bundleRoot, client='both') {
+export async function initialize(project, packPath, bundleRoot, client='both', accept=false) {
   invariant(['both','codex','claude'].includes(client),'Client must be codex, claude, or both');
   await mkdir(project,{recursive:true});
   const directory=path.join(project,'.design-harness');
   try { await lstat(directory); throw new Error('Project is already initialized; existing files were preserved'); } catch(error) {if(error.code!=='ENOENT')throw error;}
   const original=validatePack(await readJSON(packPath));
+  if(original.source.proposal){
+    invariant(accept,'Review the proposed mappings, then run init with --accept');
+    const findings=await verifySources(original,project);
+    invariant(!findings.length,findings.map(f=>f.message).join(' '));
+  }
   const pack=structuredClone(original);
+  if(pack.source.proposal){delete pack.source.proposal;pack.source.accepted=true;}
   const isBundled=path.resolve(packPath)===path.resolve(bundleRoot,'packs/studio/pack.json');
   const componentTarget=path.join(project,'src/design-system/components.mjs');
   const tokensTarget=path.join(project,'src/design-system/tokens.css');

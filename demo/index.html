@@ -1,29 +1,73 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="Four models draft the same invoice screen, then each applies the Functional Minimalism design harness. Compare recorded before-and-after output, or generate a live run with your own provider key."><meta name="color-scheme" content="dark"><meta name="theme-color" content="#101211"><meta property="og:title" content="Functional Minimalism · Four models, one harness"><meta property="og:description" content="The same prompt, four models, before and after the harness. Recorded model output and an optional live run."><meta property="og:type" content="website"><title>Functional Minimalism · Four models, one harness</title><link rel="icon" href="./mark.svg"><link rel="stylesheet" href="./brand.css?v=2026-11-27-3"></head>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="Four models draft the same invoice screen, then each applies the Functional Minimalism design harness. Compare recorded output, the scoped review, and a live run with your own provider key."><meta name="color-scheme" content="dark"><meta name="theme-color" content="#101211"><meta property="og:title" content="Functional Minimalism · Four models, one harness"><meta property="og:description" content="The same prompt, four models, before and after the harness and a scoped review. Recorded output and an optional live run."><meta property="og:type" content="website"><title>Functional Minimalism · Four models, one harness</title><link rel="icon" href="./mark.svg"><link rel="stylesheet" href="./brand.css?v=2026-12-04-3"></head>
 <body><a class="skip" href="#lab">Skip to comparison</a><div class="wrap">
-<header class="header"><a class="wordmark" href="./" aria-label="Functional Minimalism home">functional minimalism</a><div class="header-actions"><button class="header-link" type="button" data-open="connect" id="header-connect">Connect a model</button><button class="set-up" type="button" data-open="setup">Set up</button></div></header>
+<header class="header">
+  <a class="wordmark" href="./">functional minimalism</a>
+  <div class="header-actions">
+    <button class="header-link" type="button" data-open="playground" disabled>Try it</button>
+    <button class="set-up" type="button" data-open="setup">Set up</button>
+  </div>
+</header>
 <main>
-<h1 class="sr-only">Functional Minimalism</h1>
 <section class="lab" id="lab" aria-labelledby="lab-title" tabindex="-1">
-<p class="lab-kicker">The same prompt, four models, before and after the harness.</p>
-<h2 class="sr-only" id="lab-title">Four model comparison</h2>
-<form class="prompt" id="prompt-form" novalidate>
-<label for="prompt">Describe the screen</label>
-<div class="prompt-row"><textarea id="prompt" name="prompt" rows="3" spellcheck="false">Review invoice 0042 from North Studio for €1,210.00, due 20 November 2026. The payment would leave account ending 4421. I want to check the supplier, amount and due date, then review the payment before anything happens. Use fictional data. No real payment.</textarea><button class="run" id="run" type="submit"><span id="run-label">Generate 4 designs</span></button></div>
-<div class="prompt-foot"><p class="live-model" id="live-model"><button type="button" class="connect-link" data-open="connect">Connect a model</button> to generate four designs.</p><button class="connect-link" type="button" id="show-recorded" hidden>Show recorded designs</button></div>
-</form>
-<p class="run-status" id="run-status" role="status" aria-live="polite"></p>
-<div class="compare-bar">
-<p class="recorded-note" id="recorded-note">Recorded 18 November 2026 · actual model output · via OpenCode Go</p>
-<div class="all-switch" role="group" aria-label="Design state for all models"><button type="button" data-all-side="before" aria-pressed="false">Before</button><button type="button" data-all-side="after" aria-pressed="true">After</button></div>
+<h1 class="sr-only" id="lab-title">Functional Minimalism model comparison</h1>
+<div class="compare-bar" hidden>
+  <button class="quiet" id="single" hidden>Single model</button>
+  <select id="model" aria-label="Recorded model"></select>
+  <button id="show-recorded" class="quiet" hidden>Back to recordings</button>
+  <div class="all-switch" role="group" aria-label="Design state">
+    <button data-all-side="before" aria-pressed="false">Before</button>
+    <button data-all-side="after" title="Raw harness output" aria-pressed="true">After</button>
+  </div>
 </div>
-<div class="models-grid" id="models-grid" aria-live="polite"></div>
-<noscript><p class="noscript">Enable JavaScript to load the recorded designs and the comparison.</p></noscript>
+<p id="run-status" class="run-status" role="status">Loading designs…</p>
+<button id="reload" class="quiet" hidden>Try again</button>
+<button id="cancel" class="quiet" hidden>Cancel generation</button>
+<div id="stage" role="region" aria-label="Recorded invoice design" hidden></div>
+<h2 class="sr-only">Model results</h2>
+<div class="models-grid" id="models-grid" aria-live="polite" hidden></div>
+<noscript>Enable JavaScript to compare the recorded designs.</noscript>
 </section>
 </main>
-<footer class="foot"><div class="demo-info"><button id="info" class="info-button" type="button" aria-label="About these designs" aria-expanded="false" aria-controls="demo-details" title="About these designs"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="8.5"/><path d="M10 9v5"/><circle cx="10" cy="6" r=".9" class="info-dot"/></svg></button><div id="demo-details" class="demo-details" hidden><p>Before is the model's own first draft. After is the same model applying the Functional Minimalism brief, the Atelier visual system and the approved component gallery. The four recorded runs are actual model output from 18 November 2026; live runs are generated in this browser and labelled Live. One run per model and prompt. This is not a benchmark, usability study or accessibility audit. No real payment occurs.</p><p>Inspired by <a href="https://www.vitsoe.com/gb/about/good-design" target="_blank" rel="noreferrer">Dieter Rams’s design principles</a>.</p><p><a href="https://github.com/Automatron-workflows/functional-minimalism" target="_blank" rel="noreferrer">Source on GitHub ↗</a></p></div></div><a class="github" href="https://github.com/Automatron-workflows/functional-minimalism" target="_blank" rel="noreferrer" aria-label="Functional Minimalism on GitHub" title="GitHub"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2C6.48 2 2 6.58 2 12.25c0 4.53 2.87 8.37 6.84 9.73.5.09.68-.22.68-.49 0-.24-.01-.88-.01-1.73-2.78.62-3.37-1.37-3.37-1.37-.45-1.18-1.11-1.5-1.11-1.5-.91-.63.07-.62.07-.62 1 .07 1.53 1.06 1.53 1.06.9 1.57 2.36 1.12 2.94.85.09-.66.35-1.12.63-1.38-2.22-.26-4.56-1.14-4.56-5.07 0-1.12.39-2.03 1.03-2.75-.1-.26-.45-1.3.1-2.71 0 0 .84-.28 2.75 1.05A9.36 9.36 0 0 1 12 6.84c.85 0 1.71.12 2.51.35 1.91-1.33 2.75-1.05 2.75-1.05.55 1.41.2 2.45.1 2.71.64.72 1.03 1.63 1.03 2.75 0 3.94-2.34 4.81-4.57 5.06.36.32.68.94.68 1.9 0 1.37-.01 2.48-.01 2.82 0 .27.18.59.69.49A10.23 10.23 0 0 0 22 12.25C22 6.58 17.52 2 12 2Z"/></svg></a></footer>
+<footer class="foot">
+  <div class="provenance">
+    <p class="recorded-note" id="recorded-note">Recorded 18 November 2026 · OpenCode Go</p>
+    <button class="quiet about" data-open="about" title="About the comparison" aria-label="About the comparison">
+      <svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><circle cx="10" cy="10" r="8"/><path d="M10 9v5"/><circle cx="10" cy="6" r=".45" fill="currentColor"/></svg>
+    </button>
+  </div>
+  <div class="stage-tools" hidden>
+    <button id="overview" class="quiet">All four models</button>
+    <button id="review" class="quiet" aria-pressed="false" aria-controls="review-note">Reviewed</button>
+    <button id="expand" class="quiet" aria-haspopup="dialog">Full size</button>
+  </div>
+  <p id="review-note" class="run-status" role="status" hidden></p>
+</footer>
 </div>
-<dialog id="connect" aria-labelledby="connect-title"><div class="dialog-head"><h2 id="connect-title">Connect a model.</h2><button class="icon" type="button" data-close aria-label="Close provider connection">×</button></div><p>If the host configured a free connector, you can generate four designs with no key. You can also connect your own provider. Keys stay in this browser.</p><p class="connector-note" id="connector-note" hidden></p><p class="connector-note" id="no-connector-note" hidden>Free connector is not configured for this deployment. Hosts can deploy the included public connector so visitors do not need a key. <a href="../docs/PUBLIC-CONNECTOR.md">Connector guide</a>.</p><div class="connect-fields"><label>Provider<select id="provider"><option value="openrouter" selected>OpenRouter</option><option value="openai">OpenAI</option><option value="anthropic">Anthropic</option></select></label><label>API key<input id="api-key" type="password" autocomplete="off" spellcheck="false" placeholder="Paste a key"></label><label class="check-row"><input id="remember" type="checkbox"> Remember on this device</label></div><p class="connect-help" id="connect-help">Create a key at <a id="key-link" href="https://openrouter.ai/keys" target="_blank" rel="noreferrer">OpenRouter</a>. Free models are rate-limited by the provider.</p><div class="dialog-status" id="connect-status" role="status"></div><div class="dialog-footer"><button class="button primary" type="button" id="connect-button">Connect</button><button class="button" type="button" id="disconnect-button" hidden>Disconnect</button><a class="text" id="provider-docs" href="https://openrouter.ai/docs" target="_blank" rel="noreferrer">Provider docs</a></div></dialog>
-<dialog id="setup" aria-labelledby="setup-title"><div class="dialog-head"><h2 id="setup-title">Start with one screen.</h2><button class="icon" type="button" data-close aria-label="Close setup">×</button></div><p>Download and extract the source. Requires Node 18.16 or newer; no npm install or API keys.</p><div class="setup-fields"><label>First screen<select id="template"><option value="discovery">Film discovery</option><option value="invoice">Invoice review</option><option value="project">Project tasks</option></select></label><label>Coding agent<select id="client"><option value="both">Codex + Claude</option><option value="codex">Codex</option><option value="claude">Claude</option></select></label></div><pre class="command"><code id="command"></code></pre><div class="dialog-footer"><a class="button primary" href="../functional-minimalism-source.zip" download data-source>Download source ↓</a><button class="button" id="copy">Copy commands</button></div><div class="dialog-status" id="copy-status" role="status"></div><ol class="setup-steps"><li>Run these commands inside the extracted folder. Replace <code>../my-app</code> with a new project path.</li><li>Open that project in your agent. Ask it to build from <code>.design-harness/START_HERE.md</code>.</li><li>Render the result, test the task, and record the corrections you accept.</li></ol><p class="subtle">This starter installs the Studio reference system and a compact screen brief. The setup itself does not call a model.</p></dialog>
-<dialog id="viewer" class="viewer" aria-labelledby="viewer-title"><div class="viewer-head"><div><h2 id="viewer-title">Recorded design</h2><p class="viewer-meta" id="viewer-meta"></p></div><div class="viewer-controls"><div class="all-switch viewer-switch" role="group" aria-label="Design state"><button type="button" data-viewer-side="before" aria-pressed="false">Before</button><button type="button" data-viewer-side="after" aria-pressed="true">After</button></div><button class="icon" type="button" data-close aria-label="Close comparison">×</button></div></div><div class="viewer-stage" id="viewer-stage"><iframe id="viewer-frame" title="Recorded design" sandbox="allow-same-origin" tabindex="-1"></iframe></div><p class="viewer-note">Rendered from the recorded HTML at 1280 by 800. Actual model output.</p></dialog>
-<script type="module" src="./compare.mjs?v=2026-11-27-3"></script></body></html>
+<dialog id="about" aria-labelledby="about-title">
+  <div class="dialog-head"><h2 id="about-title">One invoice, four models</h2><button class="icon" data-close aria-label="Close about">×</button></div>
+  <p>Each model drafted the same fictional invoice, then revised it with Functional Minimalism and the Atelier design system. No money moves.</p>
+  <dl class="key"><dt>Before</dt><dd>First draft</dd><dt>After</dt><dd>Raw second pass</dd><dt>Reviewed</dt><dd>Accepted edits and notes</dd></dl>
+  <p>One recording per model, made before v1.0. These examples do not measure usability.</p>
+  <div class="dialog-footer"><a href="./workshop.html">Workshop</a><a href="../gallery/">Gallery</a><a href="../README.md">Guide</a><a href="https://github.com/Automatron-workflows/functional-minimalism">GitHub</a></div>
+</dialog>
+<dialog id="playground" aria-labelledby="try-title">
+  <div class="dialog-head"><h2 id="try-title">Try a prompt</h2><button class="icon" data-close aria-label="Close playground">×</button></div>
+<form class="prompt" id="prompt-form" novalidate>
+<label class="sr-only" for="prompt">Screen description</label>
+<div class="prompt-row"><textarea id="prompt" name="prompt" placeholder="Describe a screen" rows="3" spellcheck="false">Review invoice 0042 from North Studio for €1,210.00, due 20 November 2026. The payment would leave account ending 4421. I want to check the supplier, amount and due date, then review the payment before anything happens. Use fictional data. No real payment.</textarea><button class="run" id="run" type="submit"><span id="run-label">Generate 4 designs</span></button></div>
+<div class="prompt-foot">
+  <p class="live-model" id="live-model"></p>
+  <a class="workshop-link" href="./workshop.html">Try examples without a key</a>
+</div></form>
+<p id="prompt-error" role="status"></p>
+</dialog>
+<dialog id="connect" aria-labelledby="connect-title"><div class="dialog-head"><h2 id="connect-title">Connect a model</h2><button class="icon" type="button" data-close aria-label="Close provider connection">×</button></div>
+<p>Keys are sent only to your provider. They stay in this tab unless you choose to remember them.</p>
+<p class="connector-note" id="connector-note" hidden></p><div class="connect-fields"><label>Provider<select id="provider"><option value="openrouter" selected>OpenRouter</option><option value="openai">OpenAI</option><option value="anthropic">Anthropic</option></select></label><label>API key<input id="api-key" type="password" autocomplete="off" spellcheck="false" placeholder="Paste a key"></label><label class="check-row"><input id="remember" type="checkbox"> Remember on this device</label></div><p class="connect-help" id="connect-help">Create a key at <a id="key-link" href="https://openrouter.ai/keys" target="_blank" rel="noreferrer">OpenRouter</a>. Provider limits and charges may apply.</p><div class="dialog-status" id="connect-status" role="status"></div><div class="dialog-footer"><button class="button primary" type="button" id="connect-button">Connect</button><button class="button" type="button" id="disconnect-button" hidden>Disconnect</button><a class="text" id="provider-docs" href="https://openrouter.ai/docs" target="_blank" rel="noreferrer">Provider docs</a></div></dialog>
+<dialog id="setup" aria-labelledby="setup-title"><div class="dialog-head"><h2 id="setup-title">Set up a screen</h2><button class="icon" type="button" data-close aria-label="Close setup">×</button></div><p>Extract the source and run these commands with Node 18.16 or newer.</p><div class="setup-fields"><label>First screen<select id="template"><option value="discovery">Film discovery</option><option value="invoice">Invoice review</option><option value="project">Project tasks</option></select></label><label>Coding agent<select id="client"><option value="both">Codex + Claude</option><option value="codex">Codex</option><option value="claude">Claude</option></select></label></div><pre class="command"><code id="command"></code></pre><div class="dialog-footer"><a class="button primary" href="../functional-minimalism-source.zip" download data-source>Download source ↓</a><button class="button" id="copy">Copy commands</button></div><div class="dialog-status" id="copy-status" role="status"></div><details class="steps"><summary>Using the starter</summary>
+<p>Replace <code>../my-app</code> with a new project path. The starter installs Studio components and a screen brief.</p>
+<p>Open the project in your agent and ask it to build from <code>.design-harness/START_HERE.md</code>. Test the result before accepting any corrections.</p>
+<p>Already have a design system? Follow the <a href="../README.md">existing project guide</a> to inspect and approve your own components.</p></details></dialog>
+<dialog id="viewer" class="viewer" aria-labelledby="viewer-title"><div class="viewer-head"><div><h2 id="viewer-title">Recorded design</h2><p class="viewer-meta" id="viewer-meta"></p></div><div class="viewer-controls"><div class="all-switch viewer-switch" role="group" aria-label="Design state"><button type="button" data-viewer-side="before" aria-pressed="false">Before</button><button type="button" data-viewer-side="after" aria-pressed="true">After</button></div><button class="icon" type="button" data-close aria-label="Close comparison">×</button></div></div><div class="viewer-stage" id="viewer-stage"><iframe id="viewer-frame" title="Recorded design" sandbox=""></iframe></div><p class="viewer-note"></p></dialog>
+<script type="module" src="./compare.mjs?v=2026-12-04-3"></script></body></html>

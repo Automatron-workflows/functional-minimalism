@@ -35,15 +35,15 @@ flowchart TD
 
 The landing page is a demonstration layer, not part of the harness runtime.
 
-- **Recorded mode** reads `demo/runs/index.json`, four run JSON files and their rendered screenshots. Each run stores the model, prompt, first-draft HTML, harness-pass HTML and rendered screenshots. The page shows four equal cards under one shared Before and After control. Selecting a recorded card renders the same stored HTML at 1280 by 800 in a sandboxed modal; the shared control stays authoritative.
+- The responsive stage opens on Qwen’s raw result. **Before** shows the model’s first draft and **After** shows the untouched harness pass. **Reviewed** exposes separately recorded corrections. **All four models** opens a shared manual comparison. The November recordings predate the 1.0 release.
 - **First draft** is a single provider call with a neutral output contract and the invoice fixture. It receives no brief, design pack or Functional Minimalism rules.
-- **Harness pass** is a second call with the same model. It receives the Atelier compact brief from `composeBrief`, invoice task guidance, the explicit Atelier visual system, the approved component gallery and a content-only outline of the first draft. CSS is deliberately omitted so the pass rebuilds composition instead of copying the draft.
-- **Approved gallery** is `gallery/templates.json`: manually reviewed HTML/CSS components with approval, provenance and MIT license. The live pass includes it; the hosted `/gallery/` page renders it. A downloaded proposal must be reviewed before it is merged.
+- **Harness pass** is a second call with the same model. For the exact invoice preset it receives the Atelier compact brief from `composeBrief`, invoice task guidance, the explicit Atelier visual system, the approved component gallery and a content-only outline of the first draft. Only that preset omits CSS. Other prompts retain the sanitized draft styling and use the common design process without the invoice gallery.
+- **Approved gallery** is `gallery/templates.json`: manually reviewed HTML/CSS components with approval, provenance and MIT license. The live invoice preset includes it; the hosted `/gallery/` page renders it. A downloaded proposal must be reviewed before it is merged.
 - **Live mode** uses the host free connector when configured, otherwise a visitor key. Four models generate four designs; the shared control flips every card between its before and after state, rendered in a sandboxed iframe.
 - **Rendered measures** are used by the offline benchmark, not shown on the demo page: visible words, paragraph words, controls, unnamed controls, clipped controls, action-labelled controls, headings, horizontal overflow, required facts, type/colour/radius counts, coverage, contrast, filled actions and visibility. The craft score is a separate transparent heuristic in `src/craft.mjs`.
 - **Benchmark** is `npm run benchmark:lab`: it measures the archived v0 runs and the current v1 runs, writes `docs/BENCHMARK.md` and `docs/benchmark.json`, and compares before/after deltas. It is not a beauty model or a human study.
 
-The lab does not run a coding agent, a repair loop or a controlled experiment. Recorded runs are single samples; see [the experiment](EXPERIMENT.md) for a real paired study.
+The lab does not run a coding agent, a repair loop or a controlled experiment. Recorded runs are single samples. The accepted results include a labelled scoped review, not another model call; see [the experiment](EXPERIMENT.md) for a real paired study.
 
 ## React integration
 

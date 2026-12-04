@@ -1,9 +1,13 @@
-Functional Minimalism · v0.3 · Functional minimalism
+Functional Minimalism · v1.0 · Functional minimalism
 
 node bin/functional-minimalism.mjs setup ./my-app --template discovery --client both
 node bin/functional-minimalism.mjs doctor --project ./my-app
 node bin/functional-minimalism.mjs brief --compact --project ./my-app
 node bin/functional-minimalism.mjs brief discovery --project ./my-app --out brief.md
+node bin/functional-minimalism.mjs inspect --project ./existing-app
+node bin/functional-minimalism.mjs propose-pack --project ./existing-app --out proposed.json
+# Review the proposal before accepting
+node bin/functional-minimalism.mjs init ./existing-app --pack proposed.json --accept
 node bin/functional-minimalism.mjs init ./existing-app --pack my-pack.json --client both
 node bin/functional-minimalism.mjs validate packs/studio/pack.json
 node bin/functional-minimalism.mjs tokens packs/studio/pack.json

@@ -1,7 +1,7 @@
 {
   "name": "@automatron/functional-minimalism",
-  "version": "0.3.0",
-  "description": "Functional minimalism for AI-built interfaces. Better first drafts, fewer retries, less token waste.",
+  "version": "1.0.0",
+  "description": "Functional minimalism for AI-built interfaces. Portable design briefs, approved systems and rendered checks.",
   "private": true,
   "type": "module",
   "license": "MIT",
@@ -19,6 +19,7 @@
     "./react": "./src/react.mjs"
   },
   "scripts": {
+    "evaluate": "node --test test/release.test.mjs",
     "test": "node --test test/*.test.mjs",
     "dev": "node scripts/serve.mjs",
     "build": "node scripts/build.mjs",

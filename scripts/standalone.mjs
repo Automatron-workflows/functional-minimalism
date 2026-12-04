@@ -17,7 +17,7 @@ async function buildWorkshopStandalone(){
  let html=await read('demo/workshop.html');
  html=html.replace('<link rel="stylesheet" href="./tokens.css"/>','').replace('<link rel="stylesheet" href="./styles.css"/>',`<style>${await read('demo/tokens.css')}\n${await read('demo/styles.css')}</style>`);
  html=html.replace('<script type="module" src="./app.mjs"></script>',`<script type="module">${script}</script>`);
- html=html.replace('href="./" aria-label="Automatron','href="#" aria-label="Automatron');
+ html=html.replace('href="./" aria-label="Functional Minimalism','href="#" aria-label="Functional Minimalism');
  const output=path.join(root,'dist/Functional_Minimalism_Workshop.html');await writeFile(output,html);return html;
 }
 
@@ -44,6 +44,11 @@ async function labData(){
    const png=await readFile(file);
    run.conditions[side].screenshot='data:image/png;base64,'+png.toString('base64');
   }
+  if(run.review){
+   const file=path.join(root,'demo/runs',`${row.id}-reviewed.png`);
+   const png=await readFile(file);
+   run.review.screenshot='data:image/png;base64,'+png.toString('base64');
+  }
   runs.push(run);
  }
  return {index,presets,pack,contracts,fixtures,runs,benchmark,gallery};
@@ -66,11 +71,22 @@ export async function buildStandalone(){
  const embedded=await labData();
  const embeddedJSON=JSON.stringify(embedded).replace(/<\/script/gi,'<\\/script');
  let script=`globalThis.__labData=${embeddedJSON};\n${core}\n${lab}\n${measure}\n${compare}`;
- script+=`\nconst __workshop=document.querySelector('#workshop iframe');if(__workshop)__workshop.srcdoc=${JSON.stringify(workshop)};`;
+ const galleryApp=(await read('gallery/app.mjs')).replace(/const data=await fetch.*?;\n/,()=>`const data=${JSON.stringify(embedded.gallery)};\n`);
+ const reference=embedded.runs.find(run=>run.model.id==='longcat-2.5-free').conditions.after.screenshot;
+ const galleryPage=(await read('gallery/index.html'))
+  .replace(/<script type="module" src="\.\/app\.mjs[^"]*"><\/script>/,()=>`<script type="module">${galleryApp.replace(/<\/script/gi,'<\\/script')}</script>`)
+  .replaceAll('../demo/runs/invoice-longcat-2-5-free-after.png',reference)
+  .replaceAll('../demo/','#')
+  .replaceAll('./templates.json','data:application/json;charset=utf-8,'+encodeURIComponent(JSON.stringify(embedded.gallery)))
+  .replaceAll('../docs/BENCHMARK.md','data:text/plain;charset=utf-8,'+encodeURIComponent(await read('docs/BENCHMARK.md')));
+ for(const [href,page] of [['./workshop.html',workshop],['./gallery/',galleryPage]]){
+  script+=`\n{const url=URL.createObjectURL(new Blob([${JSON.stringify(page)}],{type:'text/html'}));for(const link of document.querySelectorAll('a[href="${href}"]')){link.href=url;link.target='_blank';link.rel='noopener';}}`;
+ }
  script+=`\nconst __zip=Uint8Array.from(atob(${JSON.stringify(zip.toString('base64'))}),c=>c.charCodeAt(0));const __zipURL=URL.createObjectURL(new Blob([__zip],{type:'application/zip'}));document.querySelector('[data-source]').href=__zipURL;document.querySelector('[data-source]').download='functional-minimalism-source.zip';`;
  script+=`\nconst __guideURL=URL.createObjectURL(new Blob([${JSON.stringify(await read('README.md'))}],{type:'text/plain'}));document.querySelectorAll('a[href="../README.md"]').forEach(a=>{a.href=__guideURL;a.download='README.md';});`;
  let html=await read('demo/index.html');
  html=html.replace(/<link rel="stylesheet" href="\.\/brand\.css[^"]*">/,()=>'<style>'+css+'</style>').replaceAll('./mark.svg',mark);
+ html=html.replace('class="wordmark" href="./"','class="wordmark" href="#"');
  html=html.replaceAll('href="../gallery/"','href="./gallery/"').replaceAll('href="../docs/BENCHMARK.md"','href="./docs/BENCHMARK.md"');
  html=html.replace(/<script type="module" src="\.\/compare\.mjs[^"]*"><\/script>/,()=>'<script type="module">'+script.replace(/<\/script/gi,'<\\/script')+'</script>');
  const output=path.join(root,'dist/Functional_Minimalism_Preview.html');await writeFile(output,html);return output;

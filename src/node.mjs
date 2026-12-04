@@ -151,7 +151,7 @@ export async function setupProject(project, bundleRoot, {template='project',clie
   const briefPath=path.join(project,'.design-harness/START_HERE.md');
   await writeNew(briefPath,output);
   const configPath=path.join(project,'.design-harness/config.json');
-  const config=await readJSON(configPath);config.projectId=id;config.defaultScreen=`screens/${template}.json`;
+  const config=await readJSON(configPath);config.starterDigest=digest(output);config.projectId=id;config.defaultScreen=`screens/${template}.json`;
   await writeFile(configPath,JSON.stringify(config,null,2)+'\n');
   return {...result,projectId:id,screen:screenPath,brief:briefPath,next:'Open this project in your coding agent and ask it to build from .design-harness/START_HERE.md. Then render and review the result.'};
 }
@@ -164,13 +164,49 @@ export async function readScreen(project, requested) {
   return validateContract(await readJSON(path.join(base,relative)));
 }
 
+async function inspectStarter(project,config) {
+  const file=await safeDestination(project,'.design-harness/START_HERE.md');
+  const output=await brief(project,await readScreen(project),{compact:true});
+  const saved=await regularFile(file)?await readFile(file,'utf8'):null;
+  const status=saved===null?'missing':saved===output?'current':
+    digest(saved)===config.starterDigest?'stale':'untracked';
+  return {file,output,status};
+}
+
+export async function refreshStarter(project) {
+  const {config}=await loadProject(project);
+  invariant(config.defaultScreen,'Refresh requires a screen selected by setup');
+  const configPath=await safeDestination(project,'.design-harness/config.json');
+  await regularFile(configPath);
+  const {file,output,status}=await inspectStarter(project,config);
+  invariant(status!=='untracked','START_HERE.md was edited or predates tracking. Move it aside before refresh, or use brief --compact --out new.md to compare.');
+  if(status==='missing')await writeNew(file,output);
+  if(status==='stale')await writeFile(file,output);
+  if(config.starterDigest!==digest(output)){
+    config.starterDigest=digest(output);
+    await writeFile(configPath,JSON.stringify(config,null,2)+'\n');
+  }
+  return {brief:file,updated:status!=='current'};
+}
+
 export async function doctor(project) {
   const {config,pack,base}=await loadProject(project);
   const result=await checkProject(project);
   const instructionFiles=config.client==='both'?['AGENTS.md','CLAUDE.md']:[config.client==='claude'?'CLAUDE.md':'AGENTS.md'];
   for(const file of instructionFiles){const content=await readFile(path.join(project,file),'utf8').catch(()=> '');if(!content.includes(markerStart)||!validMarkers(content)||!content.includes('.design-harness/WORKFLOW.md'))result.findings.push({severity:'error',code:'missing-instructions',message:`${file} is missing its workflow instructions`});}
   for(const file of ['WORKFLOW.md','DESIGN_RULES.md','references/functional-minimalism.md']){if(!await regularFile(path.join(base,file)))result.findings.push({severity:'error',code:'missing-workflow',message:`Missing workflow context: ${file}`});}
-  if(config.defaultScreen){try{composeBrief(pack,await readScreen(project));}catch(error){result.findings.push({severity:'error',code:'invalid-screen',message:error.message});}}
+  if(config.defaultScreen){
+    try{
+      const contract=await readScreen(project);
+      composeBrief(pack,contract);
+      if(!result.findings.some(f=>f.code==='react-connection')){
+        const {status}=await inspectStarter(project,config);
+        if(status==='missing')result.findings.push({severity:'error',code:'missing-starter',message:'Run refresh to restore START_HERE.md.'});
+        if(status==='stale')result.findings.push({severity:'warning',code:'stale-starter',message:'Run refresh to update START_HERE.md before building.'});
+        if(status==='untracked')result.findings.push({severity:'warning',code:'untracked-starter',message:'START_HERE.md differs from the current brief. Compare with brief --compact before replacing it.'});
+      }
+    }catch(error){result.findings.push({severity:'error',code:'invalid-screen',message:error.message});}
+  }
   else result.findings.push({severity:'warning',code:'no-screen',message:'No first-screen contract is selected. Use setup on a new project or add a contract.'});
   result.status=result.findings.some(f=>f.severity==='error')?'fail':'pass';
   return {...result,pack:`${pack.id}@${pack.version}`,client:config.client,instructionFiles,projectId:config.projectId??null,agentLoadedInstructions:'not-observable',renderedVerification:'not-run'};

@@ -12,3 +12,31 @@ test('malformed instruction markers fail before reference files are created',asy
 test('unknown setup template fails without installing project context',async()=>{const temp=await mkdtemp(path.join(os.tmpdir(),'functional-minimalism-'));try{await assert.rejects(()=>setupProject(temp,root,{template:'unknown'}),/Template/);await assert.rejects(()=>access(path.join(temp,'.design-harness')));}finally{await rm(temp,{recursive:true,force:true});}});
 
 test('doctor reports incomplete markers and missing philosophy context',async()=>{const temp=await mkdtemp(path.join(os.tmpdir(),'functional-minimalism-'));try{await setupProject(temp,root);await writeFile(path.join(temp,'CLAUDE.md'),'<!-- design-harness:start -->\n.design-harness/WORKFLOW.md');await rm(path.join(temp,'.design-harness/references/functional-minimalism.md'));const report=await doctor(temp);assert.equal(report.status,'fail');assert.ok(report.findings.some(f=>f.code==='missing-instructions'));assert.ok(report.findings.some(f=>f.code==='missing-workflow'));}finally{await rm(temp,{recursive:true,force:true});}});
+
+test('refresh follows accepted decisions, preserves edits and restores missing starters',async t=>{
+  const project=await mkdtemp(path.join(os.tmpdir(),'refresh-'));
+  t.after(()=>rm(project,{recursive:true,force:true}));
+  const {brief:file,projectId:target}=await setupProject(project,root);
+  const {execFileSync}=await import('node:child_process');
+  const refresh=()=>JSON.parse(execFileSync(process.execPath,[path.join(root,'bin/functional-minimalism.mjs'),'refresh','--project',project],{encoding:'utf8',stdio:'pipe'}));
+  const codes=async()=>(await doctor(project)).findings.map(f=>f.code);
+  const decision={scope:'project',target,reason:'Test preference',rule:'Show only the due date.'};
+  await remember(project,{...decision,accept:false});
+  assert.deepEqual(await codes(),[]);
+  await remember(project,{...decision,accept:true,rule:'Keep overdue tasks visible.'});
+  assert.deepEqual(await codes(),['stale-starter']);
+  assert.equal(refresh().updated,true);
+  assert.equal(refresh().updated,false);
+  const current=await readFile(file,'utf8');
+  assert.match(current,/Keep overdue tasks visible/);
+  assert.doesNotMatch(current,/Show only the due date/);
+  await writeFile(file,'Human edit');
+  assert.deepEqual(await codes(),['untracked-starter']);
+  assert.throws(refresh,/edited or predates tracking/);
+  assert.equal(await readFile(file,'utf8'),'Human edit');
+  await rm(file);
+  assert.deepEqual(await codes(),['missing-starter']);
+  assert.equal(refresh().updated,true);
+  assert.equal(await readFile(file,'utf8'),current);
+  assert.deepEqual(await codes(),[]);
+});

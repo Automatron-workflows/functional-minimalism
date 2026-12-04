@@ -83,7 +83,7 @@ node bin/functional-minimalism.mjs remember --project ../my-app \
 node bin/functional-minimalism.mjs brief --compact --project ../my-app
 ```
 
-Use the `projectId` returned by setup as the target. Without `--accept`, a decision stays proposed and is excluded from briefs. Accepted memory supports global (`*`), pack, project, and screen (`project-id/screen-id`) scopes. `--supersedes <id>` replaces a decision only within the same scope and target. Regenerate the brief after changing a contract or memory; `START_HERE.md` is an initial snapshot, not a live file.
+Use the `projectId` returned by setup as the target. Without `--accept`, a decision stays proposed and is excluded from briefs. Accepted memory supports global (`*`), pack, project, and screen (`project-id/screen-id`) scopes. `--supersedes <id>` replaces a decision only within the same scope and target. After editing your contract, changing accepted decisions or connecting components, run `node bin/functional-minimalism.mjs refresh --project ./my-app`. `doctor` flags missing or outdated starters. Refresh restores missing files and preserves hand edits. For an older or edited starter, compare `brief --compact` with your copy and move it aside before refreshing.
 
 ## See it work
 
@@ -121,7 +121,7 @@ Visitors then generate without a key. The Worker only accepts the free models, c
 ## Time and token usage
 
 
-Setup emits a compact brief that retains the task, source mappings, component rules and accepted decisions. Use `brief --compact` to regenerate it. `npm run measure:context` reports exact UTF-8 byte counts for full and compact example briefs. Bytes are not model tokens.
+Setup emits a compact brief that retains the task, source mappings, component rules and accepted decisions. Use `brief --compact` to preview it and `refresh` to update it. `npm run measure:context` reports exact UTF-8 byte counts for full and compact example briefs. Bytes are not model tokens.
 
 The harness adds context; the intended saving comes from avoiding repeated redesigns. No model benchmark or time-saving percentage is claimed. Follow [the paired experiment](docs/EXPERIMENT.md) to compare real usage and time under equal acceptance criteria.
 

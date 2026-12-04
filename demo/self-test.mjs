@@ -4,6 +4,16 @@ export async function runBrowserTests(){
  const check=(name,test)=>{try{test();results.push({name,pass:true});}catch(e){results.push({name,pass:false,error:e.message});}};
  const assert=(condition,message)=>{if(!condition)throw new Error(message);};
  check('Screen brief is usable before accepting a decision',()=>{api.changeFlow('invoice');click('[data-shell="brief"]');const brief=document.querySelector('#screen-brief').textContent;assert(brief===api.starterBrief(),'Visible brief differs from harness output');assert(brief.includes('amount')&&brief.includes('destination'),'Payment information missing from brief');assert(document.querySelector('[data-action="copy-screen-brief"]'),'Copy missing');assert(document.querySelector('[data-action="download-screen-brief"]'),'Download missing');click('[data-action="close-dialog"]');});
+ check('Plain introductions are compared locally without treating protected content as filler',()=>{
+  const fixture=document.createElement('div');
+  fixture.innerHTML='<h2>Choose a film</h2><p>Choose your film here.</p><h2>Cancel subscription</h2><p data-copy="consequence">Cancel subscription</p><h2>Save changes</h2><p role="status">Save changes</p><h2>Account balance</h2><p>Choose a film</p><h2>Open orders</h2><p data-copy="content">Open orders</p>';
+  document.querySelector('#scene').append(fixture);
+  try{
+   const findings=api.audit().findings;
+   assert(findings.some(f=>f.code==='similar-copy'&&f.message.includes('Choose your film here')),'Missed introduction');
+   assert(!findings.some(f=>f.code==='duplicate-copy'&&/Cancel subscription|Save changes|Choose a film|Open orders/.test(f.message)),'Compared protected or unrelated text');
+  }finally{fixture.remove();}
+ });
  check('Film availability is shared without repeated captions',()=>{
   api.changeFlow('discovery');
   assert(document.querySelectorAll('#scene [data-essential="availability"]').length===1,'Expected one shared cinema');

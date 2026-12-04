@@ -58,7 +58,7 @@ node bin/functional-minimalism.mjs connect-react --project ../my-react-app --ui 
 node bin/functional-minimalism.mjs brief ./screen.json --compact --project ../my-react-app
 ```
 
-Use the UI adapter actually detected in the app; shadcn is just the example above. Run in the application package of a monorepo. An already initialized project skips init. Regenerate START_HERE.md deliberately if using that snapshot; brief does not silently overwrite it.
+Use the UI adapter actually detected in the app; shadcn is just the example above. Run in the application package of a monorepo. An already initialized project skips init. Setup records a digest of START_HERE.md. Doctor compares the file with the current compact brief, including connected React components. Explicit refresh only replaces a matching generated snapshot or restores a missing file. Older installations can adopt tracking by running refresh while the file matches the compiled brief.
 
 | Role | Registry adapters | Behavior |
 | --- | --- | --- |

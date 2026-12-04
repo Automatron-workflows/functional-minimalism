@@ -5,7 +5,7 @@ The original product plan remains a proposal. This file tracks the implemented s
 | Capability | Status |
 | --- | --- |
 | Functional minimalism guidance with Dieter Rams reference | Implemented; human review guidance |
-| One-command first-screen setup and doctor | Implemented; compact brief by default |
+| One-command first-screen setup and doctor | Implemented with compact briefs, freshness checks and explicit refresh |
 | Local inspection and proposed system | Implemented with explicit acceptance and lexical limits |
 | Per-state copy review | Implemented with advisory overlap checks |
 | Responsive manual comparison, raw and reviewed modes, optional playground and overview | Implemented |

@@ -40,8 +40,21 @@ export function collectSnapshot(root, {screen,state='ready'}={}) {
   const objectElement=[...root.querySelectorAll('[data-object]')].find(visible);
   const copy=[];
   let introBeforeObject=false;
-  for(const el of root.querySelectorAll('h1,h2,h3,h4,h5,h6,[role="heading"],[data-copy="explanation"],button,[role="button"],a[href],input[type="submit"]')){
+  const headings='h1,h2,h3,h4,h5,h6,[role="heading"]';
+  for(const el of root.querySelectorAll(headings+',p:not([role]),[data-copy="explanation"],button,[role="button"],a[href],input[type="submit"]')){
     if(!visible(el)||el.closest('[data-copy="consequence"],[data-copy="feedback"],[role="alert"],[role="status"]'))continue;
+    // Compare ordinary lead-in text only with the heading immediately above it.
+    // Never infer an explanation budget from unclassified product content.
+    if(el.matches('p:not([role])')&&el.dataset.copy!=='explanation'){
+      const heading=el.previousElementSibling;
+      if(!heading?.matches(headings)||!visible(heading)||el.closest('[data-copy],[data-essential],[data-fact],[aria-live]')||
+         el.querySelector('button,a,input,[data-copy],[data-essential],[data-fact],[role],[aria-live]'))continue;
+      const text=el.innerText.trim();
+      if(text&&text.length<=240&&copy.at(-1)?.role==='heading'&&copy.at(-1).text===heading.innerText.trim()){
+        copy.push({role:'lead',text});
+      }
+      continue;
+    }
     const role=el.matches('button,[role="button"],a[href],input')?'control':el.matches('h1,h2,h3,h4,h5,h6,[role="heading"]')?'heading':'explanation';
     const text=(el.matches('input')?el.value:el.innerText??el.textContent).trim();
     if(!text)continue;

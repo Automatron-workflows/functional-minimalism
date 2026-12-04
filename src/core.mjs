@@ -154,7 +154,7 @@ export function selectDecisions(memory, context) {
 export const designProcess=[
   'Work privately. Understand the task and visible outcome. Select only features that serve it.',
   'Compose the reading order: object, decision facts, action. Use scale, alignment and space before adding containers.',
-  'Reduce repeated meaning across headings, instructions and controls. Preserve useful labels, units, permissions, consequences and recovery.',
+  'Test the layout without introductions. Cut text that echoes a heading or action. Repeat a fact only when it helps someone decide or avoid a mistake. Preserve useful labels, units, permissions, consequences and recovery.',
   'Express this brand through its type, density, imagery and motion. Verify the object, action and outcome are clear without introductory copy.'
 ].join(' ');
 
@@ -223,13 +223,18 @@ function reviewCopy(contract,snapshot,add){
   invariant(snapshot.copy===undefined||Array.isArray(snapshot.copy),'Invalid copy evidence');
   const seen=new Map(),reported=new Set();
   const filler=new Set(['the','your','our','this','that','please','you','can','here','for','and','with','from']);
+  let previous;
   for(const item of snapshot.copy??[]){
-    invariant(object(item)&&text(item.text)&&['heading','explanation','control'].includes(item.role),'Invalid copy evidence');
+    const adjacent=previous;
+    previous=undefined;
+    invariant(object(item)&&text(item.text)&&['heading','explanation','control','lead'].includes(item.role),'Invalid copy evidence');
     if(permitted.has(item.id))continue;
     const normalized=item.text.normalize('NFKC').toLowerCase().replace(/[^\p{L}\p{N}]+/gu,' ').trim();
     if(!normalized)continue;
     const terms=new Set(normalized.split(' ').filter(w=>w.length>2&&!filler.has(w)));
-    const exact=seen.get(normalized);
+    const local=item.role==='lead';
+    if(local&&adjacent?.role!=='heading')continue;
+    const exact=local?(adjacent.normalized===normalized?adjacent:null):seen.get(normalized);
     if(exact){
       if(item.role==='control'&&exact.role==='control')continue;
       const code=item.role==='heading'&&exact.role==='heading'?'redundant-heading':'duplicate-copy';
@@ -237,7 +242,7 @@ function reviewCopy(contract,snapshot,add){
       if(!reported.has(key))add('warning',code,`Review repeated wording: ${item.text}`);
       reported.add(key);
     }else if(terms.size>=2){
-      for(const entry of seen.values()){
+      for(const entry of local?[adjacent]:seen.values()){
         if(item.role==='control'&&entry.role==='control')continue;
         const shared=[...terms].filter(w=>entry.terms.has(w)).length;
         if(shared>=2&&shared/Math.min(terms.size,entry.terms.size)>=0.75){
@@ -246,7 +251,9 @@ function reviewCopy(contract,snapshot,add){
         }
       }
     }
-    if(!exact||item.role==='heading'||exact.role==='control')seen.set(normalized,{...item,terms});
+    if(local)continue;
+    previous={...item,terms,normalized};
+    if(!exact||item.role==='heading'||exact.role==='control')seen.set(normalized,previous);
   }
 }
 

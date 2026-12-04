@@ -219,14 +219,22 @@ function renderRecordedCards(){
  if(!count){const empty=document.createElement('p');empty.className='rail-empty';empty.textContent='No recorded designs loaded.';grid.append(empty);}
 }
 function liveCard(target){
- const {card,view}=cardShell(target.label??target.id,target.free?'Free':providerLabel()||'Connector');
+ const {card,view}=cardShell(target.label??target.id,target.free?'Free':providerLabel()||'Connector',{openable:true});
+ view.disabled=true;
+ view.addEventListener('click',()=>{
+  const result=state.results.get(target.id);
+  if(!result)return;
+  const run={live:true,createdAt:result.createdAt,conditions:{before:{html:result.beforeHTML},after:{html:result.afterHTML}}};
+  openViewer({run,model:{label:target.label??target.id}});
+ });
  const status=document.createElement('p');status.className='card-status';status.textContent='Queued';
  view.append(status);
  cardUpdaters.set(card,side=>{
   const result=state.results.get(target.id);
   const frame=$('.card-live',view);
   if(!result||!frame)return;
-  frame.srcdoc=side==='after'?result.afterHTML:result.beforeHTML;
+  const html=side==='after'?result.afterHTML:result.beforeHTML;
+  if(frame.srcdoc!==html)frame.srcdoc=html;
   frame.title=`${target.label??target.id} ${side==='after'?'with the harness':'first draft'}`;
   scaleCardFrames();
  });
@@ -251,7 +259,8 @@ function updateLiveCard(target,result){
  const item=state.liveCards.get(target.id);if(!item)return;
  item.card.classList.add('is-ready');
  item.status.remove();
- const frame=document.createElement('iframe');frame.className='card-live';frame.title=`${target.label??target.id} with the harness`;frame.setAttribute('sandbox','');frame.setAttribute('tabindex','-1');frame.srcdoc=result.afterHTML;
+ const frame=document.createElement('iframe');frame.className='card-live';frame.title=`${target.label??target.id} with the harness`;frame.setAttribute('sandbox','');frame.setAttribute('tabindex','-1');frame.inert=true;frame.setAttribute('aria-hidden','true');
+ item.view.disabled=false;
  item.view.append(frame);
  switchButtons(item.card,item.card.dataset.side||'after');
  scaleCardFrames();
@@ -277,8 +286,10 @@ function renderViewer(){
  const {run,model}=state.viewer,side=state.side,condition=conditionFor(run,side);
  viewerTitle.textContent=model.label;
  const name={before:'First draft',after:'Raw harness output',reviewed:'Reviewed'}[side];
- viewerMeta.textContent=`${name} · ${fmtDate(side==='reviewed'?run.review.reviewedAt:run.createdAt)}`;
- $('.viewer-note').textContent=side==='reviewed'?run.review.notes.join(' '):'Recorded model output. No payment occurs.';
+ viewerMeta.textContent=`${run.live?'Live · ':''}${name} · ${fmtDate(side==='reviewed'?run.review.reviewedAt:run.createdAt)}`;
+ const note=$('.viewer-note');
+ note.hidden=!!run.live;
+ note.textContent=run.live?'':side==='reviewed'?run.review.notes.join(' '):'Recorded model output. No payment occurs.';
  viewerFrame.title=`${model.label} ${name}`;
  if(viewerFrame.srcdoc!==condition.html)viewerFrame.srcdoc=condition.html;
 }
@@ -377,7 +388,7 @@ async function runComparison(){
       brief:briefFor(promptText),guidance:guidanceFor(promptText),...context,outline
      }));
      const afterHTML=sanitizeHTML(extractHTML(harness.text));
-     const result={target,beforeHTML,afterHTML};
+     const result={target,beforeHTML,afterHTML,createdAt:new Date().toISOString()};
      state.results.set(target.id,result);
      updateLiveCard(target,result);
      completed+=1;
@@ -485,6 +496,21 @@ async function runSelfTest(){
   viewer.querySelector('[data-close]').click();
   check('viewer closes',!viewer.open);
  }
+ // Exercise generated previews locally without connecting to a provider.
+ const target={id:'fixture',label:'Sample'};
+ renderLiveCards([target]);
+ const {view}=state.liveCards.get(target.id);
+ check('pending designs cannot open',view.disabled);
+ const result={beforeHTML:'<p>Draft</p>',afterHTML:'<p>Result</p>',createdAt:new Date().toISOString()};
+ state.results.set(target.id,result);
+ updateLiveCard(target,result);
+ view.click();
+ check('generated designs open at full size',viewer.open&&viewerFrame.srcdoc===result.afterHTML&&viewerMeta.textContent.startsWith('Live')&&$('.viewer-note').hidden);
+ $('[data-viewer-side="before"]').click();
+ check('live comparison follows the viewer',viewerFrame.srcdoc===result.beforeHTML&&$('.card-live').srcdoc===result.beforeHTML);
+ check('both views remain sandboxed',[viewerFrame,$('.card-live')].every(frame=>frame.getAttribute('sandbox')===''));
+ viewer.close();
+ showRecordedButton.click();
  const passed=results.filter(result=>result.pass).length,failed=results.length-passed;
  const output=document.createElement('script');output.id='lab-test-results';output.type='application/json';output.textContent=JSON.stringify({width:innerWidth,passed,failed,results});document.body.append(output);
  if(failed)document.documentElement.dataset.labTest='fail';
@@ -502,7 +528,7 @@ function wire(){
  for(const button of $$('[data-all-side]'))button.addEventListener('click',()=>setAllSides(button.dataset.allSide));
  for(const button of $$('[data-viewer-side]'))button.addEventListener('click',()=>setAllSides(button.dataset.viewerSide));
  for(const dialog of $$('dialog'))dialog.addEventListener('click',event=>{if(event.target===dialog)closeDialog(dialog);});
- viewer.addEventListener('close',()=>{state.viewer=null;});
+ viewer.addEventListener('close',()=>{if(!viewer.open){state.viewer=null;viewerFrame.removeAttribute('srcdoc');}});
  $('#provider').addEventListener('change',syncProviderFields);
  $('#connect-button').addEventListener('click',connectProvider);
  $('#disconnect-button').addEventListener('click',disconnectProvider);

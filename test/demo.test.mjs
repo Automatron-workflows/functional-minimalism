@@ -9,7 +9,7 @@ const presets=JSON.parse(await readFile(new URL('../demo/presets.json',import.me
 const index=JSON.parse(await readFile(new URL('../demo/runs/index.json',import.meta.url),'utf8'));
 const runFiles=await Promise.all(index.runs.map(row=>readFile(new URL(`../demo/runs/${row.id}.json`,import.meta.url),'utf8').then(JSON.parse)));
 
-test('the page leads with an editable prompt and a four-card grid',()=>{
+test('the stage leads and the editable prompt lives in a dialog',()=>{
  assert.match(html,/id="prompt"/);
  assert.match(html,/Review invoice 0042/);
  assert.match(html,/id="run"/);
@@ -18,7 +18,7 @@ test('the page leads with an editable prompt and a four-card grid',()=>{
  assert.match(html,/role="status"/);
  assert.ok(!html.includes('<figure class="before"'),'the authored SVG comparison must be gone');
  assert.ok(!html.includes('not actual model outputs'),'the page must not claim authored illustrations');
- assert.ok(html.indexOf('id="prompt-form"')<html.indexOf('id="models-grid"'),'the prompt must come first');
+ assert.ok(html.indexOf('id="stage"')<html.indexOf('id="playground"'),'the comparison must come first');
 });
 
 test('the four recorded runs contain real before and after model output',()=>{
@@ -41,6 +41,19 @@ test('the four recorded runs contain real before and after model output',()=>{
   assert.match(run.conditions.after.html,/1[.,]210/);
   assert.match(run.conditions.after.html,/20\s+(?:November|Nov)\s+2026/i);
   assert.match(run.conditions.after.html,/4421/);
+  if(run.review){
+   assert.equal(run.review.label,'With harness + review');
+   assert.ok(run.review.html.length>5000,`${run.id} review HTML is too short`);
+   assert.ok(!/<script\b/i.test(run.review.html),`${run.id} review keeps a script`);
+   assert.match(run.review.html,/North Studio/);
+   assert.match(run.review.html,/1[.,]210/);
+   assert.match(run.review.html,/20\s+(?:November|Nov)\s+2026/i);
+   assert.match(run.review.html,/4421/);
+   assert.match(run.review.screenshot,/reviewed/);
+   assert.ok(Array.isArray(run.review.notes)&&run.review.notes.length>0,`${run.id} review has no notes`);
+   assert.equal(run.review.measures.desktop.width,1280);
+   assert.equal(run.review.measures.mobile.width,390);
+  }
  }
 });
 
@@ -51,9 +64,9 @@ test('each recorded model has a before and after card',()=>{
  assert.match(lab,/data-all-side/);
  assert.match(lab,/card-shot/);
  assert.match(html,/Recorded 18 November 2026/);
- assert.match(html,/actual model output/);
- assert.match(lab,/Use Before and After above the designs/);
- assert.ok(html.indexOf('id="recorded-note"')<html.indexOf('id="models-grid"'),'recorded provenance must precede the cards');
+ assert.match(html,/raw second pass/);
+ assert.match(lab,/side==='reviewed'/);
+ assert.ok(html.includes('id="recorded-note"'),'recorded provenance stays visible');
  assert.ok(!html.includes('Four free and open models'),'the recorded set includes a frontier reference, not only free models');
 });
 

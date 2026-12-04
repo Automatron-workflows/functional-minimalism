@@ -2,7 +2,7 @@
 
 Generated 2026-11-18 from 4 recorded models. Each model has one run per harness version. The v1 first draft received the invoice fixture; v0 used the natural-language prompt without it. The v1 after pass received the Atelier brief, guidance and explicit visual system; v0 used the earlier Studio rules. Compare the before/after delta within each version, not the raw before scores across versions.
 
-> The demo page now shows four equal cards. "Approved v1" in this report is the reference run used for the benchmark, not a default selected in the page.
+> The November v1 experiment predates the 1.0 software release. The demo opens on Qwen for its legible transformation. That selection carries no ranking.
 
 ## Craft heuristic
 
@@ -30,7 +30,7 @@ v1 improved 4 of 4 models.
 
 ## Next layer: the approved component gallery
 
-The hosted [approved gallery](../gallery/) contains nine manually reviewed components extracted from the Atelier output: page shell, brand line, document, hero amount, summary rail, primary action, line items, labels and status. The live prompt lab now passes that gallery to the harness pass. This table measures v1, which used the Atelier principles without the gallery. The gallery was tried in two later passes: v2 was rejected for duplicated facts, and v3 fixed the duplication but scored lower than v1, so the recorded default remains v1. The keyless live connector uses the tightened gallery on demand.
+The demo's accepted `review` state is a scoped correction, not a benchmark input; this report measures the raw `conditions.after` pass. The hosted [approved gallery](../gallery/) contains nine manually reviewed components extracted from the Atelier output: page shell, brand line, document, hero amount, summary rail, primary action, line items, labels and status. The live prompt lab now passes that gallery to the harness pass. This table measures v1, which used the Atelier principles without the gallery. The gallery was tried in two later passes: v2 was rejected for duplicated facts, and v3 fixed the duplication but scored lower than v1, so the recorded default remains v1. The keyless live connector uses the tightened gallery on demand.
 
 ## Gallery v2 trial (rejected)
 

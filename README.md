@@ -1,12 +1,12 @@
 # Functional Minimalism
 
-**Better UI. Fewer retries.**
+**Design around the task. Keep the product’s character.**
 
-Functional Minimalism is a design harness for AI-built interfaces.
+Functional Minimalism gives coding agents a portable screen brief, the project’s own design system and a way to check the rendered result.
 
 ## Why
 
-Repeated redesigns cost time and tokens. Functional Minimalism puts a good design in place by default using useful design defaults, design systems, and accepted heuristics. The goal is a better first design concept with fewer corrective prompts.
+A person should be able to recognize the object, action and outcome without reading an introduction. The harness asks an agent to establish that hierarchy before adding words or features.
 
 [Functional minimalism](references/functional-minimalism.md) is our practical philosophy, inspired by Dieter Rams's principles. Reduce the effort needed to understand and act. Preserve labels, meaningful content, prices, permissions and recovery. Each product keeps its own character.
 
@@ -14,7 +14,7 @@ Repeated redesigns cost time and tokens. Functional Minimalism puts a good desig
 
 A local design harness with versioned design packs, composition patterns, screen contracts, scoped design memory, and source/rendered-evidence checks. Your coding agent performs the design, browser work and repair; Functional Minimalism supplies context and checks. The harness CLI itself makes no model calls, uses no credentials, and has no npm dependencies or telemetry. The optional prompt lab calls a host-configured free connector when available, or the provider a visitor connects.
 
-**v0.3.0** includes a live prompt lab, an approved Atelier component gallery, four recorded model runs, three working fixture flows, and one-command first-screen setup. Studio is an explicit reference system, not Alps. Nothing is published to npm.
+**v1.0.0** adds local design system discovery, explicit pack acceptance, copy review and a responsive comparison demo. Run `npm run evaluate` for the offline evaluation. Install from source.
 
 [Source](https://github.com/Automatron-workflows/functional-minimalism) · [Contribute](CONTRIBUTING.md) · [Run a paired experiment](docs/EXPERIMENT.md)
 
@@ -49,10 +49,13 @@ The setup creates context and reusable components, not a running application. Th
 
 The [architecture guide](docs/ARCHITECTURE.md) explains how task scope, component adapters, compact briefs, rendered evidence and accepted memory work together. Start with the usable object and action; justify features before generating explanatory copy.
 
-Map your actual tokens, components and source paths into a pack using [the format guide](docs/FORMAT.md). Component files must already exist in the target project.
+Inspect the existing project and prepare a proposal. Review inferred mappings, unresolved tokens, states and references using the [format guide](docs/FORMAT.md). Edit the proposal before accepting it. For manually authored packs, omit `--accept`.
 
 ```sh
-node bin/functional-minimalism.mjs init ../existing-app --pack ./my-pack.json --client both
+node bin/functional-minimalism.mjs inspect --project ../existing-app
+node bin/functional-minimalism.mjs propose-pack --project ../existing-app --out ./my-pack.json
+# Review and edit my-pack.json first
+node bin/functional-minimalism.mjs init ../existing-app --pack ./my-pack.json --accept --client both
 node bin/functional-minimalism.mjs brief ./my-screen.json --project ../existing-app
 ```
 
@@ -89,9 +92,9 @@ npm run build
 npm run dev
 ```
 
-Open **http://127.0.0.1:4178/demo/**. The page starts with a prefilled invoice prompt and four real model results recorded on 18 November 2026. Each card is one model: **Before** is its own first draft; **After** is the same model with the Functional Minimalism brief, the Atelier visual system, the invoice fixture and the approved component gallery. Use the shared Before/After control to flip all four cards, or select a card to inspect that run at full size. The provenance line separates recorded output from a live run.
+Open **http://127.0.0.1:4178/demo/**. Switch between the first draft and raw harness output. Choose **Reviewed** to see corrections, **All four models** for the overview or **About** for the workshop and gallery. The November recordings predate this release.
 
-Write your own prompt and generate four designs, one per model. If the host configured the free connector, no key is needed. Otherwise connect an OpenRouter key; keys stay in this browser and are sent only to the provider. No real payment occurs. Set up gives the exact commands and downloadable source.
+Choose **Try it** to generate with a configured connector or your provider. Provider charges may apply. No real payment occurs. **Set up** includes the source archive and commands.
 
 The approved components live in [`gallery/templates.json`](gallery/templates.json), a manually reviewed MIT dataset rendered at **http://127.0.0.1:4178/gallery/**. The review loop is deliberate: a generated design becomes a proposal, a person extracts and approves components, and the gallery is versioned. Nothing is trained automatically from an unapproved output.
 
@@ -122,9 +125,9 @@ Setup emits a compact brief that retains the task, source mappings, component ru
 
 The harness adds context; the intended saving comes from avoiding repeated redesigns. No model benchmark or time-saving percentage is claimed. Follow [the paired experiment](docs/EXPERIMENT.md) to compare real usage and time under equal acceptance criteria.
 
-The prompt lab sends two calls per model: a first draft with no harness context, then a harness pass with the compact brief, task guidance, visual system and approved gallery. Four models means eight calls. Free models are rate-limited and slower; a card reports its own failure instead of substituting a fake image. This is a demonstration, not a controlled comparison.
+Live generation makes two requests per model. Only the exact invoice preset receives Atelier layout rules, its fixture and the approved gallery. Other prompts receive task-neutral design guidance. A failed target stays visible.
 
-`npm run benchmark:lab` measures the archived v0 and current v1 runs at 1280 and 390px, writes [the benchmark](docs/BENCHMARK.md) and `docs/benchmark.json`. The v1 after pass averaged **96.2/100** against **77.7** for v0 on the transparent craft heuristic, with 4 of 4 models improving. The heuristic rewards text restraint, one visible primary action, hierarchy, cohesion, whitespace, responsive integrity, facts and contrast. It is not a beauty model; see the benchmark limits.
+`npm run benchmark:lab` measures the historical v0 and v1 prompt variants at 1280 and 390px, writes [the benchmark](docs/BENCHMARK.md) and `docs/benchmark.json`. The v1 after pass averaged **96.2/100** against **77.7** for v0 on the transparent craft heuristic, with 4 of 4 models improving. The heuristic rewards text restraint, one visible primary action, hierarchy, cohesion, whitespace, responsive integrity, facts and contrast. It is not a beauty model; see the benchmark limits.
 
 ## Check the result
 

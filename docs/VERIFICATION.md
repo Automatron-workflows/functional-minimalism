@@ -1,4 +1,20 @@
-# Functional Minimalism verification · 27 November 2026
+# Functional Minimalism verification · 4 December 2026
+
+## Release candidate 1.0
+
+- Local tests cover 69 cases including nine offline evaluation cases. The source check covers both packs and nine gallery components. The browser suite exercises 26 workshop assertions at 390 and 1440px and 15 demo assertions at 320, 390, 768, 1024, 1440 and 1920px. Discovery, invoice and project evidence passed.
+- A separate Chrome pass exercised four model choices, three recorded states, the overview, full-size dialog, Escape and focus return, setup, About and connection dialogs at all six widths. The raw before and after condition objects match commit `4f65db1` for every recording.
+- [Desktop](release/desktop.png) and [mobile](release/mobile.png) captures show the default stage. The first 320px pass left only 288px for the invoice. Removing the smallest viewport gutters restored the action and its right margin. The shell was also checked with reduced motion, keyboard switching and 2× CSS zoom.
+- With network access disabled in Chrome, the standalone preview opened its embedded workshop and gallery. The downloaded archive was extracted and the invoice starter passed `doctor`. A simulated connector produced two successful pairs, one failure and a cancellation. Completed results remained available.
+- No paid generation, new model study, human comprehension study, assistive technology certification or production deployment was performed. A responsive frame preserves the recorded source, including its own layout defects. Automated copy findings need human interpretation.
+
+## Reviewed outputs · 28 November 2026
+
+- The accepted results now live in a labelled `review` object. The provenance line says **model output + scoped review**, each card says **reviewed**, and the viewer says **With harness + review** with the review date.
+- Corrections: Beam's body is wrapped in the `.page` shell its own CSS defined, and its VAT/email line is split; Claude's party metadata is 13px so the email stays whole; LongCat's account value is 13px so it stays on one line; Qwen was accepted without a layout change.
+- The raw harness pass, measures and screenshot remain untouched in `conditions.after`. `npm run benchmark:lab` still measures that raw pass; the benchmark scores are not based on the review.
+- 60 unit/CLI tests pass. `npm run test:browser` passes 26 workshop and 10 prompt-lab assertions at 390px and 1440px. The independent page audit passes 41 checks and the standalone preview 22, including the full-size viewer.
+- A mocked OpenRouter run produced four live cards from eight calls; the shared switch changed all four iframes and the provenance changed to Live.
 
 ## Comparison update · 27 November 2026
 
@@ -7,6 +23,7 @@
 - Hidden screenshots use `visibility: hidden`, not only opacity, so assistive technology reads the visible state rather than both images. The card titles are `h3` under the comparison `h2`.
 - Each recorded card is a button. It opens the stored HTML at 1280 by 800 in a sandboxed modal with its own Before/After switch, kept in sync with the page. Escape and the close control return focus to the card.
 - The mobile setup dialog scrolls instead of clipping its final note; the 320px header and prompt remain within the viewport.
+- The accepted results are stored in a labelled `review` object: Beam's page shell and VAT/email split, Claude's 13px party metadata, LongCat's 13px account line, and Qwen accepted unchanged. Raw `conditions.after` HTML, measures and screenshots remain untouched; the benchmark still measures the raw pass.
 - The meta description no longer calls all four models free. Claude Haiku 5.5 is a frontier reference; Beam and LongCat 2.5 are free; Qwen 3.8 Flash is an open model.
 - 60 unit/CLI tests pass. Static build and source checks pass. `npm run test:browser` passes 26 workshop assertions and 10 prompt-lab assertions at actual 390px and 1440px widths, with zero browser failures.
 - The landing was inspected at 1440×1000, 390×844 and 320×800 in both states. The mobile prompt shows the full prefilled text, the switch and header remain readable, and the standalone preview still embeds the recorded runs. The full-size viewer was inspected at 1440 and 390 in both states.

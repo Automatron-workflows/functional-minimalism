@@ -107,6 +107,11 @@ export function buildBaselineMessages(prompt) {
   };
 }
 
+// Only the exact fixture owns its art direction and gallery.
+export function presetContext(prompt,preset,gallery){
+  return preset && prompt.trim()===preset.prompt.trim()?{style:preset.style,gallery}:{};
+}
+
 export function buildHarnessMessages({ prompt, beforeHTML, brief, rules, pack, guidance, style, gallery, outline }) {
   const parts = [
     'You are applying Functional Minimalism, a design harness for AI-built interfaces, to a model-generated screen.',

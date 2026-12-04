@@ -285,5 +285,134 @@
       "screenshot": "./runs/invoice-qwen3-8-flash-after.png"
     }
   },
-  "limitations": "A single recorded run. The harness pass receives the brief and rules; it does not run a coding-agent repair loop or a usability study."
+  "limitations": "A single recorded run. The harness pass receives the brief and rules; it does not run a coding-agent repair loop or a usability study.",
+  "review": {
+    "label": "With harness + review",
+    "reviewedAt": "2026-11-28",
+    "notes": [
+      "Accepted without a layout change; the summary rail is intentionally shorter than the document."
+    ],
+    "html": "<!DOCTYPE html><html lang=\"en\"><head><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width,initial-scale=1\"><meta http-equiv=\"Content-Security-Policy\" content=\"default-src 'none'; img-src data:; style-src 'unsafe-inline'; font-src data:; script-src 'none'; connect-src 'none'; frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'\"><title>Invoice 0042 — North Studio</title><style>\n*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}\nbody{font-family:Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',system-ui,sans-serif;font-size:14px;line-height:1.5;color:#171614;background:#F4F0E8;-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale}\n.page{max-width:1120px;margin:0 auto;padding:48px}\n.page-title{font-size:28px;font-weight:600;letter-spacing:-0.01em;margin-bottom:32px}\n.page-title span{font-weight:400;color:#6D6860;font-size:14px;margin-left:12px;letter-spacing:0}\n.layout{display:grid;grid-template-columns:1fr 360px;gap:64px;align-items:start}\n.document{background:#FFFFFF;border:1px solid #E5DED2;border-radius:14px;box-shadow:0 4px 24px rgba(23,22,20,0.05);padding:48px}\n.doc-header{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:32px;padding-bottom:24px;border-bottom:1px solid #E5DED2}\n.doc-brand{font-family:'Iowan Old Style',Palatino,Georgia,serif;font-size:20px;font-weight:600}\n.doc-type{font-size:11px;text-transform:uppercase;letter-spacing:0.08em;color:#6D6860;margin-bottom:4px}\n.doc-number{font-size:11px;text-transform:uppercase;letter-spacing:0.08em;color:#6D6860;text-align:right}\n.supplier{margin-bottom:32px;padding-bottom:24px;border-bottom:1px solid #E5DED2}\n.label{font-size:11px;text-transform:uppercase;letter-spacing:0.08em;color:#6D6860;margin-bottom:8px}\n.supplier-name{font-weight:600;margin-bottom:4px}\n.supplier-detail{color:#6D6860;font-size:13px;line-height:1.6}\n.details{margin-bottom:32px;padding-bottom:24px;border-bottom:1px solid #E5DED2}\n.detail-row{display:flex;justify-content:space-between;padding:6px 0}\n.detail-row span:first-child{color:#6D6860;font-size:13px}\n.detail-row span:last-child{font-weight:500;font-size:13px}\n.line-items{margin-bottom:32px;padding-bottom:24px;border-bottom:1px solid #E5DED2}\n.line-items table{width:100%;border-collapse:collapse;font-size:13px}\n.line-items th{text-align:left;font-size:11px;text-transform:uppercase;letter-spacing:0.08em;color:#6D6860;font-weight:500;padding:0 0 12px 0;border-bottom:1px solid #E5DED2}\n.line-items th:nth-child(2),.line-items th:nth-child(3),.line-items th:nth-child(4){text-align:right}\n.line-items td{padding:12px 0;border-bottom:1px solid #E5DED2;vertical-align:top}\n.line-items td:nth-child(2),.line-items td:nth-child(3),.line-items td:nth-child(4){text-align:right;font-variant-numeric:tabular-nums}\n.line-items tr:last-child td{border-bottom:none}\n.totals{margin-bottom:0}\n.total-row{display:flex;justify-content:space-between;padding:6px 0;font-size:13px}\n.total-row span:first-child{color:#6D6860}\n.total-row span:last-child{font-variant-numeric:tabular-nums}\n.total-row.grand{font-weight:600;font-size:14px;padding-top:12px;margin-top:8px;border-top:1px solid #E5DED2}\n.total-row.grand span:first-child{color:#171614}\n.summary{position:sticky;top:48px}\n.summary-amount{font-family:'Iowan Old Style',Palatino,Georgia,serif;font-size:72px;font-weight:400;letter-spacing:-0.02em;font-variant-numeric:tabular-nums;line-height:1;margin-bottom:8px}\n.summary-meta{color:#6D6860;font-size:13px;margin-bottom:32px}\n.summary-facts{margin-bottom:32px}\n.fact-row{margin-bottom:16px}\n.fact-row .label{margin-bottom:4px}\n.fact-row .fact-value{font-size:13px;font-weight:500}\n.btn-primary{display:block;width:100%;height:48px;background:#1F5B46;color:#FFFFFF;border:none;border-radius:8px;font-size:14px;font-weight:600;letter-spacing:0.01em;cursor:pointer;text-align:center;line-height:48px;font-family:inherit}\n.btn-primary:hover{background:#174a38}\n.btn-primary:focus-visible{outline:2px solid #1F5B46;outline-offset:2px}\n.consequence{font-size:12px;color:#6D6860;margin-top:12px;line-height:1.5}\n.link-secondary{display:inline-block;margin-top:16px;font-size:13px;color:#6D6860;text-decoration:none;border-bottom:1px solid #E5DED2;padding-bottom:1px}\n.link-secondary:hover{color:#171614;border-bottom-color:#171614}\n.link-secondary:focus-visible{outline:2px solid #1F5B46;outline-offset:2px;border-radius:2px}\n@media(max-width:860px){.layout{grid-template-columns:1fr;gap:48px}.summary{position:static;order:-1}}\n@media(max-width:390px){.page{padding:24px}.document{padding:24px}.summary-amount{font-size:48px}.page-title{font-size:22px}}\n</style></head><body><div class=\"page\"><h1 class=\"page-title\">Invoice <span>0042</span></h1><div class=\"layout\"><div class=\"document\"><div class=\"doc-header\"><div><div class=\"doc-type\">Document</div><div class=\"doc-brand\">North Studio</div></div><div class=\"doc-number\">Invoice 0042</div></div><div class=\"supplier\"><div class=\"label\">Supplier</div><div class=\"supplier-name\">North Studio</div><div class=\"supplier-detail\">14 Example Quay, Riverside Park, Sample City, SC1 2AB<br>VAT: SAMPLE-GB-000042<br>accounts@northstudio.example</div></div><div class=\"details\"><div class=\"label\">Invoice Details</div><div class=\"detail-row\"><span>Issued</span><span>6 November 2026</span></div><div class=\"detail-row\"><span>Due Date</span><span>20 November 2026</span></div><div class=\"detail-row\"><span>Customer</span><span>Meridian Retail Group BV</span></div><div class=\"detail-row\"><span>Customer VAT</span><span>NL8641.22.905.B01</span></div></div><div class=\"line-items\"><div class=\"label\">Line Items</div><table><thead><tr><th>Description</th><th>Qty</th><th>Unit Price</th><th>Amount</th></tr></thead><tbody><tr><td>Brand identity refresh, phase 2</td><td>1</td><td>€700.00</td><td>€700.00</td></tr><tr><td>Print-ready asset package</td><td>1</td><td>€300.00</td><td>€300.00</td></tr></tbody></table></div><div class=\"totals\"><div class=\"total-row\"><span>Subtotal</span><span>€1,000.00</span></div><div class=\"total-row\"><span>VAT (21%)</span><span>€210.00</span></div><div class=\"total-row grand\"><span>Total</span><span>€1,210.00</span></div></div></div><aside class=\"summary\"><div class=\"label\">Payment Review</div><div class=\"summary-amount\">€1,210.00</div><div class=\"summary-meta\">EUR — due 20 November 2026</div><div class=\"summary-facts\"><div class=\"fact-row\"><div class=\"label\">Pay From</div><div class=\"fact-value\">Business Current Account ending 4421</div></div><div class=\"fact-row\"><div class=\"label\">Destination</div><div class=\"fact-value\">North Studio business account</div></div></div><a href=\"#\" class=\"btn-primary\" role=\"button\">Review payment</a><p class=\"consequence\">Review only. No payment is sent, scheduled or authorised from this screen.</p><a href=\"#\" class=\"link-secondary\">Cancel</a></aside></div></div></body></html>",
+    "measures": {
+      "desktop": {
+        "width": 1280,
+        "words": 105,
+        "paragraphWords": 12,
+        "controls": 2,
+        "unnamed": 0,
+        "clipped": 0,
+        "actionControls": 2,
+        "headings": 1,
+        "overflowX": false,
+        "facts": [
+          {
+            "id": "supplier",
+            "label": "North Studio",
+            "visible": true,
+            "repeats": 3
+          },
+          {
+            "id": "amount",
+            "label": "€1,210.00",
+            "visible": true,
+            "repeats": 2
+          },
+          {
+            "id": "due",
+            "label": "20 November 2026",
+            "visible": true,
+            "repeats": 2
+          },
+          {
+            "id": "destination",
+            "label": "Account ending 4421",
+            "visible": true,
+            "repeats": 1
+          },
+          {
+            "id": "consequence",
+            "label": "No payment / simulation note",
+            "visible": true,
+            "repeats": 1
+          }
+        ],
+        "typeSizes": 7,
+        "fontFamilies": 2,
+        "uniqueColors": 5,
+        "uniqueRadii": 1,
+        "maxFont": 72,
+        "bodyFont": 14,
+        "fontRatio": 5.14,
+        "coverage": 0.28,
+        "lowContrast": 0,
+        "filledActions": 1,
+        "primaryVisible": true,
+        "disabledPrimary": 0,
+        "shadowCount": 1,
+        "headingList": [
+          "Invoice 0042"
+        ]
+      },
+      "mobile": {
+        "width": 390,
+        "words": 105,
+        "paragraphWords": 12,
+        "controls": 2,
+        "unnamed": 0,
+        "clipped": 0,
+        "actionControls": 2,
+        "headings": 1,
+        "overflowX": false,
+        "facts": [
+          {
+            "id": "supplier",
+            "label": "North Studio",
+            "visible": true,
+            "repeats": 3
+          },
+          {
+            "id": "amount",
+            "label": "€1,210.00",
+            "visible": true,
+            "repeats": 2
+          },
+          {
+            "id": "due",
+            "label": "20 November 2026",
+            "visible": true,
+            "repeats": 2
+          },
+          {
+            "id": "destination",
+            "label": "Account ending 4421",
+            "visible": true,
+            "repeats": 1
+          },
+          {
+            "id": "consequence",
+            "label": "No payment / simulation note",
+            "visible": true,
+            "repeats": 1
+          }
+        ],
+        "typeSizes": 7,
+        "fontFamilies": 2,
+        "uniqueColors": 5,
+        "uniqueRadii": 1,
+        "maxFont": 48,
+        "bodyFont": 14,
+        "fontRatio": 3.43,
+        "coverage": 0.417,
+        "lowContrast": 0,
+        "filledActions": 1,
+        "primaryVisible": true,
+        "disabledPrimary": 0,
+        "shadowCount": 1,
+        "headingList": [
+          "Invoice 0042"
+        ]
+      }
+    },
+    "screenshot": "./runs/invoice-qwen3-8-flash-reviewed.png"
+  }
 }

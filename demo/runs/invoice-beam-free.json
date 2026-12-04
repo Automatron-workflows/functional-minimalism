@@ -305,5 +305,141 @@
       "screenshot": "./runs/invoice-beam-free-after.png"
     }
   },
-  "limitations": "A single recorded run. The harness pass receives the brief and rules; it does not run a coding-agent repair loop or a usability study."
+  "limitations": "A single recorded run. The harness pass receives the brief and rules; it does not run a coding-agent repair loop or a usability study.",
+  "review": {
+    "label": "With harness + review",
+    "reviewedAt": "2026-11-28",
+    "notes": [
+      "Wrapped the existing content in the page shell the model already defined in CSS; it was present but never applied.",
+      "Split the VAT and email line so the separator does not dangle."
+    ],
+    "html": "<!doctype html>\n<html lang=\"en\">\n<head><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width,initial-scale=1\"><meta http-equiv=\"Content-Security-Policy\" content=\"default-src 'none'; img-src data:; style-src 'unsafe-inline'; font-src data:; script-src 'none'; connect-src 'none'; frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'\">\n\n\n<title>Invoice 0042 — North Studio</title>\n<style>\n:root {\n  --canvas: #F4F0E8;\n  --surface: #FFFFFF;\n  --ink: #171614;\n  --muted: #6D6860;\n  --line: #E5DED2;\n  --accent: #1F5B46;\n  --onaccent: #FFFFFF;\n}\n\n* { box-sizing: border-box; }\n\nhtml { -webkit-text-size-adjust: 100%; }\n\nbody {\n  margin: 0;\n  min-height: 100vh;\n  font-family: Inter, \"Helvetica Neue\", Helvetica, Arial, sans-serif;\n  font-size: 14px;\n  line-height: 1.5;\n  color: var(--ink);\n  background: var(--canvas);\n}\n\na { color: inherit; }\n\n.page {\n  max-width: 1120px;\n  margin: 0 auto;\n  padding: 48px;\n}\n\n.page-header {\n  display: flex;\n  align-items: center;\n  gap: 16px;\n  margin-bottom: 48px;\n}\n\n.brand-mark {\n  width: 40px;\n  height: 40px;\n  display: grid;\n  place-items: center;\n  border-radius: 8px;\n  background: var(--ink);\n  color: var(--surface);\n  font-family: \"Iowan Old Style\", \"Palatino Linotype\", Palatino, Georgia, serif;\n  font-size: 18px;\n  font-weight: 600;\n  letter-spacing: .02em;\n}\n\n.eyebrow {\n  margin: 0 0 4px;\n  font-size: 11px;\n  text-transform: uppercase;\n  letter-spacing: .08em;\n  color: var(--muted);\n}\n\nh1 {\n  margin: 0;\n  font-size: 30px;\n  line-height: 1.2;\n  font-weight: 600;\n}\n\n.layout {\n  display: grid;\n  grid-template-columns: minmax(0, 1fr) 360px;\n  gap: 64px;\n  align-items: start;\n}\n\n.document {\n  background: var(--surface);\n  border: 1px solid var(--line);\n  border-radius: 14px;\n  padding: 32px;\n  box-shadow: 0 12px 32px rgba(23, 22, 20, .08);\n}\n\n.doc-header {\n  display: grid;\n  grid-template-columns: minmax(0, 1fr) auto;\n  gap: 32px;\n  padding-bottom: 24px;\n  border-bottom: 1px solid var(--line);\n}\n\n.supplier-name {\n  margin: 0;\n  font-family: \"Iowan Old Style\", \"Palatino Linotype\", Palatino, Georgia, serif;\n  font-size: 20px;\n  font-weight: 600;\n  line-height: 1.2;\n}\n\n.address {\n  margin: 4px 0 0;\n  color: var(--muted);\n  overflow-wrap: anywhere;\n}\n\n.meta {\n  margin: 0;\n}\n\n.meta div {\n  display: flex;\n  justify-content: space-between;\n  gap: 24px;\n  padding: 4px 0;\n}\n\n.meta dt {\n  font-size: 11px;\n  text-transform: uppercase;\n  letter-spacing: .08em;\n  color: var(--muted);\n}\n\n.meta dd {\n  margin: 0;\n  font-variant-numeric: tabular-nums;\n}\n\n.section {\n  margin-top: 24px;\n}\n\n.section h2 {\n  margin: 0 0 12px;\n  font-size: 16px;\n  font-weight: 600;\n}\n\n.line-items {\n  display: grid;\n}\n\n.line-item {\n  display: grid;\n  grid-template-columns: minmax(0, 1fr) auto auto;\n  gap: 16px;\n  align-items: baseline;\n  padding: 12px 0;\n  border-bottom: 1px solid var(--line);\n}\n\n.line-item span {\n  overflow-wrap: anywhere;\n}\n\n.line-item span:last-child {\n  font-variant-numeric: tabular-nums;\n  text-align: right;\n}\n\n.totals {\n  margin: 12px 0 0;\n  display: grid;\n  gap: 8px;\n}\n\n.totals div {\n  display: flex;\n  justify-content: space-between;\n  gap: 16px;\n}\n\n.totals dt {\n  color: var(--muted);\n}\n\n.totals dd {\n  margin: 0;\n  font-variant-numeric: tabular-nums;\n}\n\n.totals .total {\n  font-weight: 600;\n}\n\n.customer p {\n  margin: 0;\n}\n\n.summary {\n  padding-top: 8px;\n}\n\n.summary-label {\n  margin: 0 0 8px;\n  font-size: 11px;\n  text-transform: uppercase;\n  letter-spacing: .08em;\n  color: var(--muted);\n}\n\n.amount {\n  margin: 0 0 24px;\n  font-family: \"Iowan Old Style\", \"Palatino Linotype\", Palatino, Georgia, serif;\n  font-size: 72px;\n  line-height: 1;\n  font-weight: 500;\n  font-variant-numeric: tabular-nums;\n  letter-spacing: -.02em;\n  overflow-wrap: anywhere;\n}\n\n.facts {\n  margin: 0;\n  display: grid;\n}\n\n.facts div {\n  display: flex;\n  justify-content: space-between;\n  gap: 16px;\n  padding: 12px 0;\n  border-top: 1px solid var(--line);\n}\n\n.facts div:first-child {\n  border-top: 0;\n  padding-top: 0;\n}\n\n.facts dt {\n  font-size: 11px;\n  text-transform: uppercase;\n  letter-spacing: .08em;\n  color: var(--muted);\n}\n\n.facts dd {\n  margin: 0;\n  text-align: right;\n  overflow-wrap: anywhere;\n}\n\n.primary {\n  width: 100%;\n  height: 48px;\n  margin-top: 24px;\n  border: 0;\n  border-radius: 8px;\n  background: var(--accent);\n  color: var(--onaccent);\n  font-size: 14px;\n  font-weight: 600;\n  cursor: pointer;\n}\n\n.primary:focus-visible {\n  outline: 2px solid var(--accent);\n  outline-offset: 2px;\n}\n\n.consequence {\n  margin: 8px 0 0;\n  color: var(--muted);\n}\n\n.secondary {\n  display: inline-block;\n  margin-top: 16px;\n  color: var(--muted);\n  text-decoration: none;\n}\n\n.secondary:hover {\n  text-decoration: underline;\n}\n\n.secondary:focus-visible {\n  outline: 2px solid var(--accent);\n  outline-offset: 2px;\n  border-radius: 4px;\n}\n\n.visually-hidden {\n  position: absolute;\n  width: 1px;\n  height: 1px;\n  padding: 0;\n  margin: -1px;\n  overflow: hidden;\n  clip: rect(0, 0, 0, 0);\n  white-space: nowrap;\n  border: 0;\n}\n\n@media (max-width: 768px) {\n  .page {\n    padding: 32px 24px;\n  }\n\n  .page-header {\n    margin-bottom: 32px;\n  }\n\n  .layout {\n    grid-template-columns: 1fr;\n    gap: 32px;\n  }\n\n  .summary {\n    order: -1;\n  }\n\n  .doc-header {\n    grid-template-columns: 1fr;\n    gap: 16px;\n  }\n\n  .line-item {\n    grid-template-columns: 1fr;\n    gap: 4px;\n  }\n\n  .line-item span:last-child {\n    text-align: left;\n  }\n}\n\n@media (prefers-reduced-motion: reduce) {\n  * {\n    transition: none !important;\n    animation: none !important;\n  }\n}\n</style>\n</head>\n<body>\n<div class=\"page\">\n<header class=\"page-header\">\n  <div class=\"brand-mark\" aria-hidden=\"true\">NS</div>\n  <div>\n    <p class=\"eyebrow\">Invoice review</p>\n    <h1>North Studio — Invoice 0042</h1>\n  </div>\n</header>\n\n<main class=\"layout\">\n  <article class=\"document\" id=\"invoice-details\" aria-labelledby=\"invoice-heading\">\n    <div class=\"doc-header\">\n      <div>\n        <p class=\"supplier-name\">North Studio</p>\n        <p class=\"address\">14 Example Quay, Riverside Park, Sample City, SC1 2AB</p>\n        <p class=\"address\">VAT SAMPLE-GB-000042<br>accounts@northstudio.example</p>\n      </div>\n      <dl class=\"meta\">\n        <div><dt>Document</dt><dd>Invoice</dd></div>\n        <div><dt>Number</dt><dd>0042</dd></div>\n        <div><dt>Issued</dt><dd>6 November 2026</dd></div>\n        <div><dt>Due</dt><dd>20 November 2026</dd></div>\n        <div><dt>Currency</dt><dd>EUR</dd></div>\n      </dl>\n    </div>\n\n    <section class=\"section\" aria-labelledby=\"items-heading\">\n      <h2 id=\"items-heading\">Line items</h2>\n      <div class=\"line-items\">\n        <div class=\"line-item\">\n          <span>Brand identity refresh, phase 2</span>\n          <span>1 × €700.00</span>\n          <span>€700.00</span>\n        </div>\n        <div class=\"line-item\">\n          <span>Print-ready asset package</span>\n          <span>1 × €300.00</span>\n          <span>€300.00</span>\n        </div>\n      </div>\n      <dl class=\"totals\">\n        <div><dt>Subtotal</dt><dd>€1,000.00</dd></div>\n        <div><dt>VAT</dt><dd>€210.00 (21%)</dd></div>\n        <div class=\"total\"><dt>Total</dt><dd>€1,210.00</dd></div>\n      </dl>\n    </section>\n\n    <section class=\"section customer\" aria-labelledby=\"customer-heading\">\n      <h2 id=\"customer-heading\">Customer</h2>\n      <p>Meridian Retail Group BV</p>\n      <p class=\"address\">Boezemweg 14, 3051 SC Rotterdam, Netherlands</p>\n      <p class=\"address\">VAT NL8641.22.905.B01</p>\n    </section>\n  </article>\n\n  <aside class=\"summary\" id=\"payment-review\" aria-labelledby=\"payment-heading\">\n    <p class=\"summary-label\">Payment review</p>\n    <h2 id=\"payment-heading\" class=\"visually-hidden\">Payment review</h2>\n    <p class=\"amount\">€1,210.00</p>\n    <dl class=\"facts\">\n      <div><dt>Supplier</dt><dd>North Studio</dd></div>\n      <div><dt>Amount</dt><dd>€1,210.00</dd></div>\n      <div><dt>Due</dt><dd>20 November 2026</dd></div>\n      <div><dt>From</dt><dd>Business Current Account ending 4421</dd></div>\n      <div><dt>To</dt><dd>North Studio business account</dd></div>\n    </dl>\n    <button type=\"button\" class=\"primary\">Review payment</button>\n    <p class=\"consequence\">Review only. No payment is sent, scheduled or authorised from this screen.</p>\n    <a class=\"secondary\" href=\"#invoice-details\">Back to invoice details</a>\n  </aside>\n</main>\n</div>\n</body>\n</html>",
+    "measures": {
+      "desktop": {
+        "width": 1280,
+        "words": 116,
+        "paragraphWords": 43,
+        "controls": 2,
+        "unnamed": 0,
+        "clipped": 0,
+        "actionControls": 2,
+        "headings": 4,
+        "overflowX": false,
+        "facts": [
+          {
+            "id": "supplier",
+            "label": "North Studio",
+            "visible": true,
+            "repeats": 4
+          },
+          {
+            "id": "amount",
+            "label": "€1,210.00",
+            "visible": true,
+            "repeats": 3
+          },
+          {
+            "id": "due",
+            "label": "20 November 2026",
+            "visible": true,
+            "repeats": 2
+          },
+          {
+            "id": "destination",
+            "label": "Account ending 4421",
+            "visible": true,
+            "repeats": 1
+          },
+          {
+            "id": "consequence",
+            "label": "No payment / simulation note",
+            "visible": true,
+            "repeats": 1
+          }
+        ],
+        "typeSizes": 7,
+        "fontFamilies": 3,
+        "uniqueColors": 5,
+        "uniqueRadii": 1,
+        "maxFont": 72,
+        "bodyFont": 14,
+        "fontRatio": 5.14,
+        "coverage": 0.236,
+        "lowContrast": 0,
+        "filledActions": 1,
+        "primaryVisible": true,
+        "disabledPrimary": 0,
+        "shadowCount": 1,
+        "headingList": [
+          "North Studio — Invoice 0042",
+          "Line items",
+          "Customer",
+          "Payment review"
+        ]
+      },
+      "mobile": {
+        "width": 390,
+        "words": 116,
+        "paragraphWords": 43,
+        "controls": 2,
+        "unnamed": 0,
+        "clipped": 0,
+        "actionControls": 2,
+        "headings": 4,
+        "overflowX": false,
+        "facts": [
+          {
+            "id": "supplier",
+            "label": "North Studio",
+            "visible": true,
+            "repeats": 4
+          },
+          {
+            "id": "amount",
+            "label": "€1,210.00",
+            "visible": true,
+            "repeats": 3
+          },
+          {
+            "id": "due",
+            "label": "20 November 2026",
+            "visible": true,
+            "repeats": 2
+          },
+          {
+            "id": "destination",
+            "label": "Account ending 4421",
+            "visible": true,
+            "repeats": 1
+          },
+          {
+            "id": "consequence",
+            "label": "No payment / simulation note",
+            "visible": true,
+            "repeats": 1
+          }
+        ],
+        "typeSizes": 7,
+        "fontFamilies": 3,
+        "uniqueColors": 5,
+        "uniqueRadii": 1,
+        "maxFont": 72,
+        "bodyFont": 14,
+        "fontRatio": 5.14,
+        "coverage": 0.422,
+        "lowContrast": 0,
+        "filledActions": 1,
+        "primaryVisible": true,
+        "disabledPrimary": 0,
+        "shadowCount": 1,
+        "headingList": [
+          "North Studio — Invoice 0042",
+          "Line items",
+          "Customer",
+          "Payment review"
+        ]
+      }
+    },
+    "screenshot": "./runs/invoice-beam-free-reviewed.png"
+  }
 }

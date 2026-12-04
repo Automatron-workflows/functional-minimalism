@@ -85,6 +85,11 @@ export function validateContract(contract) {
   if(contract.explanationBudget!==undefined)invariant(Number.isInteger(contract.explanationBudget)&&contract.explanationBudget>=0,'Explanation budget must be a nonnegative integer');
   if(contract.pattern!==undefined)invariant(keyPattern.test(contract.pattern),'Screen pattern must be a lowercase slug');
   if(contract.consequential) invariant(contract.states.includes('confirmation') && contract.essential.includes('consequence'), 'Consequential actions require confirmation and consequence information');
+  if(contract.information!==undefined){
+    invariant(Array.isArray(contract.information),'Expected information list');
+    for(const item of contract.information)invariant(object(item)&&text(item.id)&&['primary','secondary','supporting'].includes(item.priority)&&text(item.placement)&&text(item.purpose)&&[undefined,true,false].includes(item.repeat),'Invalid information decision');
+    invariant(unique(contract.information.map(item=>item.id)),'Duplicate information decision');
+  }
   if(contract.essentialByState!==undefined){
     invariant(object(contract.essentialByState),'State information must be an object');
     for(const [state,ids] of Object.entries(contract.essentialByState))invariant(contract.states.includes(state)&&strings(ids)&&unique(ids),'State information must name declared states and unique IDs');
@@ -145,6 +150,26 @@ export function selectDecisions(memory, context) {
   return accepted.filter(d=>!superseded.has(d.id) && d.target===targets[d.scope]).sort((a,b)=>['global','pack','project','screen'].indexOf(a.scope)-['global','pack','project','screen'].indexOf(b.scope));
 }
 
+export const designProcess=[
+  'Work privately. Understand the task and visible outcome. Select only features that serve it.',
+  'Compose the reading order: object, decision facts, action. Use scale, alignment and space before adding containers.',
+  'Reduce repeated meaning across headings, instructions and controls. Preserve useful labels, units, permissions, consequences and recovery.',
+  'Express this brand through its type, density, imagery and motion. Verify the object, action and outcome are clear without introductory copy.'
+].join(' ');
+
+function designContext(pack,contract){
+  const references=Array.isArray(pack.source.references)?pack.source.references:[];
+  const tokens=Object.entries(pack.tokens);
+  const examples=new Map();
+  for(const [key,token] of tokens)if(!examples.has(token.type))examples.set(token.type,key);
+  const names=[...new Set([...examples.values(),...Object.keys(pack.tokens)])].slice(0,12);
+  return [designProcess,
+    ...(contract.information??[]).map(i=>`${i.priority} ${i.id} at ${i.placement}: ${i.purpose}${i.repeat?' (repeat when useful)':''}`),
+    ...(references.length?[`Check local references for approval: ${references.join(', ')}`]:[]),
+    `Use ${pack.id} tokens from the pinned pack. ${names.map(key=>key+'='+pack.tokens[key].value).join(', ')}`
+  ].join('\n');
+}
+
 export function composeBrief(pack, contract, memory={schema:'design-harness.memory/1',decisions:[]}, options={}) {
   validatePack(pack); validateContract(contract);
   const components=contract.components.map(name=>{ const c=pack.components.find(c=>c.name===name); invariant(c, `Unknown contract component: ${name}`); return c; });
@@ -155,6 +180,7 @@ export function composeBrief(pack, contract, memory={schema:'design-harness.memo
     `# ${contract.id} | ${pack.id}@${pack.version}`,
     `Task: ${contract.goal}\nObject: ${contract.object}\nAction: ${contract.primaryAction}\nLayout: ${contract.composition}${pattern?`\nPattern: ${pattern.id} (${pattern.object})`:''}`,
     `Preserve: ${contract.essential.join('; ')}`,
+    designContext(pack,contract),
     ...(surfaceBrief(contract)?[surfaceBrief(contract)]:[]),
     `Rules:\n${[...pack.principles,...(pattern?.rules??[])].join('\n')}`,
     `Components:\n${components.map(c=>`${c.name}=${c.source}#${c.export} [${c.variants.join('|')}] ${c.rules.join(' ')}`).join('\n')}`,
@@ -165,6 +191,7 @@ export function composeBrief(pack, contract, memory={schema:'design-harness.memo
     `# ${contract.id} · ${pack.name} ${pack.version}`,
     `Goal: ${contract.goal}\nObject: ${contract.object}\nPrimary action: ${contract.primaryAction}\nComposition: ${contract.composition}${pattern?`\nPattern: ${pattern.id} (${pattern.object})`:''}`,
     `## Preserve\n${contract.essential.map(x=>`- ${x}`).join('\n')}`,
+    designContext(pack,contract),
     ...(surfaceBrief(contract)?[`## Interface decisions\n${surfaceBrief(contract)}`]:[]),
     ...(pattern?[`## Composition pattern\n${pattern.structure.map(x=>`- ${x}`).join('\n')}\n${pattern.rules.map(x=>`- ${x}`).join('\n')}`]:[]),
     `## Design judgment\n${pack.principles.map(x=>`- ${x}`).join('\n')}`,
@@ -183,6 +210,31 @@ export function auditSnapshot(pack, contract, snapshot) {
   invariant(Array.isArray(snapshot.controls) && Array.isArray(snapshot.components) && strings(snapshot.essential) && Number.isInteger(snapshot.primaryActions) && snapshot.primaryActions>=0 && object(snapshot.words), 'Incomplete snapshot');
   const findings=[];
   const add=(severity,code,message)=>findings.push({severity,code,message});
+  const permitted=new Set((contract.information??[]).filter(i=>i.repeat).map(i=>i.id));
+  for(const id of new Set(snapshot.essential)){
+    if(!permitted.has(id)&&snapshot.essential.filter(k=>k===id).length>1)add('warning','repeated-fact',`Review repeated ${id} within ${snapshot.state}. Keep necessary decision context.`);
+  }
+  const seen=new Map();
+  for(const item of snapshot.copy??[]){
+    invariant(object(item)&&text(item.text)&&['heading','explanation','control'].includes(item.role),'Invalid copy evidence');
+    if(permitted.has(item.id))continue;
+    const normalized=item.text.normalize('NFKC').toLowerCase().replace(/[^\p{L}\p{N}]+/gu,' ').trim();
+    if(!normalized)continue;
+    const terms=new Set(normalized.split(' ').filter(w=>w.length>2));
+    for(const [prior,entry] of seen){
+      if(item.role==='control'&&entry.role==='control')continue;
+      if(prior===normalized){
+        add('warning',item.role==='heading'&&entry.role==='heading'?'redundant-heading':'duplicate-copy',`Review repeated wording: ${item.text}`);
+        break;
+      }
+      const shared=[...terms].filter(w=>entry.terms.has(w)).length;
+      if(shared>=2&&shared/Math.min(terms.size,entry.terms.size)>=0.75){
+        add('warning','similar-copy',`Check whether “${entry.text}” and “${item.text}” explain the same action.`);
+        break;
+      }
+    }
+    seen.set(normalized,{...item,terms});
+  }
   if(snapshot.scrollWidth>snapshot.width+2) add('error','horizontal-overflow',`Content overflows ${snapshot.width}px viewport by ${snapshot.scrollWidth-snapshot.width}px`);
   if(snapshot.primaryActions>contract.maxPrimaryActions) add('warning','competing-actions',`${snapshot.primaryActions} equally primary actions; expected at most ${contract.maxPrimaryActions}`);
   if(snapshot.state==='ready' && !snapshot.primaryActions) add('error','missing-primary','The ready state has no primary action');

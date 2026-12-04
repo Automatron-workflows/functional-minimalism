@@ -34,6 +34,8 @@ export function collectSnapshot(root, {screen,state='ready'}={}) {
     words[Object.hasOwn(words,role)?role:'unclassified']+=(node.textContent.trim().match(/\S+/g)||[]).length;
   }
   return {schema:'design-harness.snapshot/1',screen,state,width:win.innerWidth,scrollWidth:doc.documentElement.scrollWidth,
+    copy:[...root.querySelectorAll('h1,h2,h3,h4,h5,h6,[role="heading"],[data-copy="explanation"],button,[role="button"]')]
+      .filter(visible).map(el=>({id:el.dataset.fact??el.dataset.essential,role:el.matches('button,[role="button"]')?'control':el.matches('h1,h2,h3,h4,h5,h6,[role="heading"]')?'heading':'explanation',text:el.innerText.trim()})).filter(item=>item.text),
     features:[...new Set([root,...root.querySelectorAll('[data-feature]')].filter(el=>el.hasAttribute('data-feature')&&visible(el)).map(el=>el.dataset.feature))],
     primaryActions:[...root.querySelectorAll('[data-primary]')].filter(visible).length,
     essential:[...root.querySelectorAll('[data-essential]')].filter(visible).flatMap(el=>el.dataset.essential.split(/\s+/)),

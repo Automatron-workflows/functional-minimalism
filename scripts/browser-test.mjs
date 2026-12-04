@@ -46,7 +46,7 @@ try{
  await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
  const base=`http://127.0.0.1:${server.address().port}`;
  try{
-  for(const width of [390,1440]){
+  for(const width of [320,390,768,1024,1440,1920]){
    const profile=await mkdtemp(path.join(os.tmpdir(),'functional-minimalism-lab-check-'));
    try{
     const {stdout}=await run(chrome,['--headless=new','--disable-gpu','--no-first-run','--no-default-browser-check',`--user-data-dir=${profile}`,'--window-size=1600,1200','--hide-scrollbars','--virtual-time-budget=15000','--dump-dom',`${base}/demo/lab-fixture.html?width=${width}`],{timeout:60000,maxBuffer:20*1024*1024});

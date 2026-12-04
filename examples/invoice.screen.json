@@ -1,1 +1,64 @@
-{"schema":"design-harness.screen/1","id":"invoice","project":"studio-demo","goal":"Review and confirm a simulated invoice payment","object":"Invoice","primaryAction":"Review payment","composition":"Document preview and explicit payment summary","pattern":"document-review","essential":["supplier","amount","due","destination","consequence"],"states":["ready","confirmation","success","error","loading"],"viewports":[390,1440],"components":["Button","IconButton","Receipt","PaymentSummary","Status","Dialog","EmptyState"],"maxPrimaryActions":1,"explanationBudget":25,"consequential":true,"essentialByState":{"confirmation":["supplier","amount","due","destination","consequence"]}}
+{
+  "schema": "design-harness.screen/1",
+  "id": "invoice",
+  "project": "studio-demo",
+  "goal": "Review and confirm a simulated invoice payment",
+  "object": "Invoice",
+  "primaryAction": "Review payment",
+  "composition": "Document preview and explicit payment summary",
+  "pattern": "document-review",
+  "essential": [
+    "supplier",
+    "amount",
+    "due",
+    "destination",
+    "consequence"
+  ],
+  "states": [
+    "ready",
+    "confirmation",
+    "success",
+    "error",
+    "loading"
+  ],
+  "viewports": [
+    390,
+    1440
+  ],
+  "components": [
+    "Button",
+    "IconButton",
+    "Receipt",
+    "PaymentSummary",
+    "Status",
+    "Dialog",
+    "EmptyState"
+  ],
+  "maxPrimaryActions": 1,
+  "explanationBudget": 25,
+  "consequential": true,
+  "essentialByState": {
+    "confirmation": [
+      "supplier",
+      "amount",
+      "due",
+      "destination",
+      "consequence"
+    ]
+  },
+  "information": [
+    {
+      "id": "amount",
+      "priority": "primary",
+      "placement": "document total and payment decision",
+      "purpose": "Verify the charge without a second summary",
+      "repeat": true
+    },
+    {
+      "id": "destination",
+      "priority": "secondary",
+      "placement": "beside the review action",
+      "purpose": "Check who receives the payment"
+    }
+  ]
+}

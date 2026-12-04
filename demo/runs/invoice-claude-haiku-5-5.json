@@ -309,5 +309,142 @@
       "screenshot": "./runs/invoice-claude-haiku-5-5-after.png"
     }
   },
-  "limitations": "A single recorded run. The harness pass receives the brief and rules; it does not run a coding-agent repair loop or a usability study."
+  "limitations": "A single recorded run. The harness pass receives the brief and rules; it does not run a coding-agent repair loop or a usability study.",
+  "review": {
+    "label": "With harness + review",
+    "reviewedAt": "2026-11-28",
+    "notes": [
+      "Reduced the party metadata to 13px so the supplier email stays whole."
+    ],
+    "html": "<!DOCTYPE html>\n<html lang=\"en\">\n<head><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width,initial-scale=1\"><meta http-equiv=\"Content-Security-Policy\" content=\"default-src 'none'; img-src data:; style-src 'unsafe-inline'; font-src data:; script-src 'none'; connect-src 'none'; frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'\">\n\n\n<title>Review invoice 0042 · North Studio</title>\n<style>\n  :root {\n    --canvas: #F4F0E8;\n    --surface: #FFFFFF;\n    --ink: #171614;\n    --muted: #6D6860;\n    --line: #E5DED2;\n    --accent: #1F5B46;\n    --onaccent: #FFFFFF;\n    --serif: \"Iowan Old Style\", Palatino, Georgia, serif;\n    --sans: Inter, system-ui, -apple-system, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif;\n  }\n  * { box-sizing: border-box; }\n  html, body { margin: 0; padding: 0; }\n  body {\n    background: var(--canvas);\n    color: var(--ink);\n    font family: var(--sans);\n    font-size: 14px;\n    line-height: 1.5;\n    min-height: 100vh;\n  }\n  body { font-family: var(--sans); }\n  .page {\n    max-width: 1120px;\n    margin: 0 auto;\n    padding: 32px 48px 64px;\n  }\n  .masthead {\n    display: flex;\n    align-items: center;\n    justify-content: space-between;\n    gap: 16px;\n    padding-bottom: 24px;\n    border-bottom: 1px solid var(--line);\n  }\n  .brand {\n    font-family: var(--serif);\n    font-size: 20px;\n    line-height: 1.2;\n    letter-spacing: 0.01em;\n  }\n  .masthead .ref {\n    font-size: 11px;\n    text-transform: uppercase;\n    letter-spacing: 0.08em;\n    color: var(--muted);\n  }\n  h1 {\n    font-family: var(--serif);\n    font-weight: 400;\n    font-size: 30px;\n    line-height: 1.2;\n    margin: 32px 0 24px;\n  }\n  .layout {\n    display: grid;\n    grid-template-columns: minmax(0, 1fr) 360px;\n    gap: 64px;\n    align-items: start;\n  }\n  .label {\n    font-size: 11px;\n    line-height: 1.4;\n    text-transform: uppercase;\n    letter-spacing: 0.08em;\n    color: var(--muted);\n    margin: 0;\n    font-weight: 600;\n  }\n  /* Document */\n  .document {\n    background: var(--surface);\n    border: 1px solid var(--line);\n    border-radius: 14px;\n    box-shadow: 0 1px 2px rgba(23,22,20,0.04), 0 8px 24px rgba(23,22,20,0.06);\n    padding: 48px;\n  }\n  .doc-head {\n    display: flex;\n    justify-content: space-between;\n    align-items: flex-start;\n    gap: 24px;\n    padding-bottom: 24px;\n    border-bottom: 1px solid var(--line);\n  }\n  .doc-head .doc-title {\n    font-family: var(--serif);\n    font-size: 28px;\n    line-height: 1.2;\n    margin: 4px 0 0;\n    font-weight: 400;\n  }\n  .meta {\n    display: grid;\n    grid-template-columns: repeat(2, minmax(0, 1fr));\n    gap: 8px 24px;\n    margin: 0;\n  }\n  .meta div { display: flex; flex-direction: column; }\n  .meta dt { order: 0; }\n  .meta dd { margin: 0; font-variant-numeric: tabular-nums; }\n  .meta dd.strong { font-weight: 600; }\n  .doc-meta-grid {\n    display: grid;\n    grid-template-columns: repeat(3, minmax(0, 1fr));\n    gap: 16px 24px;\n    padding: 24px 0;\n    border-bottom: 1px solid var(--line);\n    margin: 0;\n  }\n  .doc-meta-grid > div { display: flex; flex-direction: column; gap: 4px; }\n  .doc-meta-grid dd { margin: 0; font-variant-numeric: tabular-nums; }\n  .parties {\n    display: grid;\n    grid-template-columns: repeat(2, minmax(0, 1fr));\n    gap: 24px;\n    padding: 24px 0;\n    border-bottom: 1px solid var(--line);\n  }\n  .parties p { margin: 4px 0 0; }\n  .parties .name { font-weight: 600; margin-top: 8px; }\n  .parties dl {\n    display: grid;\n    grid-template-columns: auto 1fr;\n    gap: 4px 12px;\n    margin: 8px 0 0;\n    font-variant-numeric: tabular-nums;\n  }\n  .parties dt { color: var(--muted); }\n  .parties dd { margin: 0; overflow-wrap: anywhere; }\n  .items { padding: 24px 0 0; }\n  table {\n    width: 100%;\n    border-collapse: collapse;\n    font-variant-numeric: tabular-nums;\n  }\n  th, td {\n    text-align: left;\n    padding: 12px 0;\n    border-bottom: 1px solid var(--line);\n    vertical-align: top;\n  }\n  th {\n    font-size: 11px;\n    text-transform: uppercase;\n    letter-spacing: 0.08em;\n    color: var(--muted);\n    font-weight: 600;\n  }\n  th.num, td.num { text-align: right; }\n  .totals {\n    margin: 16px 0 0 auto;\n    width: min(300px, 100%);\n    display: grid;\n    gap: 8px;\n  }\n  .totals > div {\n    display: flex;\n    justify-content: space-between;\n    font-variant-numeric: tabular-nums;\n  }\n  .totals .grand {\n    border-top: 1px solid var(--ink);\n    padding-top: 8px;\n    font-weight: 600;\n  }\n  /* Summary rail */\n  .summary {\n    background: var(--surface);\n    border: 1px solid var(--line);\n    border-radius: 14px;\n    padding: 32px 24px 24px;\n    position: sticky;\n    top: 32px;\n  }\n  .amount {\n    font-family: var(--serif);\n    font-size: 72px;\n    line-height: 1;\n    letter-spacing: -0.01em;\n    font-variant-numeric: lining-nums tabular-nums;\n    margin: 12px 0 8px;\n    white-space: nowrap;\n  }\n  .amount-note { color: var(--muted); margin: 0 0 24px; }\n  .facts {\n    margin: 0;\n    border-top: 1px solid var(--line);\n  }\n  .facts > div {\n    display: grid;\n    grid-template-columns: 110px 1fr;\n    gap: 12px;\n    padding: 12px 0;\n    border-bottom: 1px solid var(--line);\n  }\n  .facts dt { color: var(--muted); }\n  .facts dd { margin: 0; font-weight: 500; overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }\n  .consequence {\n    margin: 16px 0 24px;\n    color: var(--muted);\n  }\n  .actions { display: grid; gap: 12px; }\n  .btn-primary {\n    display: flex;\n    align-items: center;\n    justify-content: center;\n    height: 48px;\n    border-radius: 8px;\n    border: 0;\n    background: var(--accent);\n    color: var(--onaccent);\n    font: inherit;\n    font-weight: 600;\n    cursor: pointer;\n    text-decoration: none;\n  }\n  .btn-secondary {\n    align-self: center;\n    min-height: 44px;\n    display: inline-flex;\n    align-items: center;\n    background: none;\n    border: 0;\n    padding: 0 4px;\n    font: inherit;\n    color: var(--ink);\n    text-decoration: underline;\n    text-underline-offset: 3px;\n    cursor: pointer;\n  }\n  button:focus-visible, a:focus-visible {\n    outline: 2px solid var(--accent);\n    outline-offset: 3px;\n  }\n  @media (max-width: 960px) {\n    .layout { grid-template-columns: minmax(0, 1fr); gap: 32px; }\n    .summary { position: static; order: -1; }\n    .document { padding: 32px 24px; }\n  }\n  @media (max-width: 600px) {\n    .page { padding: 24px 24px 48px; }\n    h1 { font-size: 28px; margin: 24px 0 16px; }\n    .amount { font-size: 72px; }\n    .doc-head { flex-direction: column; }\n    .doc-meta-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }\n    .parties { grid-template-columns: 1fr; }\n    .facts > div { grid-template-columns: 1fr; gap: 2px; }\n    .document { padding: 24px 16px; }\n    thead { display: none; }\n    table, tbody, tr, td { display: block; width: 100%; }\n    tr { border-bottom: 1px solid var(--line); padding: 12px 0; }\n    td { border-bottom: 0; padding: 4px 0; }\n    td.num { text-align: left; }\n    .totals { width: 100%; }\n  }\n  @media (prefers-reduced-motion: reduce) {\n    * { transition: none !important; animation: none !important; }\n  }\n.parties dd{font-size:13px}\n</style>\n</head>\n<body>\n<div class=\"page\">\n  <header class=\"masthead\">\n    <div class=\"brand\">North Studio</div>\n    <div class=\"ref\">Invoice 0042 · Review only</div>\n  </header>\n\n  <h1>Review invoice 0042</h1>\n\n  <div class=\"layout\">\n    <main class=\"document\" aria-label=\"Invoice document\">\n      <div class=\"doc-head\">\n        <div>\n          <p class=\"label\">Document</p>\n          <p class=\"doc-title\">Invoice</p>\n        </div>\n        <div>\n          <p class=\"label\">Number</p>\n          <p class=\"doc-title\" style=\"font-size:20px;font-variant-numeric:tabular-nums;\">0042</p>\n        </div>\n      </div>\n\n      <dl class=\"doc-meta-grid\">\n        <div><dt class=\"label\">Currency</dt><dd>EUR</dd></div>\n        <div><dt class=\"label\">Issued</dt><dd>6 November 2026</dd></div>\n        <div><dt class=\"label\">Due</dt><dd>20 November 2026</dd></div>\n      </dl>\n\n      <div class=\"parties\">\n        <section aria-labelledby=\"supplier-h\">\n          <h2 id=\"supplier-h\" class=\"label\">Supplier</h2>\n          <p class=\"name\">North Studio</p>\n          <p>14 Example Quay, Riverside Park, Sample City, SC1 2AB</p>\n          <dl>\n            <dt>VAT</dt><dd>SAMPLE-GB-000042</dd>\n            <dt>Email</dt><dd>accounts@northstudio.example</dd>\n          </dl>\n        </section>\n        <section aria-labelledby=\"customer-h\">\n          <h2 id=\"customer-h\" class=\"label\">Customer</h2>\n          <p class=\"name\">Meridian Retail Group BV</p>\n          <p>Boezemweg 14, 3051 SC Rotterdam, Netherlands</p>\n          <dl>\n            <dt>VAT</dt><dd>NL8641.22.905.B01</dd>\n          </dl>\n        </section>\n      </div>\n\n      <section class=\"items\" aria-labelledby=\"items-h\">\n        <h2 id=\"items-h\" class=\"label\" style=\"margin-bottom:8px;\">Line items</h2>\n        <table>\n          <thead>\n            <tr>\n              <th scope=\"col\">Description</th>\n              <th scope=\"col\" class=\"num\">Qty</th>\n              <th scope=\"col\" class=\"num\">Unit price</th>\n              <th scope=\"col\" class=\"num\">Amount</th>\n            </tr>\n          </thead>\n          <tbody>\n            <tr>\n              <td>Brand identity refresh, phase 2</td>\n              <td class=\"num\">1</td>\n              <td class=\"num\">€700.00</td>\n              <td class=\"num\">€700.00</td>\n            </tr>\n            <tr>\n              <td>Print-ready asset package</td>\n              <td class=\"num\">1</td>\n              <td class=\"num\">€300.00</td>\n              <td class=\"num\">€300.00</td>\n            </tr>\n          </tbody>\n        </table>\n        <div class=\"totals\">\n          <div><span>Subtotal</span><span>€1,000.00</span></div>\n          <div><span>VAT (21%)</span><span>€210.00</span></div>\n          <div class=\"grand\"><span>Total</span><span>€1,210.00</span></div>\n        </div>\n      </section>\n    </main>\n\n    <aside class=\"summary\" aria-labelledby=\"amount-h\">\n      <h2 id=\"amount-h\" class=\"label\">Amount due</h2>\n      <div class=\"amount\" aria-describedby=\"amount-note\">€1,210.00</div>\n      <p class=\"amount-note\" id=\"amount-note\">Includes VAT (21%)</p>\n\n      <dl class=\"facts\">\n        <div><dt>Supplier</dt><dd>North Studio</dd></div>\n        <div><dt>Due</dt><dd>20 November 2026</dd></div>\n        <div><dt>Destination</dt><dd>North Studio business account</dd></div>\n        <div><dt>Pay from</dt><dd>Business Current Account ending 4421</dd></div>\n        <div><dt>Reference</dt><dd>Invoice 0042</dd></div>\n      </dl>\n\n      <p class=\"consequence\">Review only. No payment is sent, scheduled or authorised from this screen.</p>\n\n      <div class=\"actions\">\n        <button type=\"button\" class=\"btn-primary\">Review payment</button>\n        <button type=\"button\" class=\"btn-secondary\">Back to invoices</button>\n      </div>\n    </aside>\n  </div>\n</div>\n</body>\n</html>",
+    "measures": {
+      "desktop": {
+        "width": 1280,
+        "words": 126,
+        "paragraphWords": 40,
+        "controls": 2,
+        "unnamed": 0,
+        "clipped": 0,
+        "actionControls": 2,
+        "headings": 5,
+        "overflowX": false,
+        "facts": [
+          {
+            "id": "supplier",
+            "label": "North Studio",
+            "visible": true,
+            "repeats": 4
+          },
+          {
+            "id": "amount",
+            "label": "€1,210.00",
+            "visible": true,
+            "repeats": 2
+          },
+          {
+            "id": "due",
+            "label": "20 November 2026",
+            "visible": true,
+            "repeats": 2
+          },
+          {
+            "id": "destination",
+            "label": "Account ending 4421",
+            "visible": true,
+            "repeats": 1
+          },
+          {
+            "id": "consequence",
+            "label": "No payment / simulation note",
+            "visible": true,
+            "repeats": 1
+          }
+        ],
+        "typeSizes": 7,
+        "fontFamilies": 2,
+        "uniqueColors": 5,
+        "uniqueRadii": 1,
+        "maxFont": 72,
+        "bodyFont": 14,
+        "fontRatio": 5.14,
+        "coverage": 0.301,
+        "lowContrast": 0,
+        "filledActions": 1,
+        "primaryVisible": true,
+        "disabledPrimary": 0,
+        "shadowCount": 1,
+        "headingList": [
+          "Review invoice 0042",
+          "Supplier",
+          "Customer",
+          "Line items",
+          "Amount due"
+        ]
+      },
+      "mobile": {
+        "width": 390,
+        "words": 121,
+        "paragraphWords": 40,
+        "controls": 2,
+        "unnamed": 0,
+        "clipped": 0,
+        "actionControls": 2,
+        "headings": 5,
+        "overflowX": false,
+        "facts": [
+          {
+            "id": "supplier",
+            "label": "North Studio",
+            "visible": true,
+            "repeats": 4
+          },
+          {
+            "id": "amount",
+            "label": "€1,210.00",
+            "visible": true,
+            "repeats": 2
+          },
+          {
+            "id": "due",
+            "label": "20 November 2026",
+            "visible": true,
+            "repeats": 2
+          },
+          {
+            "id": "destination",
+            "label": "Account ending 4421",
+            "visible": true,
+            "repeats": 1
+          },
+          {
+            "id": "consequence",
+            "label": "No payment / simulation note",
+            "visible": true,
+            "repeats": 1
+          }
+        ],
+        "typeSizes": 6,
+        "fontFamilies": 2,
+        "uniqueColors": 5,
+        "uniqueRadii": 1,
+        "maxFont": 72,
+        "bodyFont": 14,
+        "fontRatio": 5.14,
+        "coverage": 0.436,
+        "lowContrast": 0,
+        "filledActions": 1,
+        "primaryVisible": true,
+        "disabledPrimary": 0,
+        "shadowCount": 1,
+        "headingList": [
+          "Review invoice 0042",
+          "Supplier",
+          "Customer",
+          "Line items",
+          "Amount due"
+        ]
+      }
+    },
+    "screenshot": "./runs/invoice-claude-haiku-5-5-reviewed.png"
+  }
 }

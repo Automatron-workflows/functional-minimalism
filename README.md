@@ -22,7 +22,7 @@ The [public demo](https://automatron-workflows.github.io/functional-minimalism/)
 
 ## Try the harness in a minute
 
-Open the demo workshop, choose **Discover**, **Approve**, or **Organize**, then select **Get screen brief**. Inspect, copy, or download the brief. It includes actual component mappings, essential information, and required states.
+Open the [interactive workshop](https://automatron-workflows.github.io/functional-minimalism/demo/workshop.html) without a provider key, choose **Discover**, **Approve**, or **Organize**, then select **Get screen brief**. Inspect, copy, or download the brief. It includes actual component mappings, essential information, and required states.
 
 To try memory, accept a correction in **Design memory**, switch screens, and get another brief. Project decisions carry over; screen-only decisions do not. Starter exports use the paths installed by `setup ../my-app`. They do not write memory into your local project.
 

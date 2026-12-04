@@ -641,3 +641,6 @@ dialog.viewer { overflow: auto; }
 }
 
 #live-model, #setup .subtle { color: var(--muted); }
+
+.workshop-link { display: inline-flex; align-items: center; min-height: 44px; color: var(--ink); font-size: 13px; }
+#playground .prompt-foot { row-gap: 0; }

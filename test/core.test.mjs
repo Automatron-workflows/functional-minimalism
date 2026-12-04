@@ -29,7 +29,7 @@ test('composition patterns are validated and enter both brief formats',()=>{
 test('confirmation keeps every consequential fact visible',()=>{
  const confirmation={...snapshot(),state:'confirmation'};
  assert.equal(auditSnapshot(pack,contract,confirmation).status,'pass');
- for(const missing of ['amount','due','destination','consequence']){
+ for(const missing of ['amount','due','source','destination','consequence']){
   const incomplete={...confirmation,essential:confirmation.essential.filter(x=>x!==missing)};
   const report=auditSnapshot(pack,contract,incomplete);
   assert.equal(report.status,'fail');

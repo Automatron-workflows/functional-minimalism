@@ -7,3 +7,31 @@
 .page-hidden *{animation-play-state:paused!important}
 
 .intro{display:flex;align-items:center;justify-content:space-between;gap:24px}.intro>.button{flex-shrink:0}.brief-preview{max-height:270px;overflow:auto}.brief-summary{font-size:13px;line-height:1.6;color:var(--color-muted)}.brief-summary strong{color:var(--color-text);font-weight:500}@media(max-width:700px){.intro{align-items:flex-start;flex-direction:column;gap:22px}.brief-preview{max-height:220px}}
+
+/* The interactive example leads. Keep its tools outside the product. */
+.site-header { border: 0; height: 96px; }
+.workshop-title { margin: 0; line-height: 1; }
+.workshop-title .brand { font-size: 22px; letter-spacing: -.9px; font-weight: 600; }
+.site-footer { margin-top: 0; border: 0; min-height: 68px; font-size: 12px; letter-spacing: 0; }
+.site-footer > div { display: flex; align-items: center; gap: 16px; }
+.site-footer a { display: inline-flex; align-items: center; min-height: 44px; }
+.check-visual { pointer-events: none; }
+.payment-facts dd { text-align: right; overflow-wrap: anywhere; }
+@media (max-width: 700px) {
+  .site-header { height: 76px; gap: 8px; }
+  .workshop-title .brand { font-size: 17px; letter-spacing: -.6px; }
+  .site-header .button { font-size: 12px; min-height: 44px; padding-inline: 13px; white-space: nowrap; }
+  .showcase-footer .text-button { font-size: 12px; }
+  .site-footer { font-size: 11px; }
+  .site-footer > div { gap: 8px; }
+}
+@media (max-width: 360px) {
+  .workshop-title .brand { font-size: 15px; }
+  .site-header .button { font-size: 11px; padding-inline: 10px; }
+}
+.poster-top > :last-child { margin-left: auto; }
+.poster-bottom > :only-child { margin-left: 0; }
+.app-brand .app-label { font-size: 12px; letter-spacing: 0; }
+@media (max-width: 700px) {
+  .poster-top .eyebrow { max-width: none; }
+}

@@ -1,7 +1,7 @@
 // Four recorded or live designs. Before is the model's first draft. After is the
 // same model with the Functional Minimalism brief, Atelier system and gallery.
-import {presetContext,PROVIDERS,buildBaselineMessages,buildHarnessMessages,contentOnlyHTML,extractHTML,sanitizeHTML,requestProvider,listProviderModels} from '../src/lab.mjs?v=2026-12-04-2';
-import {designProcess,composeBrief,validatePack,validateContract} from '../src/core.mjs?v=2026-12-04-2';
+import {presetContext,PROVIDERS,buildBaselineMessages,buildHarnessMessages,contentOnlyHTML,extractHTML,sanitizeHTML,requestProvider,listProviderModels} from '../src/lab.mjs?v=2026-12-04-3';
+import {designProcess,composeBrief,validatePack,validateContract} from '../src/core.mjs?v=2026-12-04-3';
 
 const $=(selector,root=document)=>root.querySelector(selector);
 const $$=(selector,root=document)=>[...root.querySelectorAll(selector)];
@@ -25,24 +25,31 @@ function readStore(storage){try{const raw=storage.getItem(STORE_KEY);return raw?
 function writeStore(connection,remember){try{if(remember){localStorage.setItem(STORE_KEY,JSON.stringify(connection));sessionStorage.removeItem(STORE_KEY);}else{localStorage.removeItem(STORE_KEY);sessionStorage.setItem(STORE_KEY,JSON.stringify(connection));}}catch{}}
 function clearStore(){try{localStorage.removeItem(STORE_KEY);sessionStorage.removeItem(STORE_KEY);}catch{}}
 function restoreConnection(){let stored;try{stored=readStore(localStorage)??readStore(sessionStorage);}catch{return;}if(stored&&PROVIDERS[stored.provider]&&stored.key&&Array.isArray(stored.models)&&stored.models.length)state.connection=stored;}
-function preset(){return data?.presets.presets[0]??null;}
+function preset(){return data?.presets?.presets[0]??null;}
 
 async function fetchJSON(url){const response=await fetch(url,{cache:'no-store'});if(!response.ok)throw new Error(`${url} returned ${response.status}`);return response.json();}
-async function loadData(){
+async function loadRecordings(){
  if(globalThis.__labData)return globalThis.__labData;
  const index=await fetchJSON('./runs/index.json');
- const presets=await fetchJSON('./presets.json');
- const pack=validatePack(await fetchJSON('../packs/atelier/pack.json'));
- const contracts={},fixtures={};
- for(const item of presets.presets){
-  contracts[item.id]=validateContract(await fetchJSON(item.contract));
-  if(item.fixture)fixtures[item.id]=await fetchJSON(item.fixture);
- }
  const settled=await Promise.allSettled(index.runs.map(row=>fetchJSON(`./runs/${row.id}.json`)));
  const runs=settled.filter(result=>result.status==='fulfilled').map(result=>result.value);
- let gallery=null;
- try{gallery=await fetchJSON('../gallery/templates.json');}catch{}
- return {index,presets,pack,contracts,fixtures,runs,gallery};
+ return {index,runs};
+}
+
+// The recorded comparison can run even when the optional playground is unavailable.
+async function loadPlayground(){
+ if(globalThis.__labData)return globalThis.__labData;
+ const [presets,pack,gallery]=await Promise.all([
+  fetchJSON('./presets.json'),fetchJSON('../packs/atelier/pack.json').then(validatePack),
+  fetchJSON('../gallery/templates.json')
+ ]);
+ const contracts={},fixtures={};
+ await Promise.all(presets.presets.map(async item=>{
+  const [contract,fixture]=await Promise.all([fetchJSON(item.contract),item.fixture?fetchJSON(item.fixture):null]);
+  contracts[item.id]=validateContract(contract);
+  if(fixture)fixtures[item.id]=fixture;
+ }));
+ return {presets,pack,contracts,fixtures,gallery};
 }
 async function detectConnector(){
  if(location.protocol==='file:')return;
@@ -437,6 +444,7 @@ async function runSelfTest(){
  check('generic prompts exclude invoice styling',!genericBrief('Set a timer').includes('atelier')&&!Object.keys(presetContext('Set a timer',preset(),data.gallery)).length);
  const invoiceBrief=briefFor(preset().prompt);
  check('preview brief stops at review',invoiceBrief.includes('No payment is made or scheduled.')&&!invoiceBrief.includes('After explicit confirmation'));
+ check('playground has a keyless workshop link',!!$('#playground .workshop-link')?.href);
  check('four recorded cards',cards.length===4,`${cards.length} cards`);
  check('each card has before and after',cards.every(card=>card.querySelectorAll('img.card-shot').length===2));
  check('prompt prefilled',prompt.value.includes('North Studio'));
@@ -516,18 +524,28 @@ function wire(){
 async function boot(){
  restoreConnection();
  wire();
- try{data=await loadData();}catch{
+ const playground=loadPlayground().catch(()=>null);
+ try{data=await loadRecordings();}catch{
   runStatus.textContent='Could not load the designs.';
   $('#reload').hidden=false;
   return;
  }
+ renderRecordedCards();
+ const resources=await playground;
+ if(!resources){
+  // The workshop remains usable without generation, a provider or a key.
+  $('#playground .prompt-row').hidden=true;
+  liveModel.textContent='Prompt generation unavailable.';
+  $('#try-title').textContent='Interactive examples';
+  $('[data-open="playground"]').disabled=false;
+  return;
+ }
+ Object.assign(data,resources);
  $('[data-open="playground"]').disabled=false;
-
  const item=preset();
  state.prompt=item?.prompt??data.runs[0]?.prompt??'';
  prompt.value=state.prompt;
  renderLiveModelLine();
- renderRecordedCards();
  detectConnector().then(renderLiveModelLine);
  if(new URLSearchParams(location.search).has('selftest')||window.frameElement?.hasAttribute('data-selftest'))await runSelfTest();
 }

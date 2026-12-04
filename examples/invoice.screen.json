@@ -12,6 +12,7 @@
     "supplier",
     "amount",
     "due",
+    "source",
     "destination",
     "consequence"
   ],
@@ -43,6 +44,7 @@
       "supplier",
       "amount",
       "due",
+      "source",
       "destination",
       "consequence"
     ]
@@ -60,6 +62,12 @@
       "priority": "secondary",
       "placement": "beside the review action",
       "purpose": "Check who receives the payment"
+    },
+    {
+      "id": "source",
+      "priority": "secondary",
+      "placement": "beside the destination",
+      "purpose": "Distinguish the paying account from the recipient"
     }
   ]
 }

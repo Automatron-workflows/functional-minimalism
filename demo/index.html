@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="Four models draft the same invoice screen, then each applies the Functional Minimalism design harness. Compare recorded output, the scoped review, and a live run with your own provider key."><meta name="color-scheme" content="dark"><meta name="theme-color" content="#101211"><meta property="og:title" content="Functional Minimalism · Four models, one harness"><meta property="og:description" content="The same prompt, four models, before and after the harness and a scoped review. Recorded output and an optional live run."><meta property="og:type" content="website"><title>Functional Minimalism · Four models, one harness</title><link rel="icon" href="./mark.svg"><link rel="stylesheet" href="./brand.css?v=2026-12-04-2"></head>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="Four models draft the same invoice screen, then each applies the Functional Minimalism design harness. Compare recorded output, the scoped review, and a live run with your own provider key."><meta name="color-scheme" content="dark"><meta name="theme-color" content="#101211"><meta property="og:title" content="Functional Minimalism · Four models, one harness"><meta property="og:description" content="The same prompt, four models, before and after the harness and a scoped review. Recorded output and an optional live run."><meta property="og:type" content="website"><title>Functional Minimalism · Four models, one harness</title><link rel="icon" href="./mark.svg"><link rel="stylesheet" href="./brand.css?v=2026-12-04-3"></head>
 <body><a class="skip" href="#lab">Skip to comparison</a><div class="wrap">
 <header class="header">
   <a class="wordmark" href="./">functional minimalism</a>
@@ -56,7 +56,10 @@
 <form class="prompt" id="prompt-form" novalidate>
 <label class="sr-only" for="prompt">Screen description</label>
 <div class="prompt-row"><textarea id="prompt" name="prompt" placeholder="Describe a screen" rows="3" spellcheck="false">Review invoice 0042 from North Studio for €1,210.00, due 20 November 2026. The payment would leave account ending 4421. I want to check the supplier, amount and due date, then review the payment before anything happens. Use fictional data. No real payment.</textarea><button class="run" id="run" type="submit"><span id="run-label">Generate 4 designs</span></button></div>
-<div class="prompt-foot"><p class="live-model" id="live-model"><button type="button" class="connect-link" data-open="connect">Connect a model</button> to generate four designs.</p></div></form>
+<div class="prompt-foot">
+  <p class="live-model" id="live-model"></p>
+  <a class="workshop-link" href="./workshop.html">Try examples without a key</a>
+</div></form>
 <p id="prompt-error" role="status"></p>
 </dialog>
 <dialog id="connect" aria-labelledby="connect-title"><div class="dialog-head"><h2 id="connect-title">Connect a model</h2><button class="icon" type="button" data-close aria-label="Close provider connection">×</button></div>
@@ -67,4 +70,4 @@
 <p>Open the project in your agent and ask it to build from <code>.design-harness/START_HERE.md</code>. Test the result before accepting any corrections.</p>
 <p>Already have a design system? Follow the <a href="../README.md">existing project guide</a> to inspect and approve your own components.</p></details></dialog>
 <dialog id="viewer" class="viewer" aria-labelledby="viewer-title"><div class="viewer-head"><div><h2 id="viewer-title">Recorded design</h2><p class="viewer-meta" id="viewer-meta"></p></div><div class="viewer-controls"><div class="all-switch viewer-switch" role="group" aria-label="Design state"><button type="button" data-viewer-side="before" aria-pressed="false">Before</button><button type="button" data-viewer-side="after" aria-pressed="true">After</button></div><button class="icon" type="button" data-close aria-label="Close comparison">×</button></div></div><div class="viewer-stage" id="viewer-stage"><iframe id="viewer-frame" title="Recorded design" sandbox=""></iframe></div><p class="viewer-note"></p></dialog>
-<script type="module" src="./compare.mjs?v=2026-12-04-2"></script></body></html>
+<script type="module" src="./compare.mjs?v=2026-12-04-3"></script></body></html>

@@ -32,7 +32,7 @@ The original product plan remains a proposal. This file tracks the implemented s
 | AST-based React/TypeScript prop validation | Pending |
 | Craft benchmark of the harness | Implemented; transparent heuristic, v1 after 96.2 vs v0 77.7, 4/4 improved; see docs/BENCHMARK.md |
 | Participant usability study or blind human preference test | Not run |
-| GitHub repository / Pages publication | Existing public site remains on main until the release PR is merged |
+| GitHub repository / Pages publication | GitHub Pages builds and deploys from main after verification |
 | Hosted deployment | GitHub Pages demo is canonical. A separate Higgsfield draft requires sign-in and is not advertised |
 | npm publication | Not published; install from source |
 

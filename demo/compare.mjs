@@ -1,7 +1,6 @@
-// Four recorded or live designs. Before is the model's first draft. After is the
-// same model with the Functional Minimalism brief, Atelier system and gallery.
-import {presetContext,PROVIDERS,buildBaselineMessages,buildHarnessMessages,contentOnlyHTML,extractHTML,sanitizeHTML,requestProvider,listProviderModels} from '../src/lab.mjs?v=2026-12-05-1';
-import {designProcess,composeBrief,validatePack,validateContract} from '../src/core.mjs?v=2026-12-05-1';
+import {buildCompositionMessages,renderAtelier,materializeTrials} from '../src/atelier.mjs';
+import {presetContext,PROVIDERS,buildBaselineMessages,buildHarnessMessages,extractHTML,sanitizeHTML,requestProvider,listProviderModels} from '../src/lab.mjs?v=2026-12-05-2';
+import {designProcess,composeBrief,validatePack,validateContract} from '../src/core.mjs?v=2026-12-05-2';
 
 const $=(selector,root=document)=>root.querySelector(selector);
 const $$=(selector,root=document)=>[...root.querySelectorAll(selector)];
@@ -15,6 +14,7 @@ const prompt=$('#prompt'),grid=$('#models-grid'),runButton=$('#run'),runLabel=$(
 const connectorNote=$('#connector-note');
 const viewer=$('#viewer'),viewerFrame=$('#viewer-frame'),viewerTitle=$('#viewer-title'),viewerMeta=$('#viewer-meta');
 const cardUpdaters=new WeakMap();
+const LOCAL_NOTE='5 Dec 2026 · MLX · Atelier components';
 const RECORDED_NOTE='Recorded 18 November 2026 · OpenCode Go';
 const startSide=()=>new URLSearchParams(location.search).get('view')==='before'?'before':'after';
 const stateDate=()=>new Intl.DateTimeFormat('en-GB',{day:'numeric',month:'long',year:'numeric'}).format(new Date());
@@ -28,7 +28,20 @@ function restoreConnection(){let stored;try{stored=readStore(localStorage)??read
 function preset(){return data?.presets?.presets[0]??null;}
 
 async function fetchJSON(url){const response=await fetch(url,{cache:'no-store'});if(!response.ok)throw new Error(`${url} returned ${response.status}`);return response.json();}
-async function loadRecordings(){
+async function loadRecordings(playground){
+ const archive=params.get('series')==='archive'||params.get('view')==='reviewed'||['beam-free','claude-haiku-5-5','longcat-2.5-free','qwen3.8-flash'].includes(selected);
+ if(!archive){
+  const [resources,trials]=await Promise.all([playground,globalThis.__labData?.trials??fetchJSON('./trials.json')]);
+  if(!resources){
+   // The recordings only need the document and its styles, even if the
+   // optional generation pack or a different contract failed to load.
+   const [fixture,reference]=await Promise.all([fetchJSON('./fixtures/invoice.json'),fetch('./fixtures/atelier.html')]);
+   if(!reference.ok)throw Error('Atelier unavailable');
+   return materializeTrials(trials,fixture,await reference.text());
+  }
+  const item=resources.presets.presets[0];
+  return materializeTrials(trials,resources.fixtures[item.id],item.referenceHTML);
+ }
  if(globalThis.__labData)return globalThis.__labData;
  const index=await fetchJSON('./runs/index.json');
  const settled=await Promise.allSettled(index.runs.map(row=>fetchJSON(`./runs/${row.id}.json`)));
@@ -39,9 +52,8 @@ async function loadRecordings(){
 // The recorded comparison can run even when the optional playground is unavailable.
 async function loadPlayground(){
  if(globalThis.__labData)return globalThis.__labData;
- const [presets,pack,gallery]=await Promise.all([
-  fetchJSON('./presets.json'),fetchJSON('../packs/atelier/pack.json').then(validatePack),
-  fetchJSON('../gallery/templates.json')
+ const [presets,pack]=await Promise.all([
+  fetchJSON('./presets.json'),fetchJSON('../packs/atelier/pack.json').then(validatePack)
  ]);
  const contracts={},fixtures={};
  await Promise.all(presets.presets.map(async item=>{
@@ -54,7 +66,7 @@ async function loadPlayground(){
   contracts[item.id]=validateContract(contract);
   if(fixture)fixtures[item.id]=fixture;
  }));
- return {presets,pack,contracts,fixtures,gallery};
+ return {presets,pack,contracts,fixtures};
 }
 async function detectConnector(){
  if(location.protocol==='file:')return;
@@ -100,7 +112,7 @@ function renderRunButton(){
 
 const stage=$('#stage'),picker=$('#model'),overview=$('#overview'),review=$('#review'),expand=$('#expand');
 const params=new URLSearchParams(location.search);
-let selected=params.get('model')??'qwen3.8-flash',all=params.get('layout')==='all',live=false;
+let selected=params.get('model')??(params.get('series')==='archive'?'qwen3.8-flash':'qwen3-1.7b'),all=params.get('layout')==='all',live=false;
 const activeRun=()=>data.runs.find(run=>run.model.id===selected);
 function renderStage(){
  $('.compare-bar').hidden=!live&&!data.runs.length;
@@ -110,11 +122,15 @@ function renderStage(){
  picker.hidden=live||all||!data.runs.length;
  $('#single').hidden=!all||live;
  overview.hidden=live||all||!data.runs.length;
- overview.textContent=data.runs.length===4?'All four models':'All models';
+ overview.textContent=data.runs.length===4?'All four models':data.runs.length===3?'All three models':'All models';
+ grid.classList.toggle('local-grid',!!data.local&&!live);
+ if(!live)setProvenance(data.local?(state.side==='after'?LOCAL_NOTE:'5 Dec 2026 · MLX · Model HTML'):RECORDED_NOTE);
+ $('[data-all-side="after"]').title=(!live&&data.local)?'Model composition with Atelier components':'Harness output';
  expand.hidden=stage.hidden;
  const run=activeRun();
- review.hidden=stage.hidden||!run?.review;
- review.setAttribute('aria-pressed',String(state.side==='reviewed'));
+ review.hidden=stage.hidden||(!run?.review&&!run?.composed);
+ review.textContent=run?.composed?'HTML pass':'Reviewed';
+ review.setAttribute('aria-pressed',String(state.side==='reviewed'||state.side==='html'));
  const note=$('#review-note');
  note.hidden=stage.hidden||state.side!=='reviewed';
  if(!note.hidden)note.textContent=run.review.notes.join(' ');
@@ -154,6 +170,7 @@ function switchButtons(card,side){
  cardUpdaters.get(card)?.(side);
 }
 function setAllSides(side,{sync=true}={}){
+ if(side==='html'&&(all||live||!activeRun()?.composed))side='after';
  if(side==='reviewed'&&(all||live||!activeRun()?.review))side='after';
  state.side=side;
  renderStage();
@@ -162,6 +179,7 @@ function setAllSides(side,{sync=true}={}){
  for(const button of $$('[data-all-side]'))button.setAttribute('aria-pressed',String(button.dataset.allSide===selectedSide));
  for(const button of $$('[data-viewer-side]'))button.setAttribute('aria-pressed',String(button.dataset.viewerSide===selectedSide));
  if(viewer.open)renderViewer();
+ if(all)scaleCardFrames();
  if(sync)syncURL();
 }
 function cardShell(label,meta,{openable=false}={}){
@@ -170,7 +188,7 @@ function cardShell(label,meta,{openable=false}={}){
  const identity=document.createElement('div');
  const title=document.createElement('h3');title.className='card-title';title.textContent=label;
  const subtitle=document.createElement('p');subtitle.className='card-meta';subtitle.textContent=meta;
- identity.append(title,subtitle);
+ identity.append(title);if(meta)identity.append(subtitle);
  head.append(identity);
  const view=document.createElement(openable?'button':'div');view.className='card-view';
  if(openable){view.type='button';view.title='Open at full size';view.setAttribute('aria-label',`Open ${label} comparison`);view.setAttribute('aria-haspopup','dialog');}
@@ -202,9 +220,19 @@ function renderRecordedCards(){
   const run=data.runs.find(item=>item.model.id===model.id);
   if(!run)continue;
   count+=1;
-  const meta=model.free?'Free':model.via??'Open model';
+  const meta=run.composed?'':model.free?'Free':model.via??'Open model';
   const {card,view}=cardShell(model.label,meta,{openable:true});
-  for(const side of ['before','after']){
+  if(run.composed){
+   const frame=document.createElement('iframe');
+   frame.className='card-live';frame.inert=true;frame.tabIndex=-1;
+   frame.setAttribute('sandbox','');frame.setAttribute('aria-hidden','true');
+   view.append(frame);
+   cardUpdaters.set(card,side=>{
+    if(grid.hidden)return;
+    const html=conditionFor(run,side).html;
+    if(frame.srcdoc!==html)frame.srcdoc=html;
+   });
+  }else for(const side of ['before','after']){
    const condition=conditionFor(run,side);
    const image=document.createElement('img');image.className=`card-shot ${side}`;image.src=condition.screenshot;image.alt=side==='before'?`${model.label} first draft`:`${model.label} with the harness`;image.loading='eager';image.fetchPriority='low';
    image.addEventListener('error',()=>{
@@ -216,11 +244,11 @@ function renderRecordedCards(){
    view.append(image);
   }
   view.addEventListener('click',()=>openViewer({run,model}));
-  cardUpdaters.delete(card);
+
   grid.append(card);
  }
- setAllSides(new URLSearchParams(location.search).get('view')==='reviewed'?'reviewed':startSide(),{sync:false});
- setProvenance(RECORDED_NOTE);
+ const view=new URLSearchParams(location.search).get('view');
+ setAllSides(['reviewed','html'].includes(view)?view:startSide(),{sync:false});
  if(!count){const empty=document.createElement('p');empty.className='rail-empty';empty.textContent='No recorded designs loaded.';grid.append(empty);}
 }
 function liveCard(target){
@@ -229,7 +257,7 @@ function liveCard(target){
  view.addEventListener('click',()=>{
   const result=state.results.get(target.id);
   if(!result)return;
-  const run={live:true,createdAt:result.createdAt,conditions:{before:{html:result.beforeHTML},after:{html:result.afterHTML}}};
+  const run={live:true,composed:result.composed,createdAt:result.createdAt,conditions:{before:{html:result.beforeHTML},after:{html:result.afterHTML}}};
   openViewer({run,model:{label:target.label??target.id}});
  });
  const status=document.createElement('p');status.className='card-status';status.textContent='Queued';
@@ -290,13 +318,17 @@ function renderViewer(){
  if(!state.viewer)return;
  const {run,model}=state.viewer,side=state.side,condition=conditionFor(run,side);
  viewerTitle.textContent=model.label;
- const name={before:'First draft',after:'Raw harness output',reviewed:'Reviewed'}[side];
+ const name={before:'First draft',after:run.composed?'Atelier components':'Raw harness output',reviewed:'Reviewed',html:'HTML pass'}[side];
  viewerMeta.textContent=`${run.live?'Live · ':''}${name} · ${fmtDate(side==='reviewed'?run.review.reviewedAt:run.createdAt)}`;
  const note=$('.viewer-note');
- note.hidden=!!run.live;
+ note.hidden=!!run.live||!!run.composed;
  note.textContent=run.live?'':side==='reviewed'?run.review.notes.join(' '):'Recorded model output. No payment occurs.';
  viewerFrame.title=`${model.label} ${name}`;
- if(viewerFrame.srcdoc!==condition.html)viewerFrame.srcdoc=condition.html;
+ if(viewerFrame.srcdoc!==condition.html){
+  // Only the renderer's own markup can participate in parent keyboard handling.
+  viewerFrame.setAttribute('sandbox',run.composed&&side==='after'?'allow-same-origin':'');
+  viewerFrame.srcdoc=condition.html;
+ }
 }
 
 function genericBrief(){
@@ -387,13 +419,16 @@ async function runComparison(){
      const beforeHTML=sanitizeHTML(extractHTML(baseline.text));
      markLiveCard(target,'Harness');
      const context=presetContext(promptText,preset(),data.gallery);
-     const outline=!!context.style;
-     const harness=await call(buildHarnessMessages({
-      prompt:request,beforeHTML:outline?contentOnlyHTML(beforeHTML):beforeHTML,
-      brief:briefFor(promptText),guidance:guidanceFor(promptText),...context,outline
+     const composed=!!context.preset?.referenceHTML;
+     const harness=await call(composed?buildCompositionMessages(promptText,baseline.text):buildHarnessMessages({
+      prompt:request,beforeHTML,
+      brief:briefFor(promptText),guidance:guidanceFor(promptText),...context
      }));
-     const afterHTML=sanitizeHTML(extractHTML(harness.text));
-     const result={target,beforeHTML,afterHTML,createdAt:new Date().toISOString()};
+     let afterHTML;
+     try{
+      afterHTML=composed?renderAtelier(harness.text,data.fixtures[context.preset.id],context.preset.referenceHTML):sanitizeHTML(extractHTML(harness.text));
+     }catch{throw new Error('Invalid layout response');}
+     const result={target,beforeHTML,afterHTML,composed,createdAt:new Date().toISOString()};
      state.results.set(target.id,result);
      updateLiveCard(target,result);
      completed+=1;
@@ -401,7 +436,7 @@ async function runComparison(){
      return result;
     }finally{clearTimeout(timer);controller.signal.removeEventListener('abort',forward);}
    }catch(error){
-    markLiveCard(target,controller.signal.aborted?'Cancelled':error.name==='AbortError'?'Timed out. Try again.':'Failed. Check the connection and retry.');
+    markLiveCard(target,error.message==='Invalid layout response'?'Invalid layout. Try again.':controller.signal.aborted?'Cancelled':error.name==='AbortError'?'Timed out. Try again.':'Failed. Check the connection and retry.');
     throw error;
    }
   });
@@ -461,8 +496,8 @@ async function runSelfTest(){
  const invoiceBrief=briefFor(preset().prompt);
  check('preview brief stops at review',invoiceBrief.includes('No payment is made or scheduled.')&&!invoiceBrief.includes('After explicit confirmation'));
  check('playground has a keyless workshop link',!!$('#playground .workshop-link')?.href);
- check('four recorded cards',cards.length===4,`${cards.length} cards`);
- check('each card has before and after',cards.every(card=>card.querySelectorAll('img.card-shot').length===2));
+ check('recorded cards',cards.length===data.index.models.length,`${cards.length} cards`);
+ check('each card has before and after',cards.every(card=>data.local?!!card.querySelector('.card-live'):card.querySelectorAll('img.card-shot').length===2));
  check('prompt prefilled',prompt.value.includes('North Studio'));
  const before=document.querySelector('[data-all-side="before"]'),after=document.querySelector('[data-all-side="after"]');
  if(before&&after){
@@ -471,14 +506,14 @@ async function runSelfTest(){
   after.click();
   check('after switch reaches every card',cards.every(card=>card.dataset.side==='after')&&after.getAttribute('aria-pressed')==='true');
  }
- check('recorded provenance is visible',/Recorded 18 November 2026/.test($('#recorded-note')?.textContent??''));
- check('default stage shows raw output',stage.querySelector('.current')?.srcdoc===activeRun().conditions.after.html);
+ check('recorded provenance is visible',recordedNote.textContent===(data.local?LOCAL_NOTE:RECORDED_NOTE));
+ check('default stage shows the correct result',stage.querySelector('.current')?.srcdoc===activeRun().conditions.after.html);
  review.click();
- check('review keeps after selected',after.getAttribute('aria-pressed')==='true'&&review.getAttribute('aria-pressed')==='true');
- check('review is separate',stage.querySelector('.current')?.srcdoc===activeRun().review.html&&!$('#review-note').hidden);
+ check('only the appropriate comparison is selected',after.getAttribute('aria-pressed')===String(!data.local)&&review.getAttribute('aria-pressed')==='true');
+ check('revision stays separate',stage.querySelector('.current')?.srcdoc===conditionFor(activeRun(),data.local?'html':'reviewed').html&&$('#review-note').hidden===!!data.local);
  review.click();
  $('#reference').click();
- check('reference is separate from raw output',$('#study').open&&$('#study iframe').srcdoc===preset().referenceHTML&&stage.querySelector('.current').srcdoc===activeRun().conditions.after.html);
+ check('reference is separate from the comparison',$('#study').open&&$('#study iframe').srcdoc===preset().referenceHTML&&stage.querySelector('.current').srcdoc===activeRun().conditions.after.html);
  $('#study [data-close]').click();
  check('no shell overflow',document.documentElement.scrollWidth<=innerWidth);
  overview.click();
@@ -488,12 +523,12 @@ async function runSelfTest(){
   img.addEventListener('load',resolve,{once:true});
   img.addEventListener('error',resolve,{once:true});
  })));
- check('both raw previews loaded for each model',previews.length===8&&previews.every(img=>img.naturalWidth>0));
- check('only the selected preview is visible',cards.every(card=>getComputedStyle($('.card-shot.after',card)).visibility==='visible'&&getComputedStyle($('.card-shot.before',card)).visibility==='hidden'));
+ check('model previews loaded',data.local?cards.every(card=>$('.card-live',card).srcdoc.length>0):previews.length===8&&previews.every(img=>img.naturalWidth>0));
+ check('only the selected preview is visible',data.local?cards.every(card=>card.dataset.side==='after'):cards.every(card=>getComputedStyle($('.card-shot.after',card)).visibility==='visible'&&getComputedStyle($('.card-shot.before',card)).visibility==='hidden'));
  const openButton=cards[0]?.querySelector('button.card-view');
  if(openButton){
   openButton.click();
-  check('recorded run opens at full size',viewer.open&&viewerTitle.textContent==='Beam');
+  check('recorded run opens at full size',viewer.open&&viewerTitle.textContent===data.runs[0].model.label);
   check('viewer renders the recorded run',/North Studio/.test(viewerFrame.srcdoc));
   const viewBefore=document.querySelector('[data-viewer-side="before"]'),viewAfter=document.querySelector('[data-viewer-side="after"]');
   if(viewBefore&&viewAfter){
@@ -536,7 +571,13 @@ function wire(){
  for(const button of $$('[data-all-side]'))button.addEventListener('click',()=>setAllSides(button.dataset.allSide));
  for(const button of $$('[data-viewer-side]'))button.addEventListener('click',()=>setAllSides(button.dataset.viewerSide));
  for(const dialog of $$('dialog'))dialog.addEventListener('click',event=>{if(event.target===dialog)closeDialog(dialog);});
- viewer.addEventListener('close',()=>{if(!viewer.open){state.viewer=null;viewerFrame.removeAttribute('srcdoc');}});
+ viewerFrame.addEventListener('load',()=>{
+  if(!viewer.open||!viewerFrame.sandbox.contains('allow-same-origin'))return;
+  viewerFrame.contentDocument?.addEventListener('keydown',event=>{
+   if(event.key==='Escape'){event.preventDefault();viewer.close();}
+  });
+ });
+ viewer.addEventListener('close',()=>{if(!viewer.open){state.viewer=null;viewerFrame.setAttribute('sandbox','');viewerFrame.removeAttribute('srcdoc');}});
  $('#provider').addEventListener('change',syncProviderFields);
  $('#connect-button').addEventListener('click',connectProvider);
  $('#disconnect-button').addEventListener('click',disconnectProvider);
@@ -545,7 +586,7 @@ function wire(){
  picker.addEventListener('change',()=>{selected=picker.value;all=false;setAllSides(state.side);});
  overview.addEventListener('click',()=>{all=true;setAllSides(state.side);$('#single').focus();});
  $('#single').addEventListener('click',()=>{all=false;setAllSides(state.side);picker.focus();});
- review.addEventListener('click',()=>setAllSides(state.side==='reviewed'?'after':'reviewed'));
+ review.addEventListener('click',()=>setAllSides(['reviewed','html'].includes(state.side)?'after':data.local?'html':'reviewed'));
  expand.addEventListener('click',()=>openViewer({run:activeRun(),model:activeRun().model}));
  $('#cancel').addEventListener('click',()=>state.abort?.abort());
  const command=()=>`node bin/functional-minimalism.mjs setup ../my-app --template ${$('#template').value} --client ${$('#client').value}\nnode bin/functional-minimalism.mjs doctor --project ../my-app`;
@@ -559,12 +600,21 @@ async function boot(){
  restoreConnection();
  wire();
  const playground=loadPlayground().catch(()=>null);
- try{data=await loadRecordings();}catch{
+ try{data=await loadRecordings(playground);}catch{
   runStatus.textContent='Could not load the designs.';
   $('#reload').hidden=false;
   return;
  }
  renderRecordedCards();
+ if(data.local){
+  $('#about-title').textContent='Three local models';
+  $('#about p').textContent='Each model drafted the same fictional invoice. We tested two ways to revise it. No money moves.';
+  $('#about .key').innerHTML='<dt>Before</dt><dd>First draft</dd><dt>HTML pass</dt><dd>The model rewrites the page freely.</dd><dt>After</dt><dd>The model selects a layout. Atelier renders the components and invoice data.</dd><dt>Reference</dt><dd>The authored design study</dd>';
+  $('#about .key + p').textContent='One 4-bit MLX run per model on 5 December 2026. Generated HTML is sandboxed.';
+ }
+ const switchSeries=$('#series');
+ switchSeries.textContent=data.local?'November archive':'Latest runs';
+ switchSeries.href=data.local?'?series=archive':'?series=local';
  const resources=await playground;
  if(!resources){
   // The workshop remains usable without generation, a provider or a key.
@@ -574,7 +624,8 @@ async function boot(){
   $('[data-open="playground"]').disabled=false;
   return;
  }
- Object.assign(data,resources);
+ const {presets,contracts,fixtures,pack,gallery}=resources;
+ Object.assign(data,{presets,contracts,fixtures,pack,gallery});
  $('[data-open="playground"]').disabled=false;
  const item=preset();
  const reference=$('#reference'),study=$('#study');

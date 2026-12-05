@@ -92,7 +92,7 @@ npm run build
 npm run dev
 ```
 
-Open **http://127.0.0.1:4178/demo/**. Switch between the first draft and raw harness output. Choose **Reviewed** to see corrections, **All four models** for the overview or the information icon for the workshop and gallery. Open [Reference](https://automatron-workflows.github.io/functional-minimalism/demo/?view=reference) to try the separate Atelier study. The November recordings predate this release.
+Open **http://127.0.0.1:4178/demo/**. Try **Review payment**, then **Back to invoice**. Compare the model’s first draft (**Before**), freeform rewrite (**HTML pass**) and choice of Atelier components (**After**). **Reference** opens the authored study. The [cross-model audit](docs/MODEL-AUDIT.md) explains the three local trials and the [November archive](https://automatron-workflows.github.io/functional-minimalism/demo/?series=archive).
 
 Choose **Try it** to generate with a configured connector or your provider. Provider charges may apply. No real payment occurs. **Set up** includes the source archive and commands.
 
@@ -116,7 +116,7 @@ npx wrangler secret put OPENCODE_TOKEN
 npx wrangler deploy
 ```
 
-Visitors then generate without a key. The Worker only accepts the free models, caps output, rate-limits by IP in its isolate, and keeps the token secret. See [the connector guide](docs/PUBLIC-CONNECTOR.md). If no connector is configured, the four recorded designs remain and the visitor can use their own key.
+Visitors then generate without a key. The Worker only accepts the free models, caps output, rate-limits by IP in its isolate, and keeps the token secret. See [the connector guide](docs/PUBLIC-CONNECTOR.md). If no connector is configured, the recordings remain available and the visitor can use their own key.
 
 ## Time and token usage
 

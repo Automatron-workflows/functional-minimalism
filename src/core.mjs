@@ -151,6 +151,23 @@ export function selectDecisions(memory, context) {
   return accepted.filter(d=>!superseded.has(d.id) && d.target===targets[d.scope]).sort((a,b)=>['global','pack','project','screen'].indexOf(a.scope)-['global','pack','project','screen'].indexOf(b.scope));
 }
 
+// Refuse an incomplete response instead of passing off default choices as a run.
+export function parseLayoutChoices(reply,choices){
+  const clean=reply.trim().replace(/^```(?:json)?\s*/i,'').replace(/\s*```$/,'');
+  // A checkpoint sometimes offers a second alternative. Validate both before
+  // selecting the first, so malformed output never silently becomes a design.
+  const records=clean.split(/(?<=\})\s*\n\s*(?=\{)/);
+  if(records.length>2)throw Error('Too many alternatives');
+  const plans=records.map(record=>JSON.parse(record));
+  for(const plan of plans){
+    if(!plan||typeof plan!=='object'||Array.isArray(plan)||Object.keys(plan).length!==Object.keys(choices).length)throw Error('Incomplete composition');
+    for(const [key,options] of Object.entries(choices)){
+      if(!Object.hasOwn(plan,key)||typeof plan[key]!=='string'||!Object.hasOwn(options,plan[key]))throw Error('Invalid composition choice: '+key);
+    }
+  }
+  return plans[0];
+}
+
 export const designProcess=[
   'Work privately. Understand the task and visible outcome. Select only features that serve it.',
   'Compose the reading order: object, decision facts, action. Use scale, alignment and space before adding containers.',

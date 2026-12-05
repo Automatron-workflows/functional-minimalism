@@ -1,0 +1,74 @@
+{
+  "prompt": "Check invoice 0281 from Westhaven Architecture Collective for €123,420.00. Show me the recipient, paying account and due date. I want to review the payment without sending it. Use fictional data.",
+  "fixture": {
+    "brand": "Westhaven Architecture Collective",
+    "document": "Invoice",
+    "number": "0281",
+    "issued": "6 November 2026",
+    "due": "20 November 2026",
+    "currency": "EUR",
+    "supplier": {
+      "name": "Westhaven Architecture Collective",
+      "address": "14 Example Quay, Riverside Park, Sample City, SC1 2AB",
+      "vat": "SAMPLE-GB-000042",
+      "email": "accounts@westhaven.example"
+    },
+    "customer": {
+      "name": "Meridian Retail Group BV",
+      "address": "Boezemweg 14, 3051 SC Rotterdam, Netherlands",
+      "vat": "NL8641.22.905.B01"
+    },
+    "lineItems": [
+      {
+        "description": "Architectural services, phase 2",
+        "quantity": 1,
+        "unitPrice": "€100,000.00",
+        "amount": "€100,000.00"
+      },
+      {
+        "description": "Technical drawings",
+        "quantity": 1,
+        "unitPrice": "€2,000.00",
+        "amount": "€2,000.00"
+      }
+    ],
+    "subtotal": "€102,000.00",
+    "vat": "€21,420.00 (21%)",
+    "total": "€123,420.00",
+    "payFrom": "Business Current Account ending 4421",
+    "destination": "Westhaven Architecture Collective business account",
+    "consequence": "Review only. No payment is sent, scheduled or authorised from this screen."
+  },
+  "runs": [
+    {
+      "model": {
+        "id": "qwen3-1.7b",
+        "label": "Qwen3 1.7B",
+        "repository": "mlx-community/Qwen3-1.7B-4bit",
+        "revision": "3b1b1768f8f8cf8351c712464f906e86c2b8269e"
+      },
+      "draft": "```html\n<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n  <meta charset=\"UTF-8\">\n  <meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\">\n  <title>Invoice Review</title>\n  <style>\n    body {\n      margin: 0;\n      padding: 0;\n      font-family: system, sans-serif;\n      background: #f4f4f4;\n    }\n    h1 {\n      text-align: center;\n      margin: 20px 0;\n    }\n    .container {\n      max-width: 1280px;\n      margin: 0 auto;\n      padding: 20px;\n      background: #fff;\n      border: 1px solid #ddd;\n      border-radius: 10px;\n    }\n    .table {\n      width: 100%;\n      border-collapse: collapse;\n      margin: 20px 0;\n    }\n    .table th, .table td {\n      padding: 12px;\n      text-align: left;\n      border: 1px solid #ddd;\n    }\n    .table th {\n      background: #ddd;\n    }\n    .footer {\n      text-align: right;\n      font-size: 0.9em;\n      color: #666;\n    }\n  </style>\n</head>\n<body>\n  <div class=\"container\">\n    <h1>Invoice Review</h1>\n    <div class=\"table\">\n      <table>\n        <thead>\n          <tr>\n            <th>Recipient</th>\n            <th>Paying Account</th>\n            <th>Due Date</th>\n          </tr>\n        </thead>\n        <tbody>\n          <tr>\n            <td>Meridian Retail Group BV</td>\n            <td>Business Current Account ending 4421</td>\n            <td>20 November 2026</td>\n          </tr>\n        </tbody>\n      </table>\n      <div class=\"footer\">\n        Review only. No payment is sent, scheduled or authorised from this screen.\n      </div>\n    </div>\n  </div>\n</body>\n</html>\n```",
+      "choice": "{\"layout\":\"spread\",\"heading\":\"supplier\",\"parties\":\"rows\",\"accounts\":\"destination\",\"density\":\"compact\"}"
+    },
+    {
+      "model": {
+        "id": "llama-3.2-1b",
+        "label": "Llama 3.2 1B",
+        "repository": "mlx-community/Llama-3.2-1B-Instruct-4bit",
+        "revision": "08231374eeacb049a0eade7922910865b8fce912"
+      },
+      "draft": "<!DOCTYPE html>\n<html>\n<head>\n<title>Invoice Review</title>\n<style>\n  body {\n    margin: 0;\n    padding: 0;\n    font-family: 'Open Sans', sans-serif;\n    font-size: 16px;\n    line-height: 1.5;\n    background-color: #f7f7f7;\n  }\n  .container {\n    max-width: 390px;\n    margin: 2em auto;\n    padding: 1em;\n    background-color: #fff;\n    border: 1px solid #ccc;\n    box-shadow: 0 0 10px rgba(0,0,0,0.1);\n  }\n  .header {\n    font-size: 24px;\n    font-weight: bold;\n    margin-bottom: 1em;\n  }\n  .body {\n    padding: 1em;\n  }\n  .footer {\n    background-color: #f7f7f7;\n    padding: 1em;\n    text-align: center;\n  }\n</style>\n</head>\n<body>\n  <div class=\"container\">\n    <div class=\"header\">\n      <h1>Invoice Review</h1>\n    </div>\n    <div class=\"body\">\n      <h2>Invoice 0281 from Westhaven Architecture Collective</h2>\n      <p>€123,420.00</p>\n      <p>Recipient:</p>\n      <p>Meridian Retail Group BV</p>\n      <p>Paying Account:</p>\n      <p>Business Current Account ending 4421</p>\n      <p>Due Date:</p>\n      <p>20 November 2026</p>\n      <p>Supplier:</p>\n      <p>Westhaven Architecture Collective</p>\n      <p>Customer:</p>\n      <p>Meridian Retail Group BV</p>\n      <p>Line Items:</p>\n      <p>Architectural services, phase 2</p>\n      <p>Quantity:</p>\n      <p>1</p>\n      <p>Unit Price:</p>\n      <p>€100,000.00</p>\n      <p>Amount:</p>\n      <p>€100,000.00</p>\n      <p>VAT:</p>\n      <p>€21,420.00 (21%)</p>\n      <p>Subtotal:</p>\n      <p>€102,000.00</p>\n      <p>VAT:</p>\n      <p>€21,420.00 (21%)</p>\n      <p>Total:</p>\n      <p>€123,420.00</p>\n      <p>Pay From:</p>\n      <p>Business Current Account ending 4421</p>\n      <p>Destination:</p>\n      <p>Westhaven Architecture Collective business account</p>\n      <p>Consequence:</p>\n      <p>Review only. No payment is sent, scheduled or authorised from this screen.</p>\n    </div>\n  </div>\n  <div class=\"footer\">\n    <p>&copy; 2026-2026</p>\n  </div>\n</body>\n</html>",
+      "choice": "{\"layout\": \"spread\", \"heading\": \"supplier\", \"parties\": \"columns\", \"accounts\": \"source\", \"density\": \"compact\"}\n\n{\"layout\": \"spread\", \"heading\": \"supplier\", \"parties\": \"rows\", \"accounts\": \"destination\", \"density\": \"relaxed\"}"
+    },
+    {
+      "model": {
+        "id": "qwen2.5-coder-1.5b",
+        "label": "Qwen2.5 Coder",
+        "repository": "mlx-community/Qwen2.5-Coder-1.5B-Instruct-4bit",
+        "revision": "b3252a2f97102b1fb1571fec2c9b27219a8536be"
+      },
+      "draft": "```html\n<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n  <meta charset=\"UTF-8\">\n  <meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\">\n  <title>Invoice Check</title>\n  <style>\n    body {\n      font-family: 'Arial', sans-serif;\n      background-color: #f4f4f4;\n      margin: 0;\n      padding: 0;\n      display: flex;\n      justify-content: center;\n      align-items: center;\n      height: 100vh;\n    }\n    .container {\n      background-color: #fff;\n      padding: 20px;\n      border-radius: 8px;\n      box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);\n    }\n    .header {\n      text-align: center;\n      margin-bottom: 20px;\n    }\n    .header h1 {\n      font-size: 24px;\n      color: #333;\n    }\n    .header p {\n      font-size: 16px;\n      color: #666;\n    }\n    .details {\n      display: flex;\n      flex-direction: column;\n      gap: 10px;\n    }\n    .details h2 {\n      font-size: 18px;\n      color: #333;\n    }\n    .details p {\n      font-size: 16px;\n      color: #666;\n    }\n    .footer {\n      text-align: center;\n      margin-top: 20px;\n    }\n    .footer p {\n      font-size: 14px;\n      color: #666;\n    }\n    .footer a {\n      color: #007bff;\n      text-decoration: none;\n    }\n    .footer a:hover {\n      text-decoration: underline;\n    }\n    .shape {\n      width: 100px;\n      height: 100px;\n      background-color: #007bff;\n      border-radius: 50%;\n      margin-bottom: 10px;\n    }\n  </style>\n</head>\n<body>\n  <div class=\"container\">\n    <div class=\"header\">\n      <h1>Invoice Check</h1>\n      <p>Check invoice 0281 from Westhaven Architecture Collective for €123,420.00.</p>\n    </div>\n    <div class=\"details\">\n      <h2>Recipient</h2>\n      <p>Meridian Retail Group BV</p>\n      <p>Boezemweg 14, 3051 SC Rotterdam, Netherlands</p>\n      <p>VAT: NL8641.22.905.B01</p>\n      <p>Email: accounts@westhaven.example</p>\n    </div>\n    <div class=\"details\">\n      <h2>Paying Account</h2>\n      <p>Business Current Account ending 4421</p>\n    </div>\n    <div class=\"details\">\n      <h2>Due Date</h2>\n      <p>20 November 2026</p>\n    </div>\n    <div class=\"details\">\n      <h2>Payment Information</h2>\n      <p>Review only. No payment is sent, scheduled or authorised from this screen.</p>\n    </div>\n    <div class=\"footer\">\n      <p>© 2026 Westhaven Architecture Collective. All rights reserved.</p>\n      <p><a href=\"#\">Terms of Service</a> | <a href=\"#\">Privacy Policy</a></p>\n    </div>\n    <div class=\"shape\"></div>\n  </div>\n</body>\n</html>\n```",
+      "choice": "{\"layout\":\"spread\",\"heading\":\"supplier\",\"parties\":\"columns\",\"accounts\":\"source\",\"density\":\"compact\"}"
+    }
+  ]
+}

@@ -1,16 +1,14 @@
 # Prompt lab
 
-The responsive stage opens on Qwen’s raw result. **Before** shows the model’s first draft and **After** shows the untouched harness pass. **Reviewed** exposes separately recorded corrections. **All four models** opens a shared manual comparison. The November recordings predate the 1.0 release.
+The stage opens on Qwen3’s choice of Atelier components. **Before** shows the original draft. **HTML pass** shows the same model’s freeform revision. **After** shows the validated layout rendered with the approved stylesheet, controls and fictional data. [Trial details and reproduction](MODEL-AUDIT.md).
 
-Select a model, or use `?model=beam-free&view=before`. The URL also supports `view=reviewed` and `layout=all`. Select a card or **Full size** for a responsive sandboxed viewer. Escape returns focus. **About** links to the workshop and gallery.
+Use `?layout=all` for the overview or `?view=html` for the freeform revision. **About** links to the workshop, gallery and November archive (`?series=archive`). Archived runs have a separate **Reviewed** mode. Select a card or **Full size** to open the viewer. Escape returns focus.
 
-**Try it** opens the editor. The invoice preset uses the stylesheet of the [Atelier study](../demo/fixtures/atelier.html). Open **Reference** or use `?view=reference` to inspect it. The review action isolates the decision and returns to the document without making a payment. Edited prompts use task-neutral guidance. Cancel stops pending work and keeps finished pairs. Return to recordings to restore the comparison.
-
-The exact invoice preset uses a content-only outline and a dedicated review-only contract. The workshop tests confirmation using a simulation. Custom requests pass the sanitized first draft, including CSS, to the same model so it can retain visual character. Longer drafts can increase input usage.
+**Try it** opens the editor. The exact invoice preset requests a draft followed by a layout selection. **Reference** opens the [Atelier study](../demo/fixtures/atelier.html). Review and return are local, with no payment. Edited prompts use task-neutral guidance and a freeform revision of the sanitized draft. Cancel keeps completed pairs.
 
 ## Approved gallery
 
-`gallery/templates.json` is the manually reviewed MIT dataset of components: page shell, brand line, document, hero amount, summary rail, primary action, line items, labels and status. It is rendered at `/gallery/`. The original runs used this gallery. The revised preset sends one coherent set of responsive styles and a list of potential omissions and repetitions in each draft. It excludes the finished study markup. The gallery is versioned by hand; nothing is trained automatically from an unapproved result.
+`gallery/templates.json` is the manually reviewed MIT dataset of components: page shell, brand line, document, hero amount, summary rail, primary action, line items, labels and status. It is rendered at `/gallery/`. The original runs used this gallery. The recorded HTML pass sends one coherent set of responsive styles and a list of potential omissions and repetitions in each draft. It excludes the finished study markup. The gallery is versioned by hand; nothing is trained automatically from an unapproved result.
 
 ## Free connector
 
@@ -19,11 +17,11 @@ The page prefers a host-configured free connector over asking every visitor for 
 - **Local:** `OPENCODE_API_KEY=... npm run dev` starts `/api/lab`; the page detects it and generates without a browser key.
 - **Public:** deploy `worker/index.mjs` once with `OPENCODE_TOKEN` as a Cloudflare secret, set `demo/lab-config.json` to the Worker URL, and rebuild. Visitors then need no key.
 - **Models:** `longcat-2.5-free`, `beam-free`, `hy4-flash-free` and the open `qwen3.8-flash`. The first three are free; Qwen has a small provider cost.
-- **Fallbacks:** no connector -> the four recorded cards remain and BYOK is available; a failed live card reports its own error.
+- **Fallbacks:** no connector -> the recordings remain and BYOK is available; a failed live card reports its own error.
 
 See [the connector guide](PUBLIC-CONNECTOR.md).
 
-## Recorded models
+## November archive
 
 | Model | Access |
 | --- | --- |

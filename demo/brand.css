@@ -670,3 +670,9 @@ dialog.viewer[open] {
   #overview { margin-right:auto; }
   #expand { margin-inline:-8px; }
 }
+
+@media(min-width:1050px){
+ .models-grid.local-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;align-items:center;min-height:clamp(320px,60svh,640px)}
+ .local-grid .card-head{min-height:50px}
+}
+#about .dialog-footer{flex-wrap:wrap}

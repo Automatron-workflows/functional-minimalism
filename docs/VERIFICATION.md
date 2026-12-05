@@ -1,6 +1,10 @@
 # Functional Minimalism verification · 5 December 2026
 
-## 5 December 2026 follow-up
+## December local trials
+
+The [cross-model audit](MODEL-AUDIT.md) records fresh MLX outputs and the limits of the comparison. Chrome checked all 32 compositions at eight widths with both invoices. The audit measures visible text, amount size and overflow, action position and touch height. Generated markup stays in script-disabled, isolated frames. The authored study and trusted component viewer can receive same-origin keyboard listeners.
+
+## Earlier archive review
 
 [Rendered model audit](MODEL-AUDIT.md) covers the four recorded pairs and a separate design reference. The study was exercised with touch, keyboard, opening and closing the payment review, Escape from within the iframe, focus return and offline use. Generated frames retain opaque sandbox origins. Only the bundled, script-disabled study allows a same-origin keyboard listener.
 

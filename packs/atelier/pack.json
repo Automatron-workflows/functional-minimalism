@@ -2,7 +2,7 @@
   "schema": "design-harness.pack/1",
   "id": "atelier",
   "name": "Atelier reference",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "source": {
     "kind": "synthetic",
     "reference": "Authored editorial reference system for the prompt lab; not a third-party brand or a copy of a proprietary design system",
@@ -23,7 +23,7 @@
       "id": "document-review",
       "object": "Invoice",
       "structure": [
-        "brand line",
+        "supplier identity inside the document",
         "invoice document",
         "line items",
         "total",

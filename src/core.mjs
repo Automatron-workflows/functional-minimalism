@@ -154,8 +154,8 @@ export function selectDecisions(memory, context) {
 export const designProcess=[
   'Work privately. Understand the task and visible outcome. Select only features that serve it.',
   'Compose the reading order: object, decision facts, action. Use scale, alignment and space before adding containers.',
-  'Test the layout without introductions. Cut text that echoes a heading or action. Repeat a fact only when it helps someone decide or avoid a mistake. Preserve useful labels, units, permissions, consequences and recovery.',
-  'Express this brand through its type, density, imagery and motion. Verify the object, action and outcome are clear without introductory copy.'
+  'Give each fact a primary location. When two regions do the same job, merge them and remove the spare heading and frame. Repeat a fact only where a person needs it to verify a decision. Preserve useful labels, units, permissions, consequences and recovery.',
+  'Express this brand through its type, density, imagery and motion. Check the narrowest layout with real values. The object, action and outcome should be clear without introductory copy.'
 ].join(' ');
 
 function designContext(pack,contract){

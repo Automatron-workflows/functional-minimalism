@@ -1,4 +1,8 @@
-# Functional Minimalism verification · 4 December 2026
+# Functional Minimalism verification · 5 December 2026
+
+## 5 December 2026 follow-up
+
+[Rendered model audit](MODEL-AUDIT.md) covers the four recorded pairs and a separate design reference. The study was exercised with touch, keyboard, opening and closing the payment review, Escape from within the iframe, focus return and offline use. Generated frames retain opaque sandbox origins. Only the bundled, script-disabled study allows a same-origin keyboard listener.
 
 ## Release 1.0 checks
 

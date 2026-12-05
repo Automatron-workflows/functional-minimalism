@@ -39,6 +39,12 @@
       "repeat": true
     },
     {
+      "id": "due",
+      "priority": "primary",
+      "placement": "once beside the proposed amount",
+      "purpose": "Verify timing before review"
+    },
+    {
       "id": "destination",
       "priority": "secondary",
       "placement": "beside the review action",

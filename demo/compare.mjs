@@ -1,7 +1,7 @@
 // Four recorded or live designs. Before is the model's first draft. After is the
 // same model with the Functional Minimalism brief, Atelier system and gallery.
-import {presetContext,PROVIDERS,buildBaselineMessages,buildHarnessMessages,contentOnlyHTML,extractHTML,sanitizeHTML,requestProvider,listProviderModels} from '../src/lab.mjs?v=2026-12-04-3';
-import {designProcess,composeBrief,validatePack,validateContract} from '../src/core.mjs?v=2026-12-04-3';
+import {presetContext,PROVIDERS,buildBaselineMessages,buildHarnessMessages,contentOnlyHTML,extractHTML,sanitizeHTML,requestProvider,listProviderModels} from '../src/lab.mjs?v=2026-12-05-1';
+import {designProcess,composeBrief,validatePack,validateContract} from '../src/core.mjs?v=2026-12-05-1';
 
 const $=(selector,root=document)=>root.querySelector(selector);
 const $$=(selector,root=document)=>[...root.querySelectorAll(selector)];
@@ -46,6 +46,11 @@ async function loadPlayground(){
  const contracts={},fixtures={};
  await Promise.all(presets.presets.map(async item=>{
   const [contract,fixture]=await Promise.all([fetchJSON(item.contract),item.fixture?fetchJSON(item.fixture):null]);
+  if(item.reference){
+   const response=await fetch(item.reference,{cache:'no-store'});
+   if(!response.ok)throw new Error('Design reference unavailable');
+   item.referenceHTML=await response.text();
+  }
   contracts[item.id]=validateContract(contract);
   if(fixture)fixtures[item.id]=fixture;
  }));
@@ -472,6 +477,9 @@ async function runSelfTest(){
  check('review keeps after selected',after.getAttribute('aria-pressed')==='true'&&review.getAttribute('aria-pressed')==='true');
  check('review is separate',stage.querySelector('.current')?.srcdoc===activeRun().review.html&&!$('#review-note').hidden);
  review.click();
+ $('#reference').click();
+ check('reference is separate from raw output',$('#study').open&&$('#study iframe').srcdoc===preset().referenceHTML&&stage.querySelector('.current').srcdoc===activeRun().conditions.after.html);
+ $('#study [data-close]').click();
  check('no shell overflow',document.documentElement.scrollWidth<=innerWidth);
  overview.click();
  check('all models visible',!grid.hidden&&stage.hidden);
@@ -569,6 +577,27 @@ async function boot(){
  Object.assign(data,resources);
  $('[data-open="playground"]').disabled=false;
  const item=preset();
+ const reference=$('#reference'),study=$('#study');
+ if(item?.referenceHTML){
+  reference.hidden=false;
+  // Only this local study permits same-origin reads. Model frames stay opaque.
+  $('iframe',study).addEventListener('load',event=>{
+   if(!study.open)return;
+   event.target.contentDocument?.addEventListener('keydown',key=>{
+    if(key.key==='Escape'){key.preventDefault();study.close();}
+   });
+  });
+  reference.addEventListener('click',()=>{
+   $('iframe',study).srcdoc=item.referenceHTML;
+   openDialog('study');
+  });
+  study.addEventListener('close',()=>{
+   $('iframe',study).removeAttribute('srcdoc');
+   if(new URLSearchParams(location.search).get('view')==='reference')syncURL();
+   if(!reference.closest('[hidden]'))reference.focus({preventScroll:true});
+  });
+  if(params.get('view')==='reference')reference.click();
+ }
  state.prompt=item?.prompt??data.runs[0]?.prompt??'';
  prompt.value=state.prompt;
  renderLiveModelLine();

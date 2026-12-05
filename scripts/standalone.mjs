@@ -30,6 +30,7 @@ async function labData(){
  for(const preset of presets.presets){
   const file=path.resolve(root,'demo',preset.contract);
   contracts[preset.id]=JSON.parse(await readFile(file,'utf8'));
+  if(preset.reference)preset.referenceHTML=await read(path.join('demo',preset.reference));
   if(preset.fixture)fixtures[preset.id]=JSON.parse(await read(path.join('demo',preset.fixture)));
  }
  let benchmark=null;

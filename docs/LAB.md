@@ -4,13 +4,13 @@ The responsive stage opens on Qwen’s raw result. **Before** shows the model’
 
 Select a model, or use `?model=beam-free&view=before`. The URL also supports `view=reviewed` and `layout=all`. Select a card or **Full size** for a responsive sandboxed viewer. Escape returns focus. **About** links to the workshop and gallery.
 
-**Try it** opens the editor. The invoice preset includes the approved gallery. Edited prompts use task-neutral guidance. Cancel stops pending work and keeps finished pairs. Return to recordings to restore the comparison.
+**Try it** opens the editor. The invoice preset uses the stylesheet of the [Atelier study](../demo/fixtures/atelier.html). Open **Reference** or use `?view=reference` to inspect it. The review action isolates the decision and returns to the document without making a payment. Edited prompts use task-neutral guidance. Cancel stops pending work and keeps finished pairs. Return to recordings to restore the comparison.
 
 The exact invoice preset uses a content-only outline and a dedicated review-only contract. The workshop tests confirmation using a simulation. Custom requests pass the sanitized first draft, including CSS, to the same model so it can retain visual character. Longer drafts can increase input usage.
 
 ## Approved gallery
 
-`gallery/templates.json` is the manually reviewed MIT dataset of components: page shell, brand line, document, hero amount, summary rail, primary action, line items, labels and status. It is rendered at `/gallery/`. The invoice preset includes it and requires reuse of its structures and tokens. The gallery is versioned by hand; nothing is trained automatically from an unapproved result.
+`gallery/templates.json` is the manually reviewed MIT dataset of components: page shell, brand line, document, hero amount, summary rail, primary action, line items, labels and status. It is rendered at `/gallery/`. The original runs used this gallery. The revised preset sends one coherent set of responsive styles and a list of potential omissions and repetitions in each draft. It excludes the finished study markup. The gallery is versioned by hand; nothing is trained automatically from an unapproved result.
 
 ## Free connector
 

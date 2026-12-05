@@ -92,7 +92,7 @@ npm run build
 npm run dev
 ```
 
-Open **http://127.0.0.1:4178/demo/**. Switch between the first draft and raw harness output. Choose **Reviewed** to see corrections, **All four models** for the overview or the information icon for the workshop and gallery. The November recordings predate this release.
+Open **http://127.0.0.1:4178/demo/**. Switch between the first draft and raw harness output. Choose **Reviewed** to see corrections, **All four models** for the overview or the information icon for the workshop and gallery. Open [Reference](https://automatron-workflows.github.io/functional-minimalism/demo/?view=reference) to try the separate Atelier study. The November recordings predate this release.
 
 Choose **Try it** to generate with a configured connector or your provider. Provider charges may apply. No real payment occurs. **Set up** includes the source archive and commands.
 
@@ -125,7 +125,9 @@ Setup emits a compact brief that retains the task, source mappings, component ru
 
 The harness adds context; the intended saving comes from avoiding repeated redesigns. No model benchmark or time-saving percentage is claimed. Follow [the paired experiment](docs/EXPERIMENT.md) to compare real usage and time under equal acceptance criteria.
 
-Live generation makes two requests per model. Only the exact invoice preset receives Atelier layout rules, its fixture and the approved gallery. Other prompts receive task-neutral design guidance. A failed target stays visible.
+Live generation makes two requests per model. Only the exact invoice preset receives Atelier layout rules, its fixture, draft-specific findings and the reference stylesheet. Other prompts receive task-neutral design guidance. A failed target stays visible.
+
+`npm run audit:models` renders all eight original outputs and the separate reference at three widths. See the [model audit](docs/MODEL-AUDIT.md) for findings and limits.
 
 `npm run benchmark:lab` measures the historical v0 and v1 prompt variants at 1280 and 390px, writes [the benchmark](docs/BENCHMARK.md) and `docs/benchmark.json`. The v1 after pass averaged **96.2/100** against **77.7** for v0 on the transparent craft heuristic, with 4 of 4 models improving. The heuristic rewards text restraint, one visible primary action, hierarchy, cohesion, whitespace, responsive integrity, facts and contrast. It is not a beauty model; see the benchmark limits.
 

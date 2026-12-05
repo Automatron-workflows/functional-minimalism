@@ -7,6 +7,7 @@ The original product plan remains a proposal. This file tracks the implemented s
 | Functional minimalism guidance with Dieter Rams reference | Implemented; human review guidance |
 | One-command first-screen setup and doctor | Implemented with compact briefs, freshness checks and explicit refresh |
 | Local inspection and proposed system | Implemented with explicit acceptance and lexical limits |
+| [Cross-model replay](MODEL-AUDIT.md) | Eight recorded screens and a separate interactive study at three widths. The new generation prompt has no fresh provider results yet. |
 | Per-state copy review | Implemented with advisory overlap checks |
 | Responsive manual comparison, raw and reviewed modes, optional playground and overview | Implemented |
 | Versioned packs, semantic tokens, alias validation | Implemented |

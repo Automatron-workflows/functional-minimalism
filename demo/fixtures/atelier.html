@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Atelier · Invoice 0042</title>
+<style>
+*{box-sizing:border-box}
+:root{--ink:#171614;--soft:#655f57;--rule:#e5ded2;--action:#1f5b46}
+body{margin:0;background:#f4f0e8;color:var(--ink);font:14px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;font-variant-numeric:tabular-nums}
+main{display:grid;grid-template-columns:minmax(0,1fr) 340px;align-items:center;gap:clamp(36px,5vw,64px);width:min(100%,1168px);min-height:100svh;margin:auto;padding:clamp(28px,4vw,48px)}
+article{background:white;border-radius:14px;padding:clamp(24px,3.6vw,48px);box-shadow:0 20px 54px #3423080c,0 2px 5px #34230807}
+header,.row,footer{display:flex;align-items:baseline;justify-content:space-between;gap:12px}
+h1,h2,p,dl,dd{margin:0}
+h1{font:normal clamp(30px,3.1vw,44px)/1.1 Georgia,serif;letter-spacing:-.05em}
+h2{font-size:15px;font-weight:500;letter-spacing:-.02em}
+small,dt,th{color:var(--soft);font-size:11px;letter-spacing:.09em;text-transform:uppercase;font-weight:500}
+.parties{display:grid;grid-template-columns:1fr 1fr;gap:24px;margin:40px 0 32px;font-size:13px;overflow-wrap:anywhere}
+.parties p{color:var(--soft);margin-top:4px}
+table{width:100%;border-collapse:collapse;font-size:13px;text-align:right}
+td,th{padding:10px 0 10px 8px;white-space:nowrap}
+td:first-child,th:first-child{text-align:left;white-space:normal;padding-left:0}
+thead,tbody{border-bottom:1px solid var(--rule)}
+footer{margin-top:16px;justify-content:flex-end}
+dl{min-width:48%}
+.row{padding:3px 0}
+.row:last-child{font-weight:600}
+aside{min-width:0}
+.amount{font:normal clamp(50px,6vw,76px)/1.08 "Iowan Old Style",Palatino,Georgia,serif;letter-spacing:-.055em;margin:12px 0 6px}
+.muted{color:var(--soft)}
+.facts{margin:32px 0}
+dd{margin-top:3px}
+dt+dd+dt{margin-top:16px}
+summary{display:block;cursor:pointer;list-style:none;padding:14px;border-radius:8px;text-align:center;background:var(--action);color:white;text-decoration:none;font-weight:500}
+summary:focus-visible{outline:3px solid var(--ink);outline-offset:4px}
+.note{margin-top:12px;font-size:13px;color:var(--soft)}
+summary::-webkit-details-marker{display:none}
+.back,details[open] .review,main:has(details[open]) article{display:none}
+details[open] .back{display:block}
+main:has(details[open]){grid-template-columns:minmax(0,360px);justify-content:center}
+@media(max-width:940px){
+ main{grid-template-columns:minmax(0,1fr);max-width:640px;gap:36px;padding:32px 24px}
+ aside{grid-row:1}
+ .amount{font-size:clamp(46px,13vw,68px)}
+ .facts{margin:24px 0}
+}
+@media(max-width:540px){
+ article{padding:24px 18px}
+ .parties{grid-template-columns:1fr;gap:16px;margin:28px 0 20px}
+ header{display:grid}
+ dl{width:100%}
+ table,tbody,tfoot,tr{display:block}
+ thead{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+ tr{display:grid;grid-template-columns:auto 1fr auto;padding:10px 0}
+ td{padding:0;text-align:left}
+ td:first-child{grid-column:1/-1;margin-bottom:3px}
+ td:nth-child(2)::after{content:" × ";white-space:pre}
+}
+@media(prefers-reduced-motion:no-preference){
+ main:has(details[open]) aside{animation:focus-in .32s ease-out}
+ @keyframes focus-in{from{opacity:.65;transform:translateY(5px)}}
+}
+</style></head><body>
+<main id="invoice">
+<article>
+<header><h1>North Studio</h1><span class="muted">Issued 6 November 2026</span></header>
+<div class="parties">
+<div><small>Supplier</small><p>14 Example Quay, Riverside Park, Sample City, SC1 2AB<br>VAT SAMPLE-GB-000042<br>accounts@northstudio.example</p></div>
+<div><small>Billed to</small><p>Meridian Retail Group BV<br>Boezemweg 14, 3051 SC Rotterdam, Netherlands<br>VAT NL8641.22.905.B01</p></div>
+</div>
+<table><thead><tr><th>Service</th><th>Qty</th><th>Unit price</th><th>Amount</th></tr></thead>
+<tbody><tr><td>Brand identity refresh, phase 2</td><td>1</td><td>€700.00</td><td>€700.00</td></tr>
+<tr><td>Print-ready asset package</td><td>1</td><td>€300.00</td><td>€300.00</td></tr></tbody></table>
+<footer>
+<dl><div class="row"><dt>Subtotal</dt><dd>€1,000.00</dd></div><div class="row"><dt>VAT (21%)</dt><dd>€210.00</dd></div><div class="row"><dt>Total</dt><dd>€1,210.00</dd></div></dl></footer>
+</article>
+<aside id="payment">
+<h2>Invoice 0042</h2>
+<p class="amount">€1,210.00</p>
+<p class="muted">EUR · Due 20 November 2026</p>
+<dl class="facts"><dt>Pay from</dt><dd>Business Current Account ending 4421</dd><dt>Destination</dt><dd>North Studio business account</dd></dl>
+<details><summary><span class="review">Review payment</span><span class="back">Back to invoice</span></summary></details>
+<p class="note">Review only. No payment is sent, scheduled or authorised from this screen.</p>
+</aside>
+</main></body></html>

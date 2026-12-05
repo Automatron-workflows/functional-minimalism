@@ -28,6 +28,9 @@ jobs:
       - run: npm test
       - run: npm run build
       - run: npm run check
+      - run: npm run audit:models
+        env:
+          CHROME_BIN: /usr/bin/google-chrome
       - run: npm run test:browser
         env:
           CHROME_BIN: /usr/bin/google-chrome

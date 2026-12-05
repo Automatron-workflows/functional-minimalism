@@ -88,7 +88,7 @@ test('run slugs are stable and filename safe',()=>{
 
 test('the Atelier pack composes the invoice brief with the approved system',()=>{
  const brief=composeBrief(atelier,invoice,{schema:'design-harness.memory/1',decisions:[]},{compact:true});
- assert.match(brief,/atelier@1\.0\.0/);
+ assert.ok(brief.includes('atelier@'+atelier.version));
  assert.match(brief,/Warm paper canvas/);
  assert.match(brief,/The amount is the largest element/);
 });

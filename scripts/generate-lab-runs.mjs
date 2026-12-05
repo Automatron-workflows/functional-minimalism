@@ -158,6 +158,7 @@ try{
   if(!remeasure)for(const preset of presets.presets.filter(p=>!presetFilter||presetFilter.includes(p.id))){
     const contractPath=path.resolve(root,'demo',preset.contract);
     preset.contractData=await readJSON(contractPath);
+    if(preset.reference)preset.referenceHTML=await readFile(path.resolve(root,'demo',preset.reference),'utf8');
     const contract=contractFor(preset);
     const brief=composeBrief(pack,contract,emptyMemory,{compact:true});
     const fixtureText=preset.fixture?await readFile(path.resolve(root,'demo',preset.fixture),'utf8'):null;
@@ -184,7 +185,7 @@ try{
           baseline=await callOpenCode(model,buildBaselineMessages(request),`${session}-before`);
           const beforePrompt=contentOnlyHTML(sanitizeHTML(extractHTML(baseline.text)));
           console.log(`  harness (${baseline.elapsedMs}ms, ${baseline.text.length} chars)`);
-          harness=await callOpenCode(model,buildHarnessMessages({prompt:request,beforeHTML:beforePrompt,brief,guidance:preset.guidance,style:preset.style,gallery,outline:true}),`${session}-after`);
+          harness=await callOpenCode(model,buildHarnessMessages({prompt:request,beforeHTML:beforePrompt,brief,guidance:preset.guidance,style:preset.style,gallery,preset,outline:true}),`${session}-after`);
         }
         const beforeHTML=sanitizeHTML(extractHTML(baseline.text));
         const afterHTML=sanitizeHTML(extractHTML(harness.text));
@@ -202,7 +203,7 @@ try{
           fixture:preset.fixture??null,
           createdAt:new Date().toISOString(),
           model:{id:model.id,label:model.label,provider:model.provider,via:model.via,free:model.free},
-          harness:{pack:`${pack.id}@${pack.version}`,gallery:gallery?.version??null,brief:true,conditions:['model default','same model with harness brief']},
+          harness:{pack:`${pack.id}@${pack.version}`,gallery:preset.referenceHTML?null:gallery?.version??null,reference:preset.reference??null,brief:true,conditions:['model default','same model with harness brief']},
           conditions:{
             before:{label:'Model default',html:beforeHTML,elapsedMs:baseline.elapsedMs,usage:compactUsage(baseline.usage),finishReason:baseline.finishReason,measures:beforeMeasures,screenshot:`./runs/${id}-before.png`},
             after:{label:'With harness',html:afterHTML,elapsedMs:harness.elapsedMs,usage:compactUsage(harness.usage),finishReason:harness.finishReason,measures:afterMeasures,screenshot:`./runs/${id}-after.png`}

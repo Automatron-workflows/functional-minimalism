@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="Models draft the same invoice screen, then each applies the Functional Minimalism design harness. Compare recorded output, the scoped review, and a live run with your own provider key."><meta name="color-scheme" content="dark"><meta name="theme-color" content="#101211"><meta property="og:title" content="Functional Minimalism · One invoice, three models"><meta property="og:description" content="The same prompt, three models, before and after the harness and a scoped review. Recorded output and an optional live run."><meta property="og:type" content="website"><title>Functional Minimalism · One invoice, three models</title><link rel="icon" href="./mark.svg"><link rel="stylesheet" href="./brand.css?v=2026-12-05-2"></head>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="Compare three models across publishing, lighting, production and payments. Try the working designs."><meta name="color-scheme" content="dark"><meta name="theme-color" content="#101211"><meta property="og:title" content="Functional Minimalism · Four products, three models"><meta property="og:description" content="The same prompt, three models, before and after the harness and a scoped review. Recorded output and an optional live run."><meta property="og:type" content="website"><title>Functional Minimalism · Four products, three models</title><link rel="icon" href="./mark.svg"><link rel="stylesheet" href="./brand.css?v=2026-12-07-1"></head>
 <body><a class="skip" href="#lab">Skip to comparison</a><div class="wrap">
 <header class="header">
   <a class="wordmark" href="./">functional minimalism</a>
@@ -15,6 +15,9 @@
   <button class="quiet" id="single" hidden>Single model</button>
   <select id="model" aria-label="Recorded model"></select>
   <button id="show-recorded" class="quiet" hidden>Back to recordings</button>
+  <nav id="products" aria-label="Product" hidden>
+    <a href="?product=journal">Journal</a><a href="?product=light">Lighting</a><a href="?product=tasks">Tasks</a><a href="?product=invoice">Invoice</a>
+  </nav>
   <div class="all-switch" role="group" aria-label="Design state">
     <button data-all-side="before" aria-pressed="false">Before</button>
     <button data-all-side="after" title="Raw harness output" aria-pressed="true">After</button>
@@ -23,7 +26,7 @@
 <p id="run-status" class="run-status" role="status">Loading designs…</p>
 <button id="reload" class="quiet" hidden>Try again</button>
 <button id="cancel" class="quiet" hidden>Cancel generation</button>
-<div id="stage" role="region" aria-label="Recorded invoice design" hidden></div>
+<div id="stage" role="region" aria-label="Recorded design" hidden></div>
 <h2 class="sr-only">Model results</h2>
 <div class="models-grid" id="models-grid" aria-live="polite" hidden></div>
 <noscript>Enable JavaScript to compare the recorded designs.</noscript>
@@ -75,4 +78,4 @@
 <p>Open the project in your agent and ask it to build from <code>.design-harness/START_HERE.md</code>. Test the result before accepting any corrections.</p>
 <p>Already have a design system? Follow the <a href="../README.md">existing project guide</a> to inspect and approve your own components.</p></details></dialog>
 <dialog id="viewer" class="viewer" aria-labelledby="viewer-title"><div class="viewer-head"><div><h2 id="viewer-title">Recorded design</h2><p class="viewer-meta" id="viewer-meta"></p></div><div class="viewer-controls"><div class="all-switch viewer-switch" role="group" aria-label="Design state"><button type="button" data-viewer-side="before" aria-pressed="false">Before</button><button type="button" data-viewer-side="after" aria-pressed="true">After</button></div><button class="icon" type="button" data-close aria-label="Close comparison">×</button></div></div><div class="viewer-stage" id="viewer-stage"><iframe id="viewer-frame" title="Recorded design" sandbox=""></iframe></div><p class="viewer-note"></p></dialog>
-<script type="module" src="./compare.mjs?v=2026-12-05-2"></script></body></html>
+<script type="module" src="./compare.mjs?v=2026-12-07-1"></script></body></html>

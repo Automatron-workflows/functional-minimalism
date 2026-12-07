@@ -98,3 +98,10 @@ Each repair identifies a concrete defect and the affected state. Rerender those 
 4. Observe representative people using the result, including keyboard, enlarged text and assistive technology. Measure task success, wrong actions, hesitation and corrections.
 
 The current unit/CLI tests cover registry selection, scope, drift, refusal cases and surface checks. Existing workshop browser evidence belongs to the revision recorded in VERIFICATION.md. Token/time savings and universal visual quality remain unproven.
+
+
+## Product choices and rendered restraint
+
+The [product studies](PRODUCT-STUDIES.md) apply one portable selection protocol to three independent systems. A pack may declare `choices`, a map of variant names to descriptions grouped by design decision. Briefs include only the active pack's choices. A renderer validates a model's reply and binds the resulting variant names to trusted components. The host owns the real content, control behavior, permissions and recovery.
+
+Snapshot review distinguishes visible planning instructions and repeated text sections from uncertain wording overlap. The first two can fail delivery. Alerts, essential facts, repeated list items and annotated product content are protected. Older evidence without section capture cannot establish that a screen passed the section check.

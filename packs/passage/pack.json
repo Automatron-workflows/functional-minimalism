@@ -1,0 +1,67 @@
+{
+  "schema": "design-harness.pack/1",
+  "id": "passage",
+  "name": "Passage",
+  "version": "1.0.0",
+  "source": {
+    "kind": "synthetic",
+    "reference": "Functional Minimalism product study · Journal"
+  },
+  "tokens": {
+    "ink": {
+      "type": "color",
+      "value": "#fff9e9"
+    },
+    "canvas": {
+      "type": "color",
+      "value": "#101b22"
+    },
+    "accent": {
+      "type": "color",
+      "value": "#ffcf96"
+    },
+    "display": {
+      "type": "font",
+      "value": "Georgia, serif"
+    }
+  },
+  "principles": [
+    "Passage is a cinematic travel journal. Give an illustrated Hebridean seascape at dusk the entire stage. Use pale ivory old-style serif display type, quiet sans-serif metadata and a fine rule."
+  ],
+  "components": [
+    {
+      "name": "PassageView",
+      "source": "src/study-views.mjs",
+      "export": "renderStudy",
+      "variants": [
+        "title-left",
+        "title-center",
+        "sky-copper",
+        "sky-blue",
+        "type-roman",
+        "type-italic"
+      ],
+      "states": [
+        "cover",
+        "reading"
+      ],
+      "rules": [
+        "Design the cover of a travel essay, The Outer Isles, by Ada Moss. Show Scotland, a 6 min read and a Read story action. The story opens with “The ferry turns west.” Allow a return to the cover."
+      ]
+    }
+  ],
+  "choices": {
+    "title": {
+      "left": "lower left like a film credit",
+      "center": "centered like a book jacket"
+    },
+    "sky": {
+      "copper": "warm copper sunset",
+      "blue": "blue twilight"
+    },
+    "type": {
+      "roman": "upright serif",
+      "italic": "italic serif"
+    }
+  }
+}

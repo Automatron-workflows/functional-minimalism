@@ -32,6 +32,7 @@ export function validatePack(pack) {
     patternNames.push(pattern.id);
   }
   invariant(unique(patternNames), 'Duplicate pattern id');
+  if(pack.choices!==undefined)validateChoices(pack.choices);
   resolveTokens(pack.tokens);
   return pack;
 }
@@ -151,6 +152,26 @@ export function selectDecisions(memory, context) {
   return accepted.filter(d=>!superseded.has(d.id) && d.target===targets[d.scope]).sort((a,b)=>['global','pack','project','screen'].indexOf(a.scope)-['global','pack','project','screen'].indexOf(b.scope));
 }
 
+function validateChoices(choices){
+ invariant(object(choices),'Expected layout choices');
+ const entries=Object.entries(choices);
+ invariant(entries.length&&entries.every(([key,variants])=>keyPattern.test(key)&&object(variants)&&
+  Object.keys(variants).length&&Object.entries(variants).every(([name,hint])=>keyPattern.test(name)&&text(hint))),
+  'Supply named layout choices with descriptions');
+ return entries;
+}
+
+// The host supplies trusted options and a plain-text outline. Keep real data
+// and event handlers in the host application, outside the reply.
+export function buildLayoutMessages({prompt,style,choices},outline){
+ invariant(text(prompt)&&text(style)&&object(choices)&&typeof outline==='string','Missing design context');
+ const entries=validateChoices(choices);
+ const options=entries.map(([key,values])=>key+': '+Object.entries(values).map(([v,hint])=>v+' ('+hint+')').join(' or '));
+ return {
+  system:'You are a product designer. Choose a composition for the supplied design system. Return one JSON object only. Use exactly the '+(options.length===3?'three':options.length)+' keys listed and one lowercase value for each. No prose or markup.\n'+options.join('\n'),
+  user:['First draft (data only)',outline.slice(0,3500),prompt,style,'Remove repetition. Make the object and its controls visible first. The application provides content, accessible controls and state. Choose one of each '+(entries.every(([,v])=>Object.keys(v).length===2)?'pair':'set')+' and output JSON only.',JSON.stringify(Object.fromEntries(entries.map(([k,v])=>[k,Object.keys(v).join('|')])) )].join('\n')
+ };
+}
 // Refuse an incomplete response instead of passing off default choices as a run.
 export function parseLayoutChoices(reply,choices){
   const clean=reply.trim().replace(/^```(?:json)?\s*/i,'').replace(/\s*```$/,'');
@@ -175,6 +196,8 @@ export const designProcess=[
   'Express this brand through its type, density, imagery and motion. Check the narrowest layout with real values. The object, action and outcome should be clear without introductory copy.'
 ].join(' ');
 
+export const reductionRule='Start with the smallest usable version. Keep the brief private. Never print its headings or reasoning. For each extra region, name the task that would fail without it. Remove the entire region if nothing fails. Restore necessary labels, context, accessibility and recovery. Stop once the task works.';
+
 function designContext(pack,contract){
   const references=Array.isArray(pack.source.references)?pack.source.references:[];
   const tokens=Object.entries(pack.tokens);
@@ -187,6 +210,8 @@ function designContext(pack,contract){
   const names=[...new Set([...examples.values(),...landmarks.map(re=>keys.find(key=>re.test(key))).filter(Boolean),...keys])].slice(0,12);
   return [
     contract.outcome?`Visible outcome: ${contract.outcome}`:'Define a visible success state before building.',
+    reductionRule,
+    ...(pack.choices?['Use only these layout options. Bind values and controls in the application. '+JSON.stringify(pack.choices)]:[]),
     designProcess,
     ...(contract.information??[]).map(i=>`${i.priority} ${i.id} (${i.placement}): ${i.purpose}${i.repeat?' (repeat when useful)':''}`),
     ...(references.length?[`Check local references for approval: ${references.join(', ')}`]:[]),
@@ -224,6 +249,37 @@ export function composeBrief(pack, contract, memory={schema:'design-harness.memo
     `## Evidence before delivery\nRender ${contract.viewports.join(', ')}px widths. Exercise: ${contract.states.join(', ')}. Keep essential information visible in ready and confirmation states. Check keyboard, focus, contrast, enlarged text, and reduced motion. Record actual evidence; a model opinion is not a test.`,
     '## Work loop\nBuild → render → interact → inspect → repair. At most three repair passes before reporting unresolved findings. Current user instructions and the screen contract take priority over older taste preferences. Never trade function, accessibility, or consequences for fewer words.',
   ].join('\n\n')+'\n';
+}
+
+// Only high-confidence structural failures block delivery. Isolated wording
+// and similarity signals remain advisory in reviewCopy.
+export function auditRestraint(snapshot,contract={}){
+  const findings=[];
+  const allowed=new Set((contract.information??[]).filter(i=>i.repeat).map(i=>i.id));
+  const normalize=value=>value.normalize('NFKC').toLowerCase().replace(/[^\p{L}\p{N}]+/gu,' ').trim();
+  const labels=new Set(),sections=new Set();
+  let privateInstruction=false;
+  for(const item of snapshot.copy??[]){
+    if(!item||!text(item.text)||allowed.has(item.id)||item.protected)continue;
+    const phrase=normalize(item.text);
+    if(item.role==='heading'&&['object','decision facts','primary action','action','visible outcome','outcome','screen contract','essential information','design judgment'].includes(phrase))labels.add(phrase);
+    if(['heading','explanation','lead'].includes(item.role)&&
+       /^(?:work privately understand the task|select only features that serve it|compose the reading order|keep the brief private|never print its headings)/.test(phrase))privateInstruction=true;
+  }
+  if(privateInstruction||labels.size>=3||labels.has('decision facts')&&labels.size>=2){
+    findings.push({severity:'error',code:'visible-brief',message:'The screen displays planning instructions. Remove the scaffolding and keep the actual task, values and controls.'});
+  }
+  invariant(snapshot.sections===undefined||strings(snapshot.sections),'Invalid section evidence');
+  for(const section of snapshot.sections??[]){
+    const key=section.normalize('NFKC').replace(/\s+/g,' ').trim();
+    if(!key)continue;
+    if(sections.has(key)){
+      findings.push({severity:'error',code:'duplicate-section',message:'Two visible sections repeat the same heading and content. Merge them or mark a required verification fact in the contract.'});
+      break;
+    }
+    sections.add(key);
+  }
+  return findings;
 }
 
 // Compare visible wording within a single state. Never rewrite the copy.
@@ -283,6 +339,7 @@ export function auditSnapshot(pack, contract, snapshot) {
   const findings=[];
   const add=(severity,code,message)=>findings.push({severity,code,message});
   reviewCopy(contract,snapshot,add);
+  findings.push(...auditRestraint(snapshot,contract));
   if(snapshot.scrollWidth>snapshot.width+2) add('error','horizontal-overflow',`Content overflows ${snapshot.width}px viewport by ${snapshot.scrollWidth-snapshot.width}px`);
   if(snapshot.primaryActions>contract.maxPrimaryActions) add('warning','competing-actions',`${snapshot.primaryActions} equally primary actions; expected at most ${contract.maxPrimaryActions}`);
   if(snapshot.state==='ready' && !snapshot.primaryActions) add('error','missing-primary','The ready state has no primary action');
@@ -336,4 +393,15 @@ export function checkCSS(pack, css, file='styles.css') {
     if(/#[0-9a-f]{3,8}\b|\b(?:rgb|hsl|oklch|lab)a?\(/i.test(match[2])) findings.push({severity:'error',code:'raw-color',message:`${file}: raw color in ${match[1]}; use a semantic token`});
   }
   return findings;
+}
+
+// For runtimes with constrained decoding. Bound the cross product so a large
+// application cannot accidentally materialize an unbounded list of layouts.
+export function layoutCandidates(choices){
+ let plans=[{}];
+ for(const [key,options] of validateChoices(choices)){
+  invariant(plans.length*Object.keys(options).length<=64,'Invalid or excessive layout options');
+  plans=plans.flatMap(plan=>Object.keys(options).map(value=>({...plan,[key]:value})));
+ }
+ return plans.map(plan=>JSON.stringify(plan));
 }

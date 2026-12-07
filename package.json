@@ -28,6 +28,8 @@
     "generate:runs": "node scripts/generate-lab-runs.mjs",
     "audit:models": "node scripts/audit-models.mjs",
     "audit:layouts": "node scripts/audit-models.mjs --layouts",
+    "audit:studies": "node scripts/audit-studies.mjs",
+    "trials:studies": "node scripts/study-trials.mjs",
     "trials:local": "node scripts/local-trials.mjs",
     "benchmark:lab": "node scripts/benchmark-lab.mjs",
     "package:source": "node scripts/package.mjs",

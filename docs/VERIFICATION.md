@@ -1,6 +1,10 @@
-# Functional Minimalism verification · 5 December 2026
+# Functional Minimalism verification · 7 December 2026
 
-## December local trials
+## 7 December product studies
+
+The [new product comparison](PRODUCT-STUDIES.md) covers nine model selections and all 24 available layouts across six widths. It records draft failures, recovery settings and the incomplete Llama task draft. The public lab and offline preview use the same renderers. The journal is an excerpt, the light is simulated and the task list resets on reload.
+
+## Earlier local invoice trials
 
 The [cross-model audit](MODEL-AUDIT.md) records fresh MLX outputs and the limits of the comparison. Chrome checked all 32 compositions at eight widths with both invoices. The audit measures visible text, amount size and overflow, action position and touch height. Generated markup stays in script-disabled, isolated frames. The authored study and trusted component viewer can receive same-origin keyboard listeners.
 

@@ -1,0 +1,67 @@
+{
+  "schema": "design-harness.pack/1",
+  "id": "forma",
+  "name": "Forma",
+  "version": "1.0.0",
+  "source": {
+    "kind": "synthetic",
+    "reference": "Functional Minimalism product study · Lighting"
+  },
+  "tokens": {
+    "ink": {
+      "type": "color",
+      "value": "#fff4df"
+    },
+    "canvas": {
+      "type": "color",
+      "value": "#201a20"
+    },
+    "accent": {
+      "type": "color",
+      "value": "#ffdb9e"
+    },
+    "display": {
+      "type": "font",
+      "value": "Helvetica Neue, Arial, sans-serif"
+    }
+  },
+  "principles": [
+    "Forma is a tactile industrial design system. Use a dark aubergine room, warm amber light, a spun metal shade, precise sans-serif controls and a single lit power indicator. The light itself should show the state."
+  ],
+  "components": [
+    {
+      "name": "FormaView",
+      "source": "src/study-views.mjs",
+      "export": "renderStudy",
+      "variants": [
+        "control-side",
+        "control-below",
+        "shade-dome",
+        "shade-cone",
+        "finish-clay",
+        "finish-bone"
+      ],
+      "states": [
+        "on",
+        "off"
+      ],
+      "rules": [
+        "Design a simulated lighting control for the Studio pendant. Show a sculptural pendant lamp, an On or Off switch, and brightness choices 25%, 50% and 100%. Start on at 50%. Remember the brightness when turned off and back on."
+      ]
+    }
+  ],
+  "choices": {
+    "control": {
+      "side": "controls beside lamp",
+      "below": "controls under lamp"
+    },
+    "shade": {
+      "dome": "round enamel dome",
+      "cone": "wide aluminium cone"
+    },
+    "finish": {
+      "clay": "deep terracotta lacquer",
+      "bone": "warm white lacquer"
+    }
+  }
+}

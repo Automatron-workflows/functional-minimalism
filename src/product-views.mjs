@@ -16,16 +16,18 @@ main{display:grid;min-height:100svh;grid-template-columns: minmax(0,var(--share)
 .right figure{grid-column:2;grid-row:1}
 figure{position:relative;overflow:hidden;min-height:240px}
 img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-.shop figure{background:#c3ad96;container-type:size}
+/* Continue the studio wall at the edges without stretching the chair.
+   Match the crop of the central image so the floor and shadows align. */
+.shop figure{background:#c3ad96 var(--photo) center/100% 100%;container-type:size}
 .shop img{margin:auto;width:min(100cqw,109cqh);height:min(100cqh,108cqw);mask-image:linear-gradient(90deg,transparent,#000 4%,#000 96%,transparent)}
-.shop .fill:before,.shop .fill:after{content:"";position:absolute;inset:0 auto 0 0;width:max(0px,50cqw - 51cqh);background:var(--photo) left center/1600% 100%;filter:blur(1px)}
+.shop .fill:before,.shop .fill:after{content:"";position:absolute;inset:0 auto 0 0;width:max(0px,50cqw - 51cqh);background:var(--photo) left center/2000% 109%;filter:blur(1px)}
 .shop .fill:after{left:auto;right:0;background-position:right center}
 @container (aspect-ratio < 1){
- .shop .fill:before,.shop .fill:after{inset:0 0 auto;width:100%;height:max(0px,50cqh - 48cqw);background-size:100% 1800%;background-position:top}
+ .shop .fill:before,.shop .fill:after{inset:0 0 auto;width:100%;height:max(0px,50cqh - 48cqw);background-size:108% 1800%;background-position:top}
  .shop .fill:after{top:auto;bottom:0;background-position:bottom}
  .shop img{mask-image:linear-gradient(transparent,#000 6%,#000 95%,transparent)}
 }
-.shop figure{background:var(--photo) center/100% 100%}
+@container (min-aspect-ratio: 100/108) and (max-aspect-ratio: 109/100){.shop img{mask-image:none}}
 article{display:grid;place-items:center;padding:clamp(20px,4vw,72px);min-width:0}
 section{display:grid;gap:var(--gap);width:min(100%,380px);min-width:0}
 .center section{text-align:center}

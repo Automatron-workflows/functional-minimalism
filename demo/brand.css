@@ -770,3 +770,9 @@ dialog.viewer[open] {
  /* Let the page scroll on short phones, keeping the preview tall enough to read. */
  #stage.model-document { min-height:660px }
 }
+@media(max-width:640px){
+ .wrap:has(#stage.model-document) .provenance:has(#model:not([hidden])) .recorded-note {
+  display:block; margin:0 0 0 auto; white-space:nowrap;
+ }
+ .wrap:has(#stage.model-document) .provenance #model { min-width:0; max-width:calc(100% - 132px) }
+}

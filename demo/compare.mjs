@@ -332,6 +332,13 @@ function productLinks(){
 }
 let selected=params.get('model')??(freeform?'qwen3-4b':params.get('series')==='archive'?'qwen3.8-flash':'qwen3-1.7b'),all=params.get('layout')==='all',live=false;
 const activeRun=()=>data.runs.find(run=>run.model.id===selected);
+function recordingStatus(run,side){
+ const row=run.conditions[side];
+ if(row.finish!=='stop')return 'Incomplete';
+ if(!run.tested)return 'Earlier recording';
+ if(side==='before')return findingsFor(row).length?'Needs review':'Original';
+ return run.comparison;
+}
 function renderStage(){
  productLinks();
  $('.compare-bar').hidden=!live&&!data.runs.length;
@@ -372,11 +379,7 @@ function renderStage(){
   if(data.freeform){
    const row=activeRun().conditions[state.side]??activeRun().conditions.after;
    note=all?'Recorded designs':'Freeform HTML · '+(row.finish==='stop'?'Static preview':'Token limit');
-   if(!all&&activeRun().comparison){
-    const run=activeRun();
-    const status=state.side==='before'?(findingsFor(row).length?'Needs review':'Original'):run.comparison;
-    note=run.tested?status:'Earlier recording';
-   }
+   if(!all&&activeRun().comparison)note=recordingStatus(activeRun(),state.side);
    stage.querySelector('.unfinished')?.remove();
    if(!all&&row.finish!=='stop'&&!/<body[\s>]/i.test(row.raw)){
     const status=document.createElement('div');status.className='unfinished';
@@ -487,7 +490,7 @@ function renderRecordedCards(){
   const run=data.runs.find(item=>item.model.id===model.id);
   if(!run)continue;
   count+=1;
-  const meta=run.comparison?(run.tested?'':'Earlier recording'):run.composed||run.freeform?'':model.free?'Free':model.via??'Open model';
+  const meta=run.comparison?recordingStatus(run,'after'):run.composed||run.freeform?'':model.free?'Free':model.via??'Open model';
   const {card,view}=cardShell(model.label,meta,{openable:true});
   if(run.composed||run.freeform){
    const frame=document.createElement('iframe');
@@ -495,6 +498,7 @@ function renderRecordedCards(){
    frame.setAttribute('sandbox','');frame.setAttribute('aria-hidden','true');
    view.append(frame);
    cardUpdaters.set(card,side=>{
+    if(run.comparison)$('.card-meta',card).textContent=recordingStatus(run,side);
     if(run.incomplete)$('.card-title',card).textContent=model.label+(side==='before'?' · Incomplete':'');
     if(grid.hidden)return;
     const html=conditionFor(run,side).html;
@@ -820,6 +824,7 @@ async function runSelfTest(){
  }
  if(data.experiment)check('comparison settings',!$('#settings').hidden&&!$('#blind').hidden);
  if(data.freeform){
+  if(activeRun().comparison)check('the model status stays visible',recordedNote.getClientRects().length>0&&recordedNote.textContent===recordingStatus(activeRun(),state.side));
   check('component archive is outside the main controls',$('#about').contains($('#collection')));
   check('one picker contains every recording',picker.options.length===data.runs.length);
   check('independent document stays isolated',stage.querySelector('.current').getAttribute('sandbox')==='');
@@ -840,6 +845,7 @@ async function runSelfTest(){
   img.addEventListener('error',resolve,{once:true});
  })));
  check('model previews loaded',data.local?cards.every(card=>$('.card-live',card).srcdoc.length>0):previews.length===8&&previews.every(img=>img.naturalWidth>0));
+ if(data.freeform&&activeRun().comparison)check('each preview identifies its condition',cards.every((card,i)=>$('.card-meta',card).textContent===recordingStatus(data.runs[i],'after')));
  check('only the selected preview is visible',data.local?cards.every(card=>card.dataset.side==='after'):cards.every(card=>getComputedStyle($('.card-shot.after',card)).visibility==='visible'&&getComputedStyle($('.card-shot.before',card)).visibility==='hidden'));
  const openButton=cards[0]?.querySelector('button.card-view');
  if(openButton){

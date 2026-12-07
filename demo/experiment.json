@@ -3,6 +3,80 @@
   "createdAt": "2026-12-07",
   "runtime": "mlx-lm 0.32.2",
   "temperature": 0.75,
+  "prompts": [
+    {
+      "product": "timer",
+      "mode": "standard",
+      "system": "You are a product designer. Respond with a single JSON composition using one value per key.",
+      "user": "Set a kitchen timer, start it, pause, resume and reset.\nWarm porcelain, black tabular time, a vermilion start key. A calibrated dial shows remaining time.\n5 min initially. Adjustable from 1 to 60 min. Keep minutes and seconds readable.\nThe host supplies the same artwork, facts, native controls and state in each design. Compose the screen.\nObject: Dial. Identity, current value or total, options and the action are required.\nPosition the object relative to controls. Share is its percentage of the layout. Choose alignment, type size, gap, reading order and border. Optional heading: \"Kitchen timer\". Optional instructions: \"Choose a duration and press Start.\". Optional subtitle: \"Timer controls\". Emphasize the primary action or all controls.\n{\"position\":[\"left\",\"right\",\"above\"],\"share\":[\"42\",\"50\",\"58\",\"66\"],\"align\":[\"start\",\"center\"],\"size\":[\"small\",\"medium\",\"large\"],\"gap\":[\"16\",\"24\",\"32\",\"40\"],\"order\":[\"identity price options\",\"identity options price\",\"price identity options\"],\"border\":[\"none\",\"rule\",\"card\"],\"heading\":[\"omit\",\"show\"],\"instructions\":[\"omit\",\"show\"],\"subtitle\":[\"omit\",\"show\"],\"emphasis\":[\"action\",\"all\"]}"
+    },
+    {
+      "product": "timer",
+      "mode": "free",
+      "system": "You are a product designer. Respond with a single JSON composition using one value per key.",
+      "user": "Set a kitchen timer, start it, pause, resume and reset.\nWarm porcelain, black tabular time, a vermilion start key. A calibrated dial shows remaining time.\n5 min initially. Adjustable from 1 to 60 min. Keep minutes and seconds readable.\nThe host supplies the same artwork, facts, native controls and state in each design. Compose the screen.\nObject: Dial. Identity, current value or total, options and the action are required.\nPosition the object relative to controls. Share is its percentage of the layout. Choose alignment, type size, gap, reading order and border. Optional heading: \"Kitchen timer\". Optional instructions: \"Choose a duration and press Start.\". Optional subtitle: \"Timer controls\". Emphasize the primary action or all controls.\nStart with the smallest usable version. Keep the brief private. Begin with the object, the facts needed to decide and the direct action. Default every extra to absent. Add it only if its removal breaks the task, understanding, access, recovery or a specific approved brand requirement. Give each purpose one home. Subtract repeated copy and its wrapper. Preserve meaningful content, labels, units, consequences and state. Stop once the task works.\nThe product already has its name, value, labeled choices and action. There is one group. No other text is required.\nDefault heading, instructions and subtitle to omit. Default border to none and emphasis to action. Only override a default to solve a missing need. Design through the position, proportion, alignment, reading order, size and spacing.\n{\"position\":[\"left\",\"right\",\"above\"],\"share\":[\"42\",\"50\",\"58\",\"66\"],\"align\":[\"start\",\"center\"],\"size\":[\"small\",\"medium\",\"large\"],\"gap\":[\"16\",\"24\",\"32\",\"40\"],\"order\":[\"identity price options\",\"identity options price\",\"price identity options\"],\"border\":[\"none\",\"rule\",\"card\"],\"heading\":[\"omit\",\"show\"],\"instructions\":[\"omit\",\"show\"],\"subtitle\":[\"omit\",\"show\"],\"emphasis\":[\"action\",\"all\"]}"
+    },
+    {
+      "product": "timer",
+      "mode": "controlled",
+      "system": "You are a product designer. Respond with a single JSON composition using one value per key.",
+      "user": "Set a kitchen timer, start it, pause, resume and reset.\nWarm porcelain, black tabular time, a vermilion start key. A calibrated dial shows remaining time.\n5 min initially. Adjustable from 1 to 60 min. Keep minutes and seconds readable.\nThe host supplies the same artwork, facts, native controls and state in each design. Compose the screen.\nObject: Dial. Identity, current value or total, options and the action are required.\nChoose spread (object on left), reverse (object on right), or poster (object above controls).\nStart with the smallest usable version. Keep the brief private. Begin with the object, the facts needed to decide and the direct action. Default every extra to absent. Add it only if its removal breaks the task, understanding, access, recovery or a specific approved brand requirement. Give each purpose one home. Subtract repeated copy and its wrapper. Preserve meaningful content, labels, units, consequences and state. Stop once the task works.\n{\"layout\":[\"spread\",\"reverse\",\"poster\"]}"
+    },
+    {
+      "product": "shop",
+      "mode": "standard",
+      "system": "You are a product designer. Respond with a single JSON composition using one value per key.",
+      "user": "Choose the width of a lounge chair and review the price before ordering.\nQuiet furniture catalogue. Warm daylight studio photograph, oat linen, natural oak, graphite Swiss type.\nAlder lounge. Oak and linen. 72 cm €840 or 82 cm €980. Delivery included. Review only.\nThe host supplies the same artwork, facts, native controls and state in each design. Compose the screen.\nObject: Chair photograph. Identity, current value or total, options and the action are required.\nPosition the object relative to controls. Share is its percentage of the layout. Choose alignment, type size, gap, reading order and border. Optional heading: \"Product details\". Optional instructions: \"Choose your preferred width to review the order.\". Optional subtitle: \"Select your size\". Emphasize the primary action or all controls.\n{\"position\":[\"left\",\"right\",\"above\"],\"share\":[\"42\",\"50\",\"58\",\"66\"],\"align\":[\"start\",\"center\"],\"size\":[\"small\",\"medium\",\"large\"],\"gap\":[\"16\",\"24\",\"32\",\"40\"],\"order\":[\"identity price options\",\"identity options price\",\"price identity options\"],\"border\":[\"none\",\"rule\",\"card\"],\"heading\":[\"omit\",\"show\"],\"instructions\":[\"omit\",\"show\"],\"subtitle\":[\"omit\",\"show\"],\"emphasis\":[\"action\",\"all\"]}"
+    },
+    {
+      "product": "shop",
+      "mode": "free",
+      "system": "You are a product designer. Respond with a single JSON composition using one value per key.",
+      "user": "Choose the width of a lounge chair and review the price before ordering.\nQuiet furniture catalogue. Warm daylight studio photograph, oat linen, natural oak, graphite Swiss type.\nAlder lounge. Oak and linen. 72 cm €840 or 82 cm €980. Delivery included. Review only.\nThe host supplies the same artwork, facts, native controls and state in each design. Compose the screen.\nObject: Chair photograph. Identity, current value or total, options and the action are required.\nPosition the object relative to controls. Share is its percentage of the layout. Choose alignment, type size, gap, reading order and border. Optional heading: \"Product details\". Optional instructions: \"Choose your preferred width to review the order.\". Optional subtitle: \"Select your size\". Emphasize the primary action or all controls.\nStart with the smallest usable version. Keep the brief private. Begin with the object, the facts needed to decide and the direct action. Default every extra to absent. Add it only if its removal breaks the task, understanding, access, recovery or a specific approved brand requirement. Give each purpose one home. Subtract repeated copy and its wrapper. Preserve meaningful content, labels, units, consequences and state. Stop once the task works.\nThe product already has its name, value, labeled choices and action. There is one group. No other text is required.\nDefault heading, instructions and subtitle to omit. Default border to none and emphasis to action. Only override a default to solve a missing need. Design through the position, proportion, alignment, reading order, size and spacing.\n{\"position\":[\"left\",\"right\",\"above\"],\"share\":[\"42\",\"50\",\"58\",\"66\"],\"align\":[\"start\",\"center\"],\"size\":[\"small\",\"medium\",\"large\"],\"gap\":[\"16\",\"24\",\"32\",\"40\"],\"order\":[\"identity price options\",\"identity options price\",\"price identity options\"],\"border\":[\"none\",\"rule\",\"card\"],\"heading\":[\"omit\",\"show\"],\"instructions\":[\"omit\",\"show\"],\"subtitle\":[\"omit\",\"show\"],\"emphasis\":[\"action\",\"all\"]}"
+    },
+    {
+      "product": "shop",
+      "mode": "controlled",
+      "system": "You are a product designer. Respond with a single JSON composition using one value per key.",
+      "user": "Choose the width of a lounge chair and review the price before ordering.\nQuiet furniture catalogue. Warm daylight studio photograph, oat linen, natural oak, graphite Swiss type.\nAlder lounge. Oak and linen. 72 cm €840 or 82 cm €980. Delivery included. Review only.\nThe host supplies the same artwork, facts, native controls and state in each design. Compose the screen.\nObject: Chair photograph. Identity, current value or total, options and the action are required.\nChoose spread (object on left), reverse (object on right), or poster (object above controls).\nStart with the smallest usable version. Keep the brief private. Begin with the object, the facts needed to decide and the direct action. Default every extra to absent. Add it only if its removal breaks the task, understanding, access, recovery or a specific approved brand requirement. Give each purpose one home. Subtract repeated copy and its wrapper. Preserve meaningful content, labels, units, consequences and state. Stop once the task works.\n{\"layout\":[\"spread\",\"reverse\",\"poster\"]}"
+    },
+    {
+      "product": "stay",
+      "mode": "standard",
+      "system": "You are a product designer. Respond with a single JSON composition using one value per key.",
+      "user": "Compare available dates for two people at a cabin and review the stay.\nNordic lakeside retreat. Forest photograph, parchment, pine ink, book serif titles and restrained controls.\nLarch House, two guests, two nights. 7 to 9 May 2027 €360 or 14 to 16 May 2027 €420 total. Review only.\nThe host supplies the same artwork, facts, native controls and state in each design. Compose the screen.\nObject: Cabin photograph. Identity, current value or total, options and the action are required.\nPosition the object relative to controls. Share is its percentage of the layout. Choose alignment, type size, gap, reading order and border. Optional heading: \"Plan your stay\". Optional instructions: \"Choose available dates to review your stay.\". Optional subtitle: \"Available dates\". Emphasize the primary action or all controls.\n{\"position\":[\"left\",\"right\",\"above\"],\"share\":[\"42\",\"50\",\"58\",\"66\"],\"align\":[\"start\",\"center\"],\"size\":[\"small\",\"medium\",\"large\"],\"gap\":[\"16\",\"24\",\"32\",\"40\"],\"order\":[\"identity price options\",\"identity options price\",\"price identity options\"],\"border\":[\"none\",\"rule\",\"card\"],\"heading\":[\"omit\",\"show\"],\"instructions\":[\"omit\",\"show\"],\"subtitle\":[\"omit\",\"show\"],\"emphasis\":[\"action\",\"all\"]}"
+    },
+    {
+      "product": "stay",
+      "mode": "free",
+      "system": "You are a product designer. Respond with a single JSON composition using one value per key.",
+      "user": "Compare available dates for two people at a cabin and review the stay.\nNordic lakeside retreat. Forest photograph, parchment, pine ink, book serif titles and restrained controls.\nLarch House, two guests, two nights. 7 to 9 May 2027 €360 or 14 to 16 May 2027 €420 total. Review only.\nThe host supplies the same artwork, facts, native controls and state in each design. Compose the screen.\nObject: Cabin photograph. Identity, current value or total, options and the action are required.\nPosition the object relative to controls. Share is its percentage of the layout. Choose alignment, type size, gap, reading order and border. Optional heading: \"Plan your stay\". Optional instructions: \"Choose available dates to review your stay.\". Optional subtitle: \"Available dates\". Emphasize the primary action or all controls.\nStart with the smallest usable version. Keep the brief private. Begin with the object, the facts needed to decide and the direct action. Default every extra to absent. Add it only if its removal breaks the task, understanding, access, recovery or a specific approved brand requirement. Give each purpose one home. Subtract repeated copy and its wrapper. Preserve meaningful content, labels, units, consequences and state. Stop once the task works.\nThe product already has its name, value, labeled choices and action. There is one group. No other text is required.\nDefault heading, instructions and subtitle to omit. Default border to none and emphasis to action. Only override a default to solve a missing need. Design through the position, proportion, alignment, reading order, size and spacing.\n{\"position\":[\"left\",\"right\",\"above\"],\"share\":[\"42\",\"50\",\"58\",\"66\"],\"align\":[\"start\",\"center\"],\"size\":[\"small\",\"medium\",\"large\"],\"gap\":[\"16\",\"24\",\"32\",\"40\"],\"order\":[\"identity price options\",\"identity options price\",\"price identity options\"],\"border\":[\"none\",\"rule\",\"card\"],\"heading\":[\"omit\",\"show\"],\"instructions\":[\"omit\",\"show\"],\"subtitle\":[\"omit\",\"show\"],\"emphasis\":[\"action\",\"all\"]}"
+    },
+    {
+      "product": "stay",
+      "mode": "controlled",
+      "system": "You are a product designer. Respond with a single JSON composition using one value per key.",
+      "user": "Compare available dates for two people at a cabin and review the stay.\nNordic lakeside retreat. Forest photograph, parchment, pine ink, book serif titles and restrained controls.\nLarch House, two guests, two nights. 7 to 9 May 2027 €360 or 14 to 16 May 2027 €420 total. Review only.\nThe host supplies the same artwork, facts, native controls and state in each design. Compose the screen.\nObject: Cabin photograph. Identity, current value or total, options and the action are required.\nChoose spread (object on left), reverse (object on right), or poster (object above controls).\nStart with the smallest usable version. Keep the brief private. Begin with the object, the facts needed to decide and the direct action. Default every extra to absent. Add it only if its removal breaks the task, understanding, access, recovery or a specific approved brand requirement. Give each purpose one home. Subtract repeated copy and its wrapper. Preserve meaningful content, labels, units, consequences and state. Stop once the task works.\n{\"layout\":[\"spread\",\"reverse\",\"poster\"]}"
+    },
+    {
+      "product": "timer",
+      "mode": "scoped",
+      "system": "You are a product designer. Respond with a single JSON composition using one value per key.",
+      "user": "Set a kitchen timer, start it, pause, resume and reset.\nWarm porcelain, black tabular time, a vermilion start key. A calibrated dial shows remaining time.\n5 min initially. Adjustable from 1 to 60 min. Keep minutes and seconds readable.\nStart with the smallest usable version. Keep the brief private. Begin with the object, the facts needed to decide and the direct action. Default every extra to absent. Add it only if its removal breaks the task, understanding, access, recovery or a specific approved brand requirement. Give each purpose one home. Subtract repeated copy and its wrapper. Preserve meaningful content, labels, units, consequences and state. Stop once the task works.\nArrange the Dial and one group of controls. The host supplies the identity, price or state, options, action and behavior.\nChoose object position and percentage share, alignment, title size, spacing, reading order and whether a divider helps the options.\n{\"position\":[\"left\",\"right\",\"above\"],\"share\":[\"42\",\"50\",\"58\",\"66\"],\"align\":[\"start\",\"center\"],\"size\":[\"small\",\"medium\",\"large\"],\"gap\":[\"16\",\"24\",\"32\",\"40\"],\"order\":[\"identity price options\",\"identity options price\",\"price identity options\"],\"border\":[\"none\",\"rule\"]}"
+    },
+    {
+      "product": "shop",
+      "mode": "scoped",
+      "system": "You are a product designer. Respond with a single JSON composition using one value per key.",
+      "user": "Choose the width of a lounge chair and review the price before ordering.\nQuiet furniture catalogue. Warm daylight studio photograph, oat linen, natural oak, graphite Swiss type.\nAlder lounge. Oak and linen. 72 cm €840 or 82 cm €980. Delivery included. Review only.\nStart with the smallest usable version. Keep the brief private. Begin with the object, the facts needed to decide and the direct action. Default every extra to absent. Add it only if its removal breaks the task, understanding, access, recovery or a specific approved brand requirement. Give each purpose one home. Subtract repeated copy and its wrapper. Preserve meaningful content, labels, units, consequences and state. Stop once the task works.\nArrange the Chair photograph and one group of controls. The host supplies the identity, price or state, options, action and behavior.\nChoose object position and percentage share, alignment, title size, spacing, reading order and whether a divider helps the options.\n{\"position\":[\"left\",\"right\",\"above\"],\"share\":[\"42\",\"50\",\"58\",\"66\"],\"align\":[\"start\",\"center\"],\"size\":[\"small\",\"medium\",\"large\"],\"gap\":[\"16\",\"24\",\"32\",\"40\"],\"order\":[\"identity price options\",\"identity options price\",\"price identity options\"],\"border\":[\"none\",\"rule\"]}"
+    },
+    {
+      "product": "stay",
+      "mode": "scoped",
+      "system": "You are a product designer. Respond with a single JSON composition using one value per key.",
+      "user": "Compare available dates for two people at a cabin and review the stay.\nNordic lakeside retreat. Forest photograph, parchment, pine ink, book serif titles and restrained controls.\nLarch House, two guests, two nights. 7 to 9 May 2027 €360 or 14 to 16 May 2027 €420 total. Review only.\nStart with the smallest usable version. Keep the brief private. Begin with the object, the facts needed to decide and the direct action. Default every extra to absent. Add it only if its removal breaks the task, understanding, access, recovery or a specific approved brand requirement. Give each purpose one home. Subtract repeated copy and its wrapper. Preserve meaningful content, labels, units, consequences and state. Stop once the task works.\nArrange the Cabin photograph and one group of controls. The host supplies the identity, price or state, options, action and behavior.\nChoose object position and percentage share, alignment, title size, spacing, reading order and whether a divider helps the options.\n{\"position\":[\"left\",\"right\",\"above\"],\"share\":[\"42\",\"50\",\"58\",\"66\"],\"align\":[\"start\",\"center\"],\"size\":[\"small\",\"medium\",\"large\"],\"gap\":[\"16\",\"24\",\"32\",\"40\"],\"order\":[\"identity price options\",\"identity options price\",\"price identity options\"],\"border\":[\"none\",\"rule\"]}"
+    }
+  ],
   "models": [
     {
       "id": "qwen3-1.7b",
@@ -37,7 +111,7 @@
       "product": "timer",
       "mode": "free",
       "seed": 11,
-      "raw": "{\"position\":\"left\",\"share\":\"42\",\"align\":\"start\",\"size\":\"small\",\"gap\":\"16\",\"order\":\"identity price options\",\"border\":\"none\",\"heading\":\"omit\",\"instructions\":\"omit\",\"subtitle\":\"omit\",\"emphasis\":\"action\"}",
+      "raw": "{\"position\":\"left\",\"share\":\"42\",\"align\":\"start\",\"size\":\"small\",\"gap\":\"16\",\"order\":\"identity price options\",\"border\":\"none\",\"heading\":\"show\",\"instructions\":\"show\",\"subtitle\":\"show\",\"emphasis\":\"action\"}",
       "finish": "stop"
     },
     {
@@ -53,7 +127,7 @@
       "product": "timer",
       "mode": "free",
       "seed": 37,
-      "raw": "{\"position\":\"left\",\"share\":\"42\",\"align\":\"start\",\"size\":\"small\",\"gap\":\"16\",\"order\":\"identity price options\",\"border\":\"none\",\"heading\":\"omit\",\"instructions\":\"omit\",\"subtitle\":\"omit\",\"emphasis\":\"action\"}",
+      "raw": "{\"position\":\"left\",\"share\":\"42\",\"align\":\"start\",\"size\":\"small\",\"gap\":\"16\",\"order\":\"identity price options\",\"border\":\"none\",\"heading\":\"show\",\"instructions\":\"show\",\"subtitle\":\"show\",\"emphasis\":\"action\"}",
       "finish": "stop"
     },
     {
@@ -93,7 +167,7 @@
       "product": "timer",
       "mode": "free",
       "seed": 83,
-      "raw": "{\"position\":\"left\",\"share\":\"42\",\"align\":\"start\",\"size\":\"small\",\"gap\":\"16\",\"order\":\"identity price options\",\"border\":\"none\",\"heading\":\"omit\",\"instructions\":\"omit\",\"subtitle\":\"omit\",\"emphasis\":\"action\"}",
+      "raw": "{\"position\":\"left\",\"share\":\"42\",\"align\":\"start\",\"size\":\"small\",\"gap\":\"16\",\"order\":\"identity price options\",\"border\":\"none\",\"heading\":\"show\",\"instructions\":\"show\",\"subtitle\":\"show\",\"emphasis\":\"action\"}",
       "finish": "stop"
     },
     {
@@ -109,7 +183,7 @@
       "product": "shop",
       "mode": "free",
       "seed": 11,
-      "raw": "{\"position\":\"left\",\"share\":\"50\",\"align\":\"start\",\"size\":\"small\",\"gap\":\"16\",\"order\":\"identity price options\",\"border\":\"none\",\"heading\":\"show\",\"instructions\":\"show\",\"subtitle\":\"show\",\"emphasis\":\"action\"}",
+      "raw": "{\"position\":\"left\",\"share\":\"50\",\"align\":\"start\",\"size\":\"small\",\"gap\":\"16\",\"order\":\"identity price options\",\"border\":\"none\",\"heading\":\"omit\",\"instructions\":\"omit\",\"subtitle\":\"omit\",\"emphasis\":\"action\"}",
       "finish": "stop"
     },
     {
@@ -125,7 +199,7 @@
       "product": "shop",
       "mode": "free",
       "seed": 37,
-      "raw": "{\"position\":\"left\",\"share\":\"50\",\"align\":\"start\",\"size\":\"small\",\"gap\":\"16\",\"order\":\"identity price options\",\"border\":\"rule\",\"heading\":\"show\",\"instructions\":\"show\",\"subtitle\":\"show\",\"emphasis\":\"action\"}",
+      "raw": "{\"position\":\"left\",\"share\":\"50\",\"align\":\"start\",\"size\":\"small\",\"gap\":\"16\",\"order\":\"identity price options\",\"border\":\"none\",\"heading\":\"omit\",\"instructions\":\"omit\",\"subtitle\":\"omit\",\"emphasis\":\"action\"}",
       "finish": "stop"
     },
     {
@@ -165,7 +239,7 @@
       "product": "shop",
       "mode": "free",
       "seed": 83,
-      "raw": "{\"position\":\"left\",\"share\":\"50\",\"align\":\"start\",\"size\":\"small\",\"gap\":\"16\",\"order\":\"identity price options\",\"border\":\"none\",\"heading\":\"show\",\"instructions\":\"show\",\"subtitle\":\"show\",\"emphasis\":\"action\"}",
+      "raw": "{\"position\":\"left\",\"share\":\"50\",\"align\":\"start\",\"size\":\"small\",\"gap\":\"16\",\"order\":\"identity price options\",\"border\":\"none\",\"heading\":\"omit\",\"instructions\":\"omit\",\"subtitle\":\"omit\",\"emphasis\":\"action\"}",
       "finish": "stop"
     },
     {
@@ -181,7 +255,7 @@
       "product": "stay",
       "mode": "free",
       "seed": 11,
-      "raw": "{\"position\":\"left\",\"share\":\"66\",\"align\":\"start\",\"size\":\"small\",\"gap\":\"16\",\"order\":\"identity price options\",\"border\":\"rule\",\"heading\":\"omit\",\"instructions\":\"omit\",\"subtitle\":\"omit\",\"emphasis\":\"action\"}",
+      "raw": "{\"position\":\"left\",\"share\":\"42\",\"align\":\"start\",\"size\":\"small\",\"gap\":\"16\",\"order\":\"identity price options\",\"border\":\"none\",\"heading\":\"omit\",\"instructions\":\"omit\",\"subtitle\":\"omit\",\"emphasis\":\"action\"}",
       "finish": "stop"
     },
     {
@@ -197,7 +271,7 @@
       "product": "stay",
       "mode": "free",
       "seed": 37,
-      "raw": "{\"position\":\"left\",\"share\":\"50\",\"align\":\"start\",\"size\":\"small\",\"gap\":\"16\",\"order\":\"identity price options\",\"border\":\"rule\",\"heading\":\"omit\",\"instructions\":\"omit\",\"subtitle\":\"omit\",\"emphasis\":\"action\"}",
+      "raw": "{\"position\":\"left\",\"share\":\"42\",\"align\":\"start\",\"size\":\"small\",\"gap\":\"16\",\"order\":\"identity price options\",\"border\":\"none\",\"heading\":\"omit\",\"instructions\":\"omit\",\"subtitle\":\"omit\",\"emphasis\":\"action\"}",
       "finish": "stop"
     },
     {
@@ -237,7 +311,7 @@
       "product": "stay",
       "mode": "free",
       "seed": 83,
-      "raw": "{\"position\":\"left\",\"share\":\"50\",\"align\":\"start\",\"size\":\"small\",\"gap\":\"16\",\"order\":\"identity options price\",\"border\":\"rule\",\"heading\":\"omit\",\"instructions\":\"omit\",\"subtitle\":\"omit\",\"emphasis\":\"action\"}",
+      "raw": "{\"position\":\"left\",\"share\":\"42\",\"align\":\"start\",\"size\":\"small\",\"gap\":\"16\",\"order\":\"identity price options\",\"border\":\"none\",\"heading\":\"omit\",\"instructions\":\"omit\",\"subtitle\":\"omit\",\"emphasis\":\"action\"}",
       "finish": "stop"
     },
     {
@@ -253,7 +327,7 @@
       "product": "timer",
       "mode": "free",
       "seed": 11,
-      "raw": "{\"position\":\"right\",\"share\":\"42\",\"align\":\"center\",\"size\":\"small\",\"gap\":\"24\",\"order\":\"identity options price\",\"border\":\"card\",\"heading\":\"show\",\"instructions\":\"show\",\"subtitle\":\"show\",\"emphasis\":\"action\"}",
+      "raw": "{\"position\":\"right\",\"share\":\"42\",\"align\":\"center\",\"size\":\"small\",\"gap\":\"24\",\"order\":\"identity options price\",\"border\":\"card\",\"heading\":\"show\",\"instructions\":\"omit\",\"subtitle\":\"show\",\"emphasis\":\"all\"}",
       "finish": "stop"
     },
     {
@@ -269,7 +343,7 @@
       "product": "timer",
       "mode": "free",
       "seed": 37,
-      "raw": "{\"position\":\"left\",\"share\":\"50\",\"align\":\"center\",\"size\":\"small\",\"gap\":\"16\",\"order\":\"identity price options\",\"border\":\"rule\",\"heading\":\"show\",\"instructions\":\"omit\",\"subtitle\":\"show\",\"emphasis\":\"action\"}",
+      "raw": "{\"position\":\"right\",\"share\":\"50\",\"align\":\"center\",\"size\":\"large\",\"gap\":\"32\",\"order\":\"identity options price\",\"border\":\"rule\",\"heading\":\"show\",\"instructions\":\"omit\",\"subtitle\":\"show\",\"emphasis\":\"all\"}",
       "finish": "stop"
     },
     {
@@ -325,7 +399,7 @@
       "product": "shop",
       "mode": "free",
       "seed": 11,
-      "raw": "{\"position\":\"right\",\"share\":\"42\",\"align\":\"center\",\"size\":\"small\",\"gap\":\"24\",\"order\":\"price identity options\",\"border\":\"card\",\"heading\":\"show\",\"instructions\":\"show\",\"subtitle\":\"show\",\"emphasis\":\"action\"}",
+      "raw": "{\"position\":\"right\",\"share\":\"42\",\"align\":\"center\",\"size\":\"small\",\"gap\":\"24\",\"order\":\"price identity options\",\"border\":\"none\",\"heading\":\"show\",\"instructions\":\"omit\",\"subtitle\":\"show\",\"emphasis\":\"action\"}",
       "finish": "stop"
     },
     {
@@ -341,7 +415,7 @@
       "product": "shop",
       "mode": "free",
       "seed": 37,
-      "raw": "{\"position\":\"left\",\"share\":\"42\",\"align\":\"center\",\"size\":\"small\",\"gap\":\"16\",\"order\":\"identity price options\",\"border\":\"none\",\"heading\":\"omit\",\"instructions\":\"omit\",\"subtitle\":\"show\",\"emphasis\":\"action\"}",
+      "raw": "{\"position\":\"left\",\"share\":\"42\",\"align\":\"center\",\"size\":\"small\",\"gap\":\"16\",\"order\":\"identity price options\",\"border\":\"none\",\"heading\":\"show\",\"instructions\":\"omit\",\"subtitle\":\"show\",\"emphasis\":\"action\"}",
       "finish": "stop"
     },
     {
@@ -381,7 +455,7 @@
       "product": "shop",
       "mode": "free",
       "seed": 83,
-      "raw": "{\"position\":\"right\",\"share\":\"66\",\"align\":\"center\",\"size\":\"large\",\"gap\":\"24\",\"order\":\"price identity options\",\"border\":\"rule\",\"heading\":\"show\",\"instructions\":\"show\",\"subtitle\":\"show\",\"emphasis\":\"action\"}",
+      "raw": "{\"position\":\"right\",\"share\":\"50\",\"align\":\"center\",\"size\":\"large\",\"gap\":\"24\",\"order\":\"price identity options\",\"border\":\"rule\",\"heading\":\"show\",\"instructions\":\"show\",\"subtitle\":\"show\",\"emphasis\":\"action\"}",
       "finish": "stop"
     },
     {
@@ -397,7 +471,7 @@
       "product": "stay",
       "mode": "free",
       "seed": 11,
-      "raw": "{\"position\":\"right\",\"share\":\"42\",\"align\":\"center\",\"size\":\"small\",\"gap\":\"24\",\"order\":\"price identity options\",\"border\":\"card\",\"heading\":\"show\",\"instructions\":\"show\",\"subtitle\":\"show\",\"emphasis\":\"action\"}",
+      "raw": "{\"position\":\"right\",\"share\":\"58\",\"align\":\"center\",\"size\":\"small\",\"gap\":\"24\",\"order\":\"price identity options\",\"border\":\"card\",\"heading\":\"show\",\"instructions\":\"omit\",\"subtitle\":\"show\",\"emphasis\":\"all\"}",
       "finish": "stop"
     },
     {
@@ -413,7 +487,7 @@
       "product": "stay",
       "mode": "free",
       "seed": 37,
-      "raw": "{\"position\":\"left\",\"share\":\"42\",\"align\":\"center\",\"size\":\"small\",\"gap\":\"16\",\"order\":\"identity price options\",\"border\":\"none\",\"heading\":\"show\",\"instructions\":\"omit\",\"subtitle\":\"show\",\"emphasis\":\"action\"}",
+      "raw": "{\"position\":\"left\",\"share\":\"66\",\"align\":\"center\",\"size\":\"large\",\"gap\":\"32\",\"order\":\"identity price options\",\"border\":\"none\",\"heading\":\"show\",\"instructions\":\"omit\",\"subtitle\":\"show\",\"emphasis\":\"all\"}",
       "finish": "stop"
     },
     {
@@ -453,7 +527,7 @@
       "product": "stay",
       "mode": "free",
       "seed": 83,
-      "raw": "{\"position\":\"right\",\"share\":\"66\",\"align\":\"center\",\"size\":\"medium\",\"gap\":\"24\",\"order\":\"price identity options\",\"border\":\"none\",\"heading\":\"show\",\"instructions\":\"show\",\"subtitle\":\"show\",\"emphasis\":\"action\"}",
+      "raw": "{\"position\":\"right\",\"share\":\"66\",\"align\":\"center\",\"size\":\"medium\",\"gap\":\"24\",\"order\":\"price identity options\",\"border\":\"rule\",\"heading\":\"show\",\"instructions\":\"show\",\"subtitle\":\"show\",\"emphasis\":\"action\"}",
       "finish": "stop"
     },
     {
@@ -525,7 +599,7 @@
       "product": "timer",
       "mode": "free",
       "seed": 83,
-      "raw": "{\"position\":\"left\",\"share\":\"42\",\"align\":\"start\",\"size\":\"small\",\"gap\":\"16\",\"order\":\"identity options price\",\"border\":\"none\",\"heading\":\"omit\",\"instructions\":\"omit\",\"subtitle\":\"omit\",\"emphasis\":\"action\"}",
+      "raw": "{\"position\":\"right\",\"share\":\"58\",\"align\":\"start\",\"size\":\"large\",\"gap\":\"24\",\"order\":\"price identity options\",\"border\":\"none\",\"heading\":\"omit\",\"instructions\":\"omit\",\"subtitle\":\"omit\",\"emphasis\":\"action\"}",
       "finish": "stop"
     },
     {
@@ -541,7 +615,7 @@
       "product": "shop",
       "mode": "free",
       "seed": 11,
-      "raw": "{\"position\":\"left\",\"share\":\"42\",\"align\":\"start\",\"size\":\"small\",\"gap\":\"16\",\"order\":\"identity price options\",\"border\":\"none\",\"heading\":\"omit\",\"instructions\":\"omit\",\"subtitle\":\"omit\",\"emphasis\":\"action\"}",
+      "raw": "{\"position\":\"left\",\"share\":\"50\",\"align\":\"center\",\"size\":\"medium\",\"gap\":\"16\",\"order\":\"price identity options\",\"border\":\"none\",\"heading\":\"omit\",\"instructions\":\"omit\",\"subtitle\":\"omit\",\"emphasis\":\"action\"}",
       "finish": "stop"
     },
     {
@@ -613,7 +687,7 @@
       "product": "stay",
       "mode": "free",
       "seed": 11,
-      "raw": "{\"position\":\"right\",\"share\":\"66\",\"align\":\"center\",\"size\":\"medium\",\"gap\":\"16\",\"order\":\"price identity options\",\"border\":\"none\",\"heading\":\"omit\",\"instructions\":\"omit\",\"subtitle\":\"omit\",\"emphasis\":\"action\"}",
+      "raw": "{\"position\":\"right\",\"share\":\"66\",\"align\":\"center\",\"size\":\"medium\",\"gap\":\"24\",\"order\":\"price identity options\",\"border\":\"none\",\"heading\":\"omit\",\"instructions\":\"omit\",\"subtitle\":\"omit\",\"emphasis\":\"action\"}",
       "finish": "stop"
     },
     {
@@ -670,6 +744,224 @@
       "mode": "free",
       "seed": 83,
       "raw": "{\"position\":\"right\",\"share\":\"50\",\"align\":\"start\",\"size\":\"large\",\"gap\":\"24\",\"order\":\"price identity options\",\"border\":\"none\",\"heading\":\"omit\",\"instructions\":\"omit\",\"subtitle\":\"omit\",\"emphasis\":\"action\"}",
+      "finish": "stop"
+    }
+  ],
+  "scoped": [
+    {
+      "model": "qwen3-1.7b",
+      "product": "timer",
+      "mode": "scoped",
+      "seed": 11,
+      "raw": "{\"position\":\"left\",\"share\":\"42\",\"align\":\"start\",\"size\":\"small\",\"gap\":\"16\",\"order\":\"identity price options\",\"border\":\"none\"}",
+      "finish": "stop"
+    },
+    {
+      "model": "qwen3-1.7b",
+      "product": "timer",
+      "mode": "scoped",
+      "seed": 37,
+      "raw": "{\"position\":\"left\",\"share\":\"42\",\"align\":\"start\",\"size\":\"small\",\"gap\":\"16\",\"order\":\"identity price options\",\"border\":\"none\"}",
+      "finish": "stop"
+    },
+    {
+      "model": "qwen3-1.7b",
+      "product": "timer",
+      "mode": "scoped",
+      "seed": 83,
+      "raw": "{\"position\":\"left\",\"share\":\"42\",\"align\":\"start\",\"size\":\"small\",\"gap\":\"16\",\"order\":\"identity price options\",\"border\":\"none\"}",
+      "finish": "stop"
+    },
+    {
+      "model": "qwen3-1.7b",
+      "product": "shop",
+      "mode": "scoped",
+      "seed": 11,
+      "raw": "{\"position\":\"left\",\"share\":\"42\",\"align\":\"start\",\"size\":\"small\",\"gap\":\"16\",\"order\":\"identity price options\",\"border\":\"none\"}",
+      "finish": "stop"
+    },
+    {
+      "model": "qwen3-1.7b",
+      "product": "shop",
+      "mode": "scoped",
+      "seed": 37,
+      "raw": "{\"position\":\"left\",\"share\":\"42\",\"align\":\"start\",\"size\":\"small\",\"gap\":\"16\",\"order\":\"identity price options\",\"border\":\"none\"}",
+      "finish": "stop"
+    },
+    {
+      "model": "qwen3-1.7b",
+      "product": "shop",
+      "mode": "scoped",
+      "seed": 83,
+      "raw": "{\"position\":\"left\",\"share\":\"42\",\"align\":\"start\",\"size\":\"small\",\"gap\":\"16\",\"order\":\"identity price options\",\"border\":\"none\"}",
+      "finish": "stop"
+    },
+    {
+      "model": "qwen3-1.7b",
+      "product": "stay",
+      "mode": "scoped",
+      "seed": 11,
+      "raw": "{\"position\":\"left\",\"share\":\"42\",\"align\":\"start\",\"size\":\"small\",\"gap\":\"16\",\"order\":\"identity price options\",\"border\":\"none\"}",
+      "finish": "stop"
+    },
+    {
+      "model": "qwen3-1.7b",
+      "product": "stay",
+      "mode": "scoped",
+      "seed": 37,
+      "raw": "{\"position\":\"left\",\"share\":\"42\",\"align\":\"start\",\"size\":\"small\",\"gap\":\"16\",\"order\":\"identity price options\",\"border\":\"none\"}",
+      "finish": "stop"
+    },
+    {
+      "model": "qwen3-1.7b",
+      "product": "stay",
+      "mode": "scoped",
+      "seed": 83,
+      "raw": "{\"position\":\"left\",\"share\":\"42\",\"align\":\"start\",\"size\":\"small\",\"gap\":\"16\",\"order\":\"identity price options\",\"border\":\"none\"}",
+      "finish": "stop"
+    },
+    {
+      "model": "llama-3.2-1b",
+      "product": "timer",
+      "mode": "scoped",
+      "seed": 11,
+      "raw": "{\"position\":\"right\",\"share\":\"42\",\"align\":\"center\",\"size\":\"small\",\"gap\":\"24\",\"order\":\"identity options price\",\"border\":\"rule\"}",
+      "finish": "stop"
+    },
+    {
+      "model": "llama-3.2-1b",
+      "product": "timer",
+      "mode": "scoped",
+      "seed": 37,
+      "raw": "{\"position\":\"right\",\"share\":\"42\",\"align\":\"center\",\"size\":\"small\",\"gap\":\"32\",\"order\":\"identity price options\",\"border\":\"rule\"}",
+      "finish": "stop"
+    },
+    {
+      "model": "llama-3.2-1b",
+      "product": "timer",
+      "mode": "scoped",
+      "seed": 83,
+      "raw": "{\"position\":\"right\",\"share\":\"42\",\"align\":\"center\",\"size\":\"large\",\"gap\":\"16\",\"order\":\"identity options price\",\"border\":\"rule\"}",
+      "finish": "stop"
+    },
+    {
+      "model": "llama-3.2-1b",
+      "product": "shop",
+      "mode": "scoped",
+      "seed": 11,
+      "raw": "{\"position\":\"right\",\"share\":\"42\",\"align\":\"center\",\"size\":\"small\",\"gap\":\"24\",\"order\":\"price identity options\",\"border\":\"rule\"}",
+      "finish": "stop"
+    },
+    {
+      "model": "llama-3.2-1b",
+      "product": "shop",
+      "mode": "scoped",
+      "seed": 37,
+      "raw": "{\"position\":\"left\",\"share\":\"42\",\"align\":\"center\",\"size\":\"small\",\"gap\":\"16\",\"order\":\"identity price options\",\"border\":\"rule\"}",
+      "finish": "stop"
+    },
+    {
+      "model": "llama-3.2-1b",
+      "product": "shop",
+      "mode": "scoped",
+      "seed": 83,
+      "raw": "{\"position\":\"right\",\"share\":\"42\",\"align\":\"center\",\"size\":\"large\",\"gap\":\"16\",\"order\":\"identity price options\",\"border\":\"rule\"}",
+      "finish": "stop"
+    },
+    {
+      "model": "llama-3.2-1b",
+      "product": "stay",
+      "mode": "scoped",
+      "seed": 11,
+      "raw": "{\"position\":\"right\",\"share\":\"42\",\"align\":\"center\",\"size\":\"small\",\"gap\":\"24\",\"order\":\"identity options price\",\"border\":\"none\"}",
+      "finish": "stop"
+    },
+    {
+      "model": "llama-3.2-1b",
+      "product": "stay",
+      "mode": "scoped",
+      "seed": 37,
+      "raw": "{\"position\":\"left\",\"share\":\"42\",\"align\":\"center\",\"size\":\"small\",\"gap\":\"16\",\"order\":\"identity price options\",\"border\":\"rule\"}",
+      "finish": "stop"
+    },
+    {
+      "model": "llama-3.2-1b",
+      "product": "stay",
+      "mode": "scoped",
+      "seed": 83,
+      "raw": "{\"position\":\"right\",\"share\":\"66\",\"align\":\"center\",\"size\":\"medium\",\"gap\":\"16\",\"order\":\"identity price options\",\"border\":\"rule\"}",
+      "finish": "stop"
+    },
+    {
+      "model": "qwen2.5-coder-1.5b",
+      "product": "timer",
+      "mode": "scoped",
+      "seed": 11,
+      "raw": "{\"position\":\"right\",\"share\":\"66\",\"align\":\"center\",\"size\":\"medium\",\"gap\":\"16\",\"order\":\"price identity options\",\"border\":\"none\"}",
+      "finish": "stop"
+    },
+    {
+      "model": "qwen2.5-coder-1.5b",
+      "product": "timer",
+      "mode": "scoped",
+      "seed": 37,
+      "raw": "{\"position\":\"left\",\"share\":\"42\",\"align\":\"start\",\"size\":\"small\",\"gap\":\"16\",\"order\":\"identity price options\",\"border\":\"none\"}",
+      "finish": "stop"
+    },
+    {
+      "model": "qwen2.5-coder-1.5b",
+      "product": "timer",
+      "mode": "scoped",
+      "seed": 83,
+      "raw": "{\"position\":\"right\",\"share\":\"50\",\"align\":\"start\",\"size\":\"large\",\"gap\":\"24\",\"order\":\"identity options price\",\"border\":\"none\"}",
+      "finish": "stop"
+    },
+    {
+      "model": "qwen2.5-coder-1.5b",
+      "product": "shop",
+      "mode": "scoped",
+      "seed": 11,
+      "raw": "{\"position\":\"right\",\"share\":\"50\",\"align\":\"center\",\"size\":\"medium\",\"gap\":\"16\",\"order\":\"price identity options\",\"border\":\"none\"}",
+      "finish": "stop"
+    },
+    {
+      "model": "qwen2.5-coder-1.5b",
+      "product": "shop",
+      "mode": "scoped",
+      "seed": 37,
+      "raw": "{\"position\":\"left\",\"share\":\"42\",\"align\":\"start\",\"size\":\"small\",\"gap\":\"16\",\"order\":\"identity price options\",\"border\":\"none\"}",
+      "finish": "stop"
+    },
+    {
+      "model": "qwen2.5-coder-1.5b",
+      "product": "shop",
+      "mode": "scoped",
+      "seed": 83,
+      "raw": "{\"position\":\"right\",\"share\":\"50\",\"align\":\"start\",\"size\":\"large\",\"gap\":\"24\",\"order\":\"price identity options\",\"border\":\"none\"}",
+      "finish": "stop"
+    },
+    {
+      "model": "qwen2.5-coder-1.5b",
+      "product": "stay",
+      "mode": "scoped",
+      "seed": 11,
+      "raw": "{\"position\":\"right\",\"share\":\"50\",\"align\":\"center\",\"size\":\"medium\",\"gap\":\"16\",\"order\":\"price identity options\",\"border\":\"none\"}",
+      "finish": "stop"
+    },
+    {
+      "model": "qwen2.5-coder-1.5b",
+      "product": "stay",
+      "mode": "scoped",
+      "seed": 37,
+      "raw": "{\"position\":\"left\",\"share\":\"42\",\"align\":\"start\",\"size\":\"small\",\"gap\":\"16\",\"order\":\"price identity options\",\"border\":\"none\"}",
+      "finish": "stop"
+    },
+    {
+      "model": "qwen2.5-coder-1.5b",
+      "product": "stay",
+      "mode": "scoped",
+      "seed": 83,
+      "raw": "{\"position\":\"right\",\"share\":\"50\",\"align\":\"start\",\"size\":\"large\",\"gap\":\"24\",\"order\":\"identity options price\",\"border\":\"none\"}",
       "finish": "stop"
     }
   ]

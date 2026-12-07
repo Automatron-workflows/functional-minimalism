@@ -1,5 +1,5 @@
 import {designSignals} from '../src/browser.mjs';
-import {products,trialRequest,trialSeeds} from '../src/experiment.mjs';
+import {products,trialRequest,trialSeeds,scopedRequest} from '../src/experiment.mjs';
 import {experimentRuns,mountProduct,productHTML} from '../src/product-views.mjs';
 import {setupPreference} from './preferences.mjs';
 import {studies,studyDraft,studySelection} from '../src/studies.mjs';
@@ -128,8 +128,8 @@ const params=new URLSearchParams(location.search);
 // Old invoice bookmarks (including the reference) keep their original target.
 const product=Object.hasOwn(products,params.get('product'))||Object.hasOwn(studies,params.get('product'))?params.get('product'):params.has('product')?'invoice':(['view','model','series','layout'].some(key=>params.has(key))?'invoice':'shop');
 const seed=trialSeeds.find(n=>n===Number(params.get('seed')))??trialSeeds[0];
-const composition=['original','controlled'].includes(params.get('mode'))?params.get('mode'):'free';
-const modeNames={free:'Free composition',original:'Before subtraction',controlled:'Controlled layout'};
+const composition=['free','original','controlled'].includes(params.get('mode'))?params.get('mode'):'scoped';
+const modeNames={scoped:'Free composition',free:'After subtraction',original:'Guided draft',controlled:'Controlled layout'};
 async function photo(id){
  if(id==='timer')return '';
  if(globalThis.__labData?.photos)return globalThis.__labData.photos[id];
@@ -149,8 +149,9 @@ function initExperiment(){
  function describe(){
   const run=experimentRuns(product,data.records,Number(trial.value),'free',data.asset).runs.find(r=>r.model.id===selected);
   const names={heading:'heading',subtitle:'subtitle',instructions:'instructions',border:'card',emphasis:'extra emphasis'};
-  $('#reductions').textContent=mode.value==='controlled'?'The model chose one of three layouts.':
-   mode.value==='original'?'The model’s composition with no edits.':run.edits.length?'Removed '+run.edits.map(e=>names[e.id]).join(', ')+'.':'No edits needed.';
+  $('#reductions').textContent=mode.value==='scoped'?'The model arranges the essential elements.':
+   mode.value==='controlled'?'The model chose one of three layouts.':
+   mode.value==='original'?'The guided prompt allows optional elements.':run.edits.length?'Removed '+run.edits.map(e=>names[e.id]).join(', ')+'.':'No edits needed.';
  }
  $('#settings').addEventListener('click',describe);
  mode.onchange=trial.onchange=describe;
@@ -161,12 +162,22 @@ function initExperiment(){
   location.assign(u.href);
  };
  setupPreference(()=>{
-  const pairs=trialSeeds.flatMap(n=>experimentRuns(product,data.records,n,'free',data.asset).runs);
+  const pairs=trialSeeds.flatMap(n=>experimentRuns(product,data.records,n,'scoped',data.asset).runs);
   const different=pairs.filter(r=>r.conditions.before.html!==r.conditions.after.html);
   const choices=different.length?different:pairs;
   const r=choices[Math.floor(Math.random()*choices.length)];
   return {product,model:r.model.id,seed:r.seed,standard:r.conditions.before.html,free:r.conditions.after.html};
  });
+}
+const compactScreen=matchMedia('(max-width:640px)');
+function positionPickers(){
+ const mobile=compactScreen.matches&&!live&&data.local;
+ const target=mobile?$('.provenance'):$('.compare-bar');
+ if(picker.parentElement!==target){
+  if(mobile)target.prepend(picker);
+  else $('#single').after(picker);
+ }
+ $('#product-picker').hidden=!mobile;
 }
 function productLinks(){
  const nav=$('#products');
@@ -179,11 +190,14 @@ function productLinks(){
   if(all)query.set('layout','all');
   link.href='?'+query;
  }
- const current=$('[aria-current]',nav);
- if(current&&nav.clientWidth&&nav.dataset.active!==product){
-  nav.dataset.active=product;
-  nav.scrollLeft+=current.getBoundingClientRect().left-nav.getBoundingClientRect().left-(nav.clientWidth-current.offsetWidth)/2;
+ const compact=$('#product-picker');
+ if(!compact.options.length){
+  for(const link of $$('a',nav))compact.add(new Option(link.textContent,new URL(link.href).searchParams.get('product')));
+  compact.onchange=()=>$$('a',nav)[compact.selectedIndex].click();
+  compactScreen.addEventListener('change',positionPickers);
  }
+ compact.value=product;
+ positionPickers();
 }
 let selected=params.get('model')??(params.get('series')==='archive'?'qwen3.8-flash':'qwen3-1.7b'),all=params.get('layout')==='all',live=false;
 const activeRun=()=>data.runs.find(run=>run.model.id===selected);
@@ -521,7 +535,7 @@ async function runComparison(){
     try{
      const exact=data.study&&promptText===data.study.prompt;
      const experiment=exact&&data.experiment;
-     const messages=mode=>{const {system,user}=trialRequest(product,mode);return {system,user};};
+     const messages=mode=>{const {system,user}=mode==='scoped'?scopedRequest(product):trialRequest(product,mode);return {system,user};};
      function draw(mode,raw){
       try{return productHTML(product,mode,raw.trim().replace(/^```(?:json)?\s*|\s*```$/gi,''),data.asset);}
       catch{throw new Error('Invalid layout response');}
@@ -531,13 +545,13 @@ async function runComparison(){
      markLiveCard(target,'Harness');
      const context=presetContext(promptText,preset(),data.gallery);
      const composed=!!(exact||context.preset?.referenceHTML);
-     const harness=await call(experiment?messages('free'):exact?studySelection(data.study,baseline.text):composed?buildCompositionMessages(promptText,baseline.text):buildHarnessMessages({
+     const harness=await call(experiment?messages('scoped'):exact?studySelection(data.study,baseline.text):composed?buildCompositionMessages(promptText,baseline.text):buildHarnessMessages({
       prompt:request,beforeHTML,
       brief:briefFor(promptText),guidance:guidanceFor(promptText),...context
      }));
      let afterHTML;
      try{
-      afterHTML=experiment?draw('free',harness.text):exact?renderStudy(product,harness.text):composed?renderAtelier(harness.text,data.fixtures[context.preset.id],context.preset.referenceHTML):sanitizeHTML(extractHTML(harness.text));
+      afterHTML=experiment?draw('scoped',harness.text):exact?renderStudy(product,harness.text):composed?renderAtelier(harness.text,data.fixtures[context.preset.id],context.preset.referenceHTML):sanitizeHTML(extractHTML(harness.text));
      }catch{throw new Error('Invalid layout response');}
      if(!composed){
       const defects=previewDefects(afterHTML,promptText);
@@ -613,6 +627,10 @@ async function runSelfTest(){
  const invoiceBrief=briefFor(preset().prompt);
  check('preview brief stops at review',invoiceBrief.includes('No payment is made or scheduled.')&&!invoiceBrief.includes('After explicit confirmation'));
  check('playground has a keyless workshop link',!!$('#playground .workshop-link')?.href);
+ if(data.local&&matchMedia('(max-width:640px)').matches){
+  const menu=$('#product-picker');
+  check('phone product menu has all seven choices',!menu.hidden&&menu.options.length===7&&menu.value===product);
+ }
  check('recorded cards',cards.length===data.index.models.length,`${cards.length} cards`);
  check('each card has before and after',cards.every(card=>data.local?!!card.querySelector('.card-live'):card.querySelectorAll('img.card-shot').length===2));
  check('prompt prefilled',prompt.value===(data.study?.prompt??preset().prompt));
@@ -744,8 +762,8 @@ async function boot(){
   $('#experiment-links').append($('#reference'));
   $('#about-title').textContent=data.study.brand+' · '+data.study.label;
   $('#about p').textContent='Each model arranged the same components. The design system supplies the image, type, facts and interactions.';
-  $('#about .key').innerHTML='<dt>Before</dt><dd>Standard prompt</dd><dt>Free</dt><dd>The model composes the screen. The harness removes redundant elements.</dd><dt>Before subtraction</dt><dd>The same composition without edits</dd><dt>Controlled</dt><dd>The model picks a preset.</dd>';
-  $('#about .key + p').textContent='Three local MLX runs per model on 7 December 2026. Blind votes stay on this device. The reference is an authored example.';
+  $('#about .key').innerHTML='<dt>Before</dt><dd>Standard prompt</dd><dt>Free composition</dt><dd>The model arranges only the essentials.</dd><dt>Guided draft</dt><dd>A separate run allows optional elements.</dd><dt>After subtraction</dt><dd>The guided draft with redundant elements removed.</dd><dt>Controlled layout</dt><dd>The model selects a preset.</dd>';
+  $('#about .key + p').textContent='Run '+(trialSeeds.indexOf(seed)+1)+' of 3 · MLX · 7 December 2026. Votes stay on this device. The reference is an authored example.';
  }else if(data.study){
   $('#about-title').textContent=data.study.brand+' · '+data.study.label;
   $('#about p').textContent='Three local models tried the same task in '+data.study.brand+'. Each draft and layout choice is recorded.';

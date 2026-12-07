@@ -71,3 +71,25 @@ test('a failed task never ships and a fresh render is required after every repai
  const incomplete=await verifyDesign({...options,render:()=>({schema:'design-harness.evidence/1',snapshots:[]}),repair:null});
  assert.equal(incomplete.status,'blocked');
 });
+
+test('repetition must correspond to a distinct choice, action target or row',()=>{
+ const screen={...contract,restraint:{actions:{ready:['new-task','toggle:*']},instances:{}}};
+ const s=snapshot();s.controls[0].primary=true;
+ const audit=()=>auditSnapshot(pack,screen,s);
+ assert.equal(audit().status,'pass');
+ s.controls.push({...s.controls[1]});
+ assert.ok(audit().findings.some(f=>f.code==='duplicate-control'));
+ s.controls[2].id='toggle:2';
+ assert.equal(audit().status,'pass');
+ screen.restraint={actions:{ready:['new-task','toggle']},instances:{ready:{toggle:'rows'}}};
+ s.controls[1].id=s.controls[2].id='toggle';
+ assert.ok(audit().findings.some(f=>f.code==='missing-row-identity'));
+ s.controls[1].itemId='first';s.controls[2].itemId='second';
+ assert.equal(audit().status,'pass');
+ screen.restraint.instances.ready.toggle=['Open','Closed'];
+ s.controls[1].name='Open';s.controls[2].name='Closed';
+ assert.equal(audit().status,'pass');
+ s.controls[2].name='Upgrade';
+ assert.ok(audit().findings.some(f=>f.code==='unapproved-choice'));
+ assert.ok(audit().findings.some(f=>f.code==='missing-choice'));
+});

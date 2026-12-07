@@ -1,4 +1,4 @@
-import {reductionRule,reduceSurface} from './core.mjs';
+import {reductionRule,reduceSurface,compositionScope} from './core.mjs';
 
 export const products={
  timer:{label:'Timer',brand:'Minute',goal:'Set a kitchen timer, start it, pause, resume and reset.',
@@ -31,6 +31,22 @@ export const approvedLayouts={
 };
 export const trialSeeds=[11,37,83];
 export const trialModes=['standard','free','controlled'];
+// For these three tasks the name, state, value and controls are supplied.
+// Keep the seven layout decisions open. Other products define their own scope.
+const scope=compositionScope(compositionFields,{
+ heading:['omit'],instructions:['omit'],subtitle:['omit'],border:['none','rule'],emphasis:['action']
+});
+export function scopedRequest(id){
+ if(!Object.hasOwn(products,id))throw Error('Unknown product');
+ const p=products[id],fields=scope.fields;
+ return {
+  system:'You are a product designer. Respond with a single JSON composition using one value per key.',
+  user:[p.goal,p.system,p.facts,reductionRule,
+   'Arrange the '+p.object+' and one group of controls. The host supplies the identity, price or state, options, action and behavior.',
+   'Choose object position and percentage share, alignment, title size, spacing, reading order and whether a divider helps the options.',
+   JSON.stringify(fields)].join('\n'),fields
+ };
+}
 export function trialRequest(id,mode){
  if(!Object.hasOwn(products,id)||!trialModes.includes(mode))throw Error('Unknown product or mode');
  const p=products[id],controlled=mode==='controlled';
@@ -41,11 +57,16 @@ export function trialRequest(id,mode){
   controlled?'Choose spread (object on left), reverse (object on right), or poster (object above controls).':
   `Position the object relative to controls. Share is its percentage of the layout. Choose alignment, type size, gap, reading order and border. Optional heading: "${p.title}". Optional instructions: "${p.guide}". Optional subtitle: "${p.repeat}". Emphasize the primary action or all controls.`
  ];
- if(mode!=='standard')common.push(reductionRule,'Prefer a single focal point. Remove optional text that repeats the object or controls, avoid unnecessary cards, and reserve emphasis for one action.');
+ if(mode!=='standard')common.push(reductionRule);
+ if(mode==='free')common.push(
+  'The product already has its name, value, labeled choices and action. There is one group. No other text is required.',
+  'Default heading, instructions and subtitle to omit. Default border to none and emphasis to action. Only override a default to solve a missing need. Design through the position, proportion, alignment, reading order, size and spacing.'
+ );
  return {system:'You are a product designer. Respond with a single JSON composition using one value per key.',user:common.join('\n')+'\n'+JSON.stringify(fields),fields};
 }
 
 export function decodePlan(mode,raw){
+ if(mode==='scoped')return scope.bind(raw);
  if(![...trialModes,'original'].includes(mode))throw Error('Unknown mode');
  const value=JSON.parse(raw);
  const fields=mode==='controlled'?{layout:Object.keys(approvedLayouts)}:compositionFields;

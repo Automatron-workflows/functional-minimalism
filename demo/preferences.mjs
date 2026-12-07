@@ -27,7 +27,7 @@ export function setupPreference(getPair){
  }
  document.querySelector('#blind').onclick=()=>{
   pair=getPair();
-  key='fm.vote.v1.'+[pair.product,pair.model,pair.seed].join('.');
+  key='fm.vote.scoped.v2.'+[pair.product,pair.model,pair.seed].join('.');
   order=crypto.getRandomValues(new Uint8Array(1))[0]%2?['standard','free']:['free','standard'];
   seen=new Set();reset();dialog.showModal();show(0);
  };

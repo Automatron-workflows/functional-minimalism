@@ -1,8 +1,6 @@
 # Functional Minimalism verification · 7 December 2026
 
-[Rendered review](RENDERED-REVIEW.md) now applies to all three setup templates. The three new authored references add 18 checks to the 486 recorded cases. The same 81 model replies were replayed. No new model generations or human preference results are claimed for this revision.
-
-The [subtraction experiment](SUBTRACTION.md) covers 81 recorded compositions and 486 browser checks. Thirteen of 27 guided compositions needed edits. Fifteen standard drafts needed scrolling at the smallest width. The experiment uses constrained choices and includes no human preference results.
+The [paired experiment](SUBTRACTION.md) adds 81 fresh replies and a fourth condition with 27 more. Across 828 rendered cases, 15 standard drafts and 10 guided drafts needed scrolling at 320 pixels. Default, edited, controlled and reference screens passed. Real keyboard input passed in all 828 cases. [Rendered review](RENDERED-REVIEW.md) now checks repeated action identities and transparent controls in new setups.
 
 ## 7 December product studies
 

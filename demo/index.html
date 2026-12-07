@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="Compare three models across shopping, hospitality, timing, publishing, lighting, production and payments. Try the working designs."><meta name="color-scheme" content="dark"><meta name="theme-color" content="#101211"><meta property="og:title" content="Functional Minimalism · Seven products, three models"><meta property="og:description" content="The same prompt, three models, before and after the harness and a scoped review. Recorded output and an optional live run."><meta property="og:type" content="website"><title>Functional Minimalism · Seven products, three models</title><link rel="icon" href="./mark.svg"><link rel="stylesheet" href="./brand.css?v=2026-12-07-4"></head>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="Compare three models across shopping, hospitality, timing, publishing, lighting, production and payments. Try the working designs."><meta name="color-scheme" content="dark"><meta name="theme-color" content="#101211"><meta property="og:title" content="Functional Minimalism · Seven products, three models"><meta property="og:description" content="The same prompt, three models, before and after the harness and a scoped review. Recorded output and an optional live run."><meta property="og:type" content="website"><title>Functional Minimalism · Seven products, three models</title><link rel="icon" href="./mark.svg"><link rel="stylesheet" href="./brand.css?v=2026-12-07-5"></head>
 <body><a class="skip" href="#lab">Skip to comparison</a><div class="wrap">
 <header class="header">
   <a class="wordmark" href="./">functional minimalism</a>
@@ -15,6 +15,7 @@
   <button class="quiet" id="single" hidden>Single model</button>
   <select id="model" aria-label="Recorded model"></select>
   <button id="show-recorded" class="quiet" hidden>Back to recordings</button>
+  <select id="product-picker" aria-label="Product" hidden></select>
   <nav id="products" aria-label="Product" hidden>
     <a href="?product=shop">Shop</a><a href="?product=stay">Stay</a><a href="?product=timer">Timer</a><a href="?product=journal">Journal</a><a href="?product=light">Lighting</a><a href="?product=tasks">Tasks</a><a href="?product=invoice">Invoice</a>
   </nav>
@@ -57,7 +58,7 @@
 <dialog id="experiment" aria-labelledby="experiment-title">
  <div class="dialog-head"><h2 id="experiment-title">Comparison</h2><button class="icon" data-close aria-label="Close comparison settings">×</button></div>
  <form id="trial-settings">
- <label>After<select id="composition"><option value="free">Free composition</option><option value="original">Before subtraction</option><option value="controlled">Controlled layout</option></select></label>
+ <label>After<select id="composition"><option value="scoped">Free composition</option><option value="original">Guided draft</option><option value="free">After subtraction</option><option value="controlled">Controlled layout</option></select></label>
  <label>Recording<select id="trial"><option value="11">Run 1</option><option value="37">Run 2</option><option value="83">Run 3</option></select></label>
  <p id="reductions"></p>
  <button type="submit" class="apply">Show comparison</button>
@@ -99,4 +100,4 @@
 <p>Open the project in your agent and ask it to build from <code>.design-harness/START_HERE.md</code>. Test the result before accepting any corrections.</p>
 <p>Already have a design system? Follow the <a href="../README.md">existing project guide</a> to inspect and approve your own components.</p></details></dialog>
 <dialog id="viewer" class="viewer" aria-labelledby="viewer-title"><div class="viewer-head"><div><h2 id="viewer-title">Recorded design</h2><p class="viewer-meta" id="viewer-meta"></p></div><div class="viewer-controls"><div class="all-switch viewer-switch" role="group" aria-label="Design state"><button type="button" data-viewer-side="before" aria-pressed="false">Before</button><button type="button" data-viewer-side="after" aria-pressed="true">After</button></div><button class="icon" type="button" data-close aria-label="Close comparison">×</button></div></div><div class="viewer-stage" id="viewer-stage"><iframe id="viewer-frame" title="Recorded design" sandbox=""></iframe></div><p class="viewer-note"></p></dialog>
-<script type="module" src="./compare.mjs?v=2026-12-07-4"></script></body></html>
+<script type="module" src="./compare.mjs?v=2026-12-07-5"></script></body></html>

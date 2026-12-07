@@ -31,7 +31,7 @@ test('independent raw HTML comparisons share the task, checkpoint and sampling s
   for(const [i,{conditions}] of runs.entries()){
    const before=conditions.before,after=first.runs[i].conditions.after;
    assert.equal(before.system,buildBaselineMessages(prompt).system);
-   assert.equal(after.system,before.system+'\n'+freeformBrief(freeformContracts[task]));
+   assert.equal(after.system,before.system+'\n'+freeformBrief(freeformContracts[task],{archived:true}));
    assert.ok(['repair','brief'].includes(conditions.after.pass));
    for(const side of Object.values(conditions)){
     assert.equal(side.html,sanitizeHTML(side.raw));

@@ -141,6 +141,8 @@ export function designSignals(root, visible, rendered=true){
   const panels=new Set();
   for(const el of nodes('article,section,aside,div,fieldset,form')){
    if(el.closest('li,tr,dialog,[role="dialog"]'))continue;
+   // Empty CSS shapes can be layers of an illustration, not nested UI panels.
+   if(!clean(el)&&!el.querySelector('button,input,select,textarea,summary,img,svg,canvas,[role]'))continue;
    const s=doc.defaultView.getComputedStyle(el);
    const border=['Top','Bottom','Left','Right'].every(side=>parseFloat(s['border'+side+'Width'])>0&&s['border'+side+'Color']!=='rgba(0, 0, 0, 0)');
    if(!border&&s.boxShadow==='none')continue;

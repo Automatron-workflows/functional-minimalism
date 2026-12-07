@@ -1,0 +1,100 @@
+import {createRequire} from 'node:module';
+import {createHash} from 'node:crypto';
+import {mkdir,writeFile} from 'node:fs/promises';
+import {sanitizeHTML} from '../src/lab.mjs';
+import {freeformChecks,reviewFreeform} from '../src/freeform.mjs';
+import {designSignals,freeformSnapshot} from '../src/browser.mjs';
+import {reviewSignals} from '../src/core.mjs';
+import {reviewSizes,outcomes} from '../src/self-review.mjs';
+
+// Run in the browser's isolated evaluation context. Generated scripts stay disabled.
+function inspectType(){
+ const problems=new Set(),sizes=[];
+ const luminance=rgb=>{
+  const parts=rgb.match(/[\d.]+/g);
+  if(!rgb.startsWith('rgb(')||!parts)return null;
+  return parts.reduce((y,v,i)=>{
+   const n=v/255;
+   return y+[.2126,.7152,.0722][i]*(n<=.04045?n/12.92:((n+.055)/1.055)**2.4);
+  },0);
+ };
+ const walker=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);
+ while(walker.nextNode()){
+  const node=walker.currentNode,el=node.parentElement;
+  if(!node.textContent.trim()||!el.checkVisibility({opacityProperty:true,visibilityProperty:true})||el.closest('style,script,svg,template'))continue;
+  const range=document.createRange();range.selectNodeContents(node);
+  const rect=range.getBoundingClientRect();
+  if(!rect.height)continue;
+  if(rect.left< -1||rect.right>innerWidth+1||rect.top+scrollY< -1)problems.add('clipped text');
+  const style=getComputedStyle(el),size=parseFloat(style.fontSize);
+  sizes.push(size);
+  if(size<12)problems.add('tiny type');
+  let bg=1;
+  for(let parent=el;parent;parent=parent.parentElement){
+   const s=getComputedStyle(parent);
+   if(s.backgroundImage!=='none'){bg=null;break;}
+   if(s.backgroundColor==='rgba(0, 0, 0, 0)')continue;
+   bg=luminance(s.backgroundColor);break;
+  }
+  const fg=luminance(style.color);
+  if(bg!==null&&fg!==null&&(Math.max(fg,bg)+.05)/(Math.min(fg,bg)+.05)<(size>=24||size>=18.66&&+style.fontWeight>=700?3:4.5))problems.add('low contrast');
+ }
+ if(sizes.length>1&&Math.max(...sizes)<1.2*Math.min(...sizes))problems.add('flat type hierarchy');
+ return [...problems];
+}
+
+function hasArtwork(){
+ return [...document.body.querySelectorAll('*')].some(el=>{
+  if(el.closest('details')||!el.checkVisibility({opacityProperty:true,visibilityProperty:true}))return false;
+  const {width,height}=el.getBoundingClientRect(),s=getComputedStyle(el);
+  if(Math.min(width,height)<96)return false;
+  return el.matches('svg,img,canvas')||s.backgroundImage!=='none'||
+   (!el.innerText?.trim()&&(s.backgroundColor!=='rgba(0, 0, 0, 0)'||parseFloat(s.borderWidth)>0));
+ });
+}
+
+async function exercise(frame,result){
+ const control=frame.locator('details > summary');
+ const visible=()=>frame.evaluate(text=>document.body.innerText.toLowerCase().includes(text.toLowerCase()),result);
+ if(await control.count()!==1||!await control.isVisible())return ['missing reversible action'];
+ if(await visible())return ['result already visible'];
+ await control.press('Enter',{timeout:1500});
+ if(!await visible())return ['missing action result'];
+ const issues=await frame.evaluate(inspectType);
+ await control.press('Enter',{timeout:1500});
+ if(await visible())issues.push('result does not close');
+ return issues;
+}
+
+export async function renderChecks(runs,dir){
+ const {chromium}=createRequire(import.meta.url)(process.env.PLAYWRIGHT_PATH||'playwright');
+ const browser=await chromium.launch({channel:'chrome',timeout:90000});
+ try{
+  await mkdir(dir,{recursive:true});
+  const page=await browser.newPage({reducedMotion:'reduce'});
+  await page.route('**/*',route=>route.abort());
+  await page.route('https://audit.invalid/',route=>route.fulfill({contentType:'text/html',body:'<body></body>'}));
+  await page.goto('https://audit.invalid/');
+  for(const [width,height] of reviewSizes){
+   await page.setViewportSize({width,height});
+   for(const row of runs){
+    const {raw,task,model,pass,round,finish}=row;
+    const src=sanitizeHTML(raw).replaceAll('&','&amp;').replaceAll('"','&quot;').replaceAll('<','&lt;');
+    await page.setContent(`<style>body{margin:0}iframe{display:block;width:100%;height:100vh;border:none}</style><iframe sandbox="" srcdoc="${src}"></iframe>`);
+    const frame=page.frames()[1];
+    const snapshot=await frame.evaluate(`(${freeformSnapshot.toString()})(document)`);
+    const signals=await frame.evaluate(`(${designSignals.toString()})(document.body,el=>el.checkVisibility({opacityProperty:true,visibilityProperty:true}))`);
+    const issues=[...reviewFreeform(snapshot,freeformChecks[task]),...reviewSignals(signals).map(f=>f.code),...await frame.evaluate(inspectType)];
+    if(await frame.evaluate(()=>[...document.querySelectorAll('footer')].some(el=>el.checkVisibility()&&el.innerText.trim()&&!el.querySelector('details'))))issues.push('review extra footer');
+    if(task!=='rail'&&!await frame.evaluate(hasArtwork))issues.push('weak artwork');
+    if(finish!=='stop')issues.push('token limit');
+    const png=await page.screenshot({animations:'disabled'});
+    const file=[model.split('/').at(-1).replace(/[^a-z0-9.-]/gi,'_'),task,pass+(round??''),width].join('-');
+    await writeFile(dir+'/'+file+'.png',png);
+    (row.pixels??={})[width]=createHash('sha256').update(png).digest('hex');
+    issues.push(...await exercise(frame,outcomes[task]));
+    (row.checks??={})[width]=[...new Set(issues)];
+   }
+  }
+ }finally{await browser.close();}
+}

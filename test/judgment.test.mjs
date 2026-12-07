@@ -209,11 +209,13 @@ test('instruction revisions keep the user request and baseline fixed',()=>{
  assert.throws(()=>trialBatch(meta,42,['light'],99));
 });
 
-test('a fresh interaction failure vetoes a real visual win',()=>{
+test('the real independent review passes and a later interaction failure would veto it',()=>{
  const args=['reviewed','freeform','explorations'].map(file=>read('demo/'+file+'.json'));
  const run=visualGallery('eclipse',...args).runs.find(r=>r.model.id==='qwen3-4b');
  const {verdict,functionalDefects}=run.conditions.after.independent;
  assert.deepEqual(verdict.evidence.map(e=>[e.slot,e.result.preference]),[['B','B'],['A','A']]);
- assert.ok(functionalDefects.includes('touch did not reveal result'));
- assert.equal(run.decision,'hold');
+ assert.deepEqual(functionalDefects,[]);
+ assert.equal(run.decision,'approve');
+ functionalDefects.push('touch did not reveal result');
+ assert.equal(visualGallery('eclipse',...args).runs.find(r=>r.model.id==='qwen3-4b').decision,'hold');
 });

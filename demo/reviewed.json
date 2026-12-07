@@ -487,9 +487,7 @@
             }
           ]
         },
-        "functionalDefects": [
-          "touch did not reveal result"
-        ]
+        "functionalDefects": []
       }
     },
     {

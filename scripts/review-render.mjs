@@ -102,12 +102,14 @@ export async function renderChecks(runs,dir,specs,sharedBrowser){
  let page;
  try{
   await mkdir(dir,{recursive:true});
-  page=await browser.newPage({reducedMotion:'reduce',hasTouch:!!specs});
-  await page.route('**/*',route=>route.abort());
-  await page.route('https://audit.invalid/',route=>route.fulfill({contentType:'text/html',body:'<body></body>'}));
-  await page.goto('https://audit.invalid/');
   for(const [width,height] of reviewSizes){
-   await page.setViewportSize({width,height});
+   // Chromium touch targeting can retain the old viewport after a resize.
+   // Start each device at its actual dimensions, including its scroll boundaries.
+   await page?.close();
+   page=await browser.newPage({viewport:{width,height},reducedMotion:'reduce',hasTouch:!!specs});
+   await page.route('**/*',route=>route.abort());
+   await page.route('https://audit.invalid/',route=>route.fulfill({contentType:'text/html',body:'<body></body>'}));
+   await page.goto('https://audit.invalid/');
    for(const row of runs){
     const {raw,task,model,pass,round,finish}=row;
     const spec=specs?.[task];

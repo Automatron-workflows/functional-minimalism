@@ -19,8 +19,8 @@
   "failedDocuments": 90,
   "unchanged": 0,
   "repairFindings": {
-    "fewer": 3,
-    "sameCount": 6,
+    "fewer": 2,
+    "sameCount": 7,
     "more": 1
   },
   "byModel": {

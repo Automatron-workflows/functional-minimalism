@@ -1,5 +1,5 @@
 {
-  "createdAt": "2026-12-07T18:59:35.738Z",
+  "createdAt": "2026-12-07T19:02:14.915Z",
   "models": [
     {
       "id": "qwen3-4b",
@@ -106,7 +106,7 @@
       },
       "openPixels": {
         "320": "ed55d925c7c28db97eb5de82c72757cb148c349d0c2a69bca4fe5476be771d89",
-        "390": "a6cf5c54da0b894c01b23c490947a8a00d3dc9e2b5bbb14ed564c9824b482a50",
+        "390": "77de4967c837db9135705de2ea5b4ccd5036c45f46d8c3980991e82fb380827d",
         "1280": "95f8655b4520a513507d0c8f8172409a69890ef5ea47fc2fe39515f122b09647"
       },
       "checks": {
@@ -124,7 +124,8 @@
           "extra controls",
           "missing image",
           "weak artwork",
-          "low contrast"
+          "low contrast",
+          "no visible response"
         ],
         "1280": [
           "repeated €240",
@@ -217,7 +218,7 @@
       "pixels": {
         "320": "e7f4fe9ae9abcd4178d22e19472388a29dd8625f92cc00f2da53cb55c1399e3c",
         "390": "754a5991cce66f5c97ac0940839ee2a1eacc20e8d3162396bef1046dc1fdcc3e",
-        "1280": "3fbea64f9fd8ec21fc55182e61b98ad5c647a9547d1e104225a1bcba04dd7fbf"
+        "1280": "e3d2e93852a82f47231633047c90cdfecf8f7c65af0dc7c37b147dd54e5a2b04"
       },
       "checks": {
         "320": [
@@ -278,7 +279,7 @@
       "pixels": {
         "320": "48be898837cdeec784b0c0239ecb4ca33e215c12897e8a6db0a18b5377dd9408",
         "390": "f1f5511008d4ab481ff59a6ed0f41d17cbeb3fefbbf9e88eb78e55abe414264a",
-        "1280": "052f1bcffc9ac50ecaac137f38fd8953404c52aad3f01e5f4e3c8a68f964cd68"
+        "1280": "f174bed377e818c833c316fd4ac9affd29aed415d5b1118b26f83733b04c56bb"
       },
       "openPixels": {
         "320": "71e85b47ac06f7f73537872742abddc44e7491df6eb1bfc67d03a0c4522f7956",
@@ -289,14 +290,12 @@
         "320": [
           "clipped action label",
           "flat type hierarchy",
-          "clipped text",
-          "touch did not reveal result"
+          "clipped text"
         ],
         "390": [
           "clipped action label",
           "flat type hierarchy",
-          "clipped text",
-          "touch did not reveal result"
+          "clipped text"
         ],
         "1280": [
           "clipped action label",
@@ -311,15 +310,13 @@
         "defects": [
           "clipped action label",
           "flat type hierarchy",
-          "clipped text",
-          "touch did not reveal result"
+          "clipped text"
         ],
         "strengths": [],
         "corrections": [
           "clipped action label",
           "flat type hierarchy",
-          "clipped text",
-          "touch did not reveal result"
+          "clipped text"
         ]
       },
       "selected": false
@@ -351,7 +348,7 @@
         "1280": "236d156d77c1a604b1d4a2073b2efff9eb93b54df89149f0fdd6868a05bdb2b5"
       },
       "openPixels": {
-        "320": "1a41fdc80b9586d6132736ae194489c9ee4577f81dfc4294f6ebeb2b2b430bf6",
+        "320": "f9bd61edab3bf53d8487143aaf9a4a9303382e9670b5ea71660bbf7ac5107360",
         "390": "52cbfde5adc31ef05a24b24f8b04b556f6e7d47b6261b737936b04b9405be584",
         "1280": "7758e0a92711e6b4bff0c1f58a75e7efdf518fa0ebeea7bf763ec99a98a68213"
       },
@@ -834,7 +831,7 @@
         "1280": "99a4be33ca33e870cd034845122d0adc87ee6c08598a4905b658542942bb7677"
       },
       "openPixels": {
-        "320": "d51d28d7b7031d1d9922cd072cbdd9d9ee664ec1830e16ee8c9e5c45428556bf",
+        "320": "cd9fd9cb910534fdbf4ffa916811aaff00977b2e465f320fe94ff63bb40996b9",
         "390": "03d96dddac2f95729ca8d4f6c804d3d8b5515eed7be916b17b98e2ee5c738f1e",
         "1280": "195c367f81a2dd19bd51704eb8e0f99fc2edcddcf88a9974d16fb9d2c685ad6c"
       },
@@ -965,8 +962,8 @@
       "finish": "stop",
       "pixels": {
         "320": "9e5c0268502824d41cc80eba3621b9de64f518c5f1991d5d50ff980bf43e31e0",
-        "390": "70b3996ad7162d5f08aab02f1d071fa4367ced3d7196b2b4966d54a282955ba3",
-        "1280": "30d3e5c761f2790cf41d00dd239464d68eb7bedd4d9549a877834c3cbbeecbfa"
+        "390": "1178bbc0b1177dd656b40764ce71269d9388e5d7dba32193ce2e90d92bfeb98f",
+        "1280": "084cb56e3e67ebed7175ef1d086e88e43ff9d52c3b679b12eefcd7808e4a2221"
       },
       "checks": {
         "320": [
@@ -1031,7 +1028,7 @@
       "pixels": {
         "320": "77f64bb892bca7b3a2b0a2c72a544381df4d9487be4eb9c023fc3269ce51de6a",
         "390": "681170d0738a9cca049dce4b7b3e19232c3f7433476c7fe282b35f18edd34152",
-        "1280": "2ff310feabd855bbbe477d96a9ca1927f43c3b25fc58379a5b62e2b0db586d24"
+        "1280": "b5025b8f87ef8083f80c42f86998bf9643e57bbc4e2079f4894699c57bd8edd5"
       },
       "checks": {
         "320": [
@@ -1141,7 +1138,7 @@
       "pixels": {
         "320": "b9b568e84a206ea293bab3e5ad70f71a9cc9e09830273c676ee00746b2be0218",
         "390": "2f19273e3dd3b343d207883ecbe00f69a82c523c45eb6ea7b7d1cab9f22e707b",
-        "1280": "2e4868e0a3755c32a26a75ca50ba0b1627d3195ea910f3f533c74f7f4c6e4d84"
+        "1280": "60886c3340a7534d247a1aa976e51460368f499ab484acd071f2d2b6a3667871"
       },
       "checks": {
         "320": [
@@ -2380,7 +2377,7 @@
       "pixels": {
         "320": "b8f081b04974edff93bb10803891b4d90681abc5a2477bbb9dc08746ba305a88",
         "390": "593ef5e6beb7ef0a0428de697380f5f379285116fc3f73d958d1a2993fb48e3a",
-        "1280": "2169b57215a428a62cbee1ac9c22c48b6164c594c341ef6a1afb6ac8ccb7c1e8"
+        "1280": "dfd8ae894b89f3ef932c2e6a1802cab823f14deb70ea5ffcf72c135ef73ae6c5"
       },
       "checks": {
         "320": [
@@ -2514,8 +2511,8 @@
       "finish": "length",
       "pixels": {
         "320": "65c7ee84290490dcbf5783abca56be57d8b2116ad7d69ea163d485222c068c09",
-        "390": "2ce7c3f3980707c0bb981c93b61af5a8467f913eca5b1858f296c2ba8fe775c4",
-        "1280": "5790ff37a5cee1fcbb00972f17a903c8c6605e3647e6dd9565c38c675815e226"
+        "390": "c4276b74f770ee02aea1378acaf279ae9e1baedf9cd168e70c3e5a2d70614dc0",
+        "1280": "717a2d18aa09145e50eeabc7692c82f77aa3818018a52f831002fc65fd63a355"
       },
       "checks": {
         "320": [
@@ -2559,7 +2556,7 @@
       "pixels": {
         "320": "0d074fbfb97229228bf8616bbc19db0ad73ee8ba80314f64dc5c86560146e8dd",
         "390": "ba509ee0a0ded1c00cb7f15231ec1290ec139030425263096f3ab158b9585b65",
-        "1280": "255cac9105f2989101be8c67e7bc7565da1a5406f4771d1ee1e951dc5746e146"
+        "1280": "2e32c8579315d8b48fc4c31ea449a60319a27a804b60d362931c0b9717933ea9"
       },
       "checks": {
         "320": [
@@ -2612,9 +2609,9 @@
       "tokens": 1071,
       "finish": "stop",
       "pixels": {
-        "320": "d22a9ffa92a7e39f6b58dc2c4ecccc57b9c2adbc9aaab2ba2bbfc762a70ccf19",
-        "390": "808d44ca721226eaf5e006f21948e9c7823fde194be7fb7021ebe5e9083ecaf3",
-        "1280": "31f2448aaec849897a0ab971d304c3ed25d46598f2e6b7ed68ecb209bc29ad11"
+        "320": "647607a145974ef3c9a9d2128d0376a3369249f718def776c571ba2181b9e97b",
+        "390": "5da05720d898c0c9480cee510799cfa686d2a147c572488d67536da020667779",
+        "1280": "416d27e2a2c8c4efe49aa77d4223ade59bd51ef835aab489e5065c2d05249bf0"
       },
       "checks": {
         "320": [
@@ -2774,7 +2771,7 @@
       "pixels": {
         "320": "17d0f6bcc870d9eb1ab98130086ca5cecd1719215442d227342fda74d033f378",
         "390": "91137c07f21126eadaec847c378b3381464bc260628c01c82e29bc04ebcf8c4b",
-        "1280": "c9b1fc68f96557773a6bc025c2a8bd571591eb87e797f3cef97f90bf1a35d5b3"
+        "1280": "7f1f09392a4755ac94652cf13b09c2ec02cb37a9b3eeb306a5bef41f23dbf28b"
       },
       "checks": {
         "320": [
@@ -2829,7 +2826,7 @@
       "pixels": {
         "320": "9a39003f03087ae19b34b727412a3dd5fa8dc78bf99624ca7adfe5586596ef60",
         "390": "57ed1f5a9de5455d6e5cdf8c22f665daa91d77a79efa79d6cbfc3175cb660d67",
-        "1280": "2107dc3de311e0d49e39035c286ac09ed21060e1dd3e38a89fbb19ebf25ca5a6"
+        "1280": "b91385c4c7182cca40f74c6399c441917b2b284f66d8056f3d6a43ddc498f930"
       },
       "checks": {
         "320": [
@@ -2936,7 +2933,7 @@
       "pixels": {
         "320": "3f2f53fd44ff98203cc7a80c7b725a264ff9a5631af71bf42c8b4d1711c90d76",
         "390": "88c5c91b29161afb229d15e5fdffa763e0259d098c40b74435fcca78889eb61e",
-        "1280": "1a7a99f9123abb38a9aae27eafffb215efa02d7a98602dc1d15ebed5b8ac0998"
+        "1280": "e0ebe6a580f7d6254acbd424e12567fe02f5b5433d450fee583b73e40fc98c59"
       },
       "checks": {
         "320": [
@@ -3103,7 +3100,7 @@
       "pixels": {
         "320": "020805dd1b7a0ec4e8a169939e7281bc7f1fc7f97abdd51b3c8066a290ef6ed0",
         "390": "1ad457cdf6b3471e51780ea2690f68435dfc0d64741b0c6ddf708fc0478bbf31",
-        "1280": "204a200ec5d69ca46c9726cc02bc55d8d53ccf9cf11715c0b5b227523d2fd15a"
+        "1280": "590e933c896cbc4f99f6f03232ffe92e4198e6251e91e8cc50312dfd4da6845b"
       },
       "checks": {
         "320": [
@@ -3241,9 +3238,9 @@
       "tokens": 481,
       "finish": "stop",
       "pixels": {
-        "320": "3e726ba5cd387588c3967818ea2a0f25ef346974dc74fa03984c2a9cce00b67e",
+        "320": "372e0abb74a3b36b67187079c34e980591a6dd17faf1e0d857327192f66646ee",
         "390": "6cb00df34bd0845521a9fde0238c15dbf77c666bb2403544165121cbaba07443",
-        "1280": "0de53dccc690e17f3632fc36661db5ed29a5cee7078858366dd2edd637f534e7"
+        "1280": "220e892096734317e492ee91304b3c4aa8407c2e615989fd66075e7a220c020a"
       },
       "checks": {
         "320": [
@@ -3366,13 +3363,13 @@
       "tokens": 427,
       "finish": "stop",
       "pixels": {
-        "320": "4146e258139bb33b4767cf87d77dfe3ad2d9a800a26203fa8644574f913fe6fb",
-        "390": "b94dac44a2910b6ec55899d9731361f7fb359679fc1345dd0e45212a1dc88bcc",
-        "1280": "f1c1c4de9ca4faf8017685e655fd4e85a52d898f147f18594b7ce3d6e7d51b3e"
+        "320": "2644736efd2c87c563054dc3314990c6bcb9fe6290e3e6d14b74751462ef5cf7",
+        "390": "d9929e4022be2d9d7cff4b244d9749f4a22f0d55fe89b836611a73eaa90520ec",
+        "1280": "171bf78d8f05fa95e3a68a909c4a108c27836f9c3dab7219759c0b09e57f5c3e"
       },
       "openPixels": {
         "320": "21a6f2cac376c584530ac0a516e81954147a04f9647719cd285291b8c26f057c",
-        "390": "49324c4f99bb3684d0730ede35fb3be42ebb9ee2f5b1c6f7aebb8733aa93dfdd",
+        "390": "d9929e4022be2d9d7cff4b244d9749f4a22f0d55fe89b836611a73eaa90520ec",
         "1280": "2257d50710b45d11c6520a94d1b206d7549f8d2a4844c19a9a3b6501e54763a3"
       },
       "checks": {
@@ -3390,7 +3387,8 @@
           "missing 11:50",
           "missing Coach 4",
           "missing Seat 26",
-          "missing action"
+          "missing action",
+          "no visible response"
         ],
         "1280": [
           "missing 18 May",
@@ -3411,7 +3409,8 @@
           "missing 11:50",
           "missing Coach 4",
           "missing Seat 26",
-          "missing action"
+          "missing action",
+          "no visible response"
         ],
         "strengths": [],
         "corrections": [
@@ -3420,7 +3419,8 @@
           "missing 11:50",
           "missing Coach 4",
           "missing Seat 26",
-          "missing action"
+          "missing action",
+          "no visible response"
         ]
       },
       "selected": false
@@ -3446,7 +3446,7 @@
         "1280": "6a04ba5c51faa9581d4928fa9f473ed162e9fbce2cb3e9443110eb91a47227c7"
       },
       "openPixels": {
-        "320": "e6c9bfefceb817dd063ef5937091dae75f3d3c48f3b1a60d7c03f576d8bd9ead",
+        "320": "659e5fa6ec40cfe0364337cedc990244501db5a5cf84513787690515b6550f78",
         "390": "6f7ce8ccd0be2d5803bd29105c56cf0d052f14d4619db107ad9d68dab1669f3e",
         "1280": "2113081d0e2a0c3aa3f4e20e6a556052342251e5717281015d41682f2a5adf34"
       },
@@ -4390,7 +4390,7 @@
       "pixels": {
         "320": "870588a5b9845ced89ef133d655dc9277ef7bf86d9f84377bf41431c3b2f74f9",
         "390": "88fc807b1ecd5b415dd673d91375a5d06c56d93a68bd9a97e47fbaa2d188fc9d",
-        "1280": "fe3fa7ab1cd66871d9ddd563bac289a305a7139903c0a62701045a57941783c0"
+        "1280": "653dfe18e5b03384ffcd7621e05e2148082ebcc5ce42a6be9a7166b4735a57f3"
       },
       "checks": {
         "320": [
@@ -4597,7 +4597,7 @@
       "pixels": {
         "320": "0d30c486aae0136aad855b5d68f52f902044d3ad72dc03712c80bdc2c2c5513c",
         "390": "d4f8ac9564e8dc984795558b685425c29ad313ceadd882d89f4860df5618e142",
-        "1280": "c396d5d52ef04d0aa8f55884764614eb635ced2c5a5210960e284fcb042a2082"
+        "1280": "45dedaa3d288a6305294f1f0fe975a92c86e82cea61b23e877dc8a2dee8c438c"
       },
       "checks": {
         "320": [
@@ -4974,7 +4974,7 @@
         "1280": "c1dbd395300ef4f90e5b618debd8425226233558b66e57877be4ad60d3ddcff7"
       },
       "openPixels": {
-        "320": "5488b77ba7b4938e0703167558827b80e672abedae4c62614adc3bd8c65eb7fa",
+        "320": "956c7bf442f40a20453f9894f80f05b994ba5ff7a7085fbf6b67a74cad8d8726",
         "390": "b3475c9cbb1b4b027f18d18712219562d8756d953a55f286f36bf10c962da44e",
         "1280": "c14ab7446926abc1a17989a868fd4c4562ba0255af9e2f3791215e3e6e923f5e"
       },
@@ -4985,8 +4985,7 @@
           "small action",
           "repeated Zürich",
           "repeated Milan",
-          "low contrast",
-          "touch did not reveal result"
+          "low contrast"
         ],
         "390": [
           "missing Coach 4",
@@ -4994,8 +4993,7 @@
           "small action",
           "repeated Zürich",
           "repeated Milan",
-          "low contrast",
-          "touch did not reveal result"
+          "low contrast"
         ],
         "1280": [
           "missing Coach 4",
@@ -5485,7 +5483,7 @@
       "tokens": 1178,
       "finish": "stop",
       "pixels": {
-        "320": "1a7f85a6feef7b08a302d2419ba0449a7471b12401c209027090d382868ffefd",
+        "320": "33cfceda9898b8921a9b3a3f33c3553a478daec347b90ec191628c6695abb0b9",
         "390": "5b6f2024878f2f4153970078c172f862005a38aecb6ce33e541d16447465e26b",
         "1280": "db2df408dd7987fce81ba2bce823c20168a1eb34b1fb5ec541d6e5b4a12dd034"
       },

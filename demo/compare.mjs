@@ -354,7 +354,7 @@ function recordingStatus(run,side){
  if(side==='before'&&run.decision==='hold')return 'Needs review';
  if(row.finish!=='stop')return 'Incomplete';
  if(!run.tested)return 'Earlier recording';
- if(side==='after'&&run.decision==='approve')return 'Approved';
+ if(side==='after'&&run.decision==='approve')return 'Reviewed';
  if(side==='before'&&run.decision==='retain')return 'Original retained';
  if(side==='after'&&run.decision==='hold'&&!findingsFor(row).length)return 'Needs review';
  if(side==='after'&&run.comparison==='Checks passed')return 'Visual review pending';

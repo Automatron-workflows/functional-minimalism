@@ -1,3 +1,4 @@
+import {designSignals} from '../src/browser.mjs';
 import {products,trialRequest,trialSeeds} from '../src/experiment.mjs';
 import {experimentRuns,mountProduct,productHTML} from '../src/product-views.mjs';
 import {setupPreference} from './preferences.mjs';
@@ -5,7 +6,7 @@ import {studies,studyDraft,studySelection} from '../src/studies.mjs';
 import {renderStudy,recordedStudy} from '../src/study-views.mjs';
 import {buildCompositionMessages,renderAtelier,materializeTrials} from '../src/atelier.mjs';
 import {presetContext,PROVIDERS,buildBaselineMessages,buildHarnessMessages,extractHTML,sanitizeHTML,requestProvider,listProviderModels} from '../src/lab.mjs?v=2026-12-05-2';
-import {designProcess,composeBrief,validatePack,validateContract} from '../src/core.mjs?v=2026-12-05-2';
+import {reviewSignals,designProcess,composeBrief,validatePack,validateContract} from '../src/core.mjs?v=2026-12-05-2';
 
 const $=(selector,root=document)=>root.querySelector(selector);
 const $$=(selector,root=document)=>[...root.querySelectorAll(selector)];
@@ -208,7 +209,7 @@ function renderStage(){
    const source=state.side==='after'?data.study.brand+' components':incomplete?(all?'Includes incomplete draft':'Incomplete draft'):'Model HTML';
    note='7 Dec 2026 · MLX · '+source;
   }
-  if(data.experiment)note=data.study.brand+' · Run '+(trialSeeds.indexOf(seed)+1)+' · MLX · 7 Dec 2026';
+  if(data.experiment)note=data.study.brand+' · Run '+(trialSeeds.indexOf(seed)+1);
   setProvenance(note);
  }
  $('[data-all-side="after"]').title=(!live&&data.local)?'Model composition with '+(data.study?.brand??'Atelier')+' components':'Harness output';
@@ -408,7 +409,7 @@ function renderViewer(){
  if(!state.viewer)return;
  const {run,model}=state.viewer,side=state.side,condition=conditionFor(run,side);
  viewerTitle.textContent=model.label;
- const name={before:run.incomplete?'Incomplete draft':'First draft',after:run.composed?(run.brand??'Atelier')+' components':'Raw harness output',reviewed:'Reviewed',html:'HTML pass'}[side];
+ const name={before:run.incomplete?'Incomplete draft':'First draft',after:run.composed?(run.brand??'Atelier')+' components':'Static preview',reviewed:'Reviewed',html:'HTML pass'}[side];
  viewerMeta.textContent=`${run.live?'Live · ':''}${name} · ${fmtDate(side==='reviewed'?run.review.reviewedAt:run.createdAt)}`;
  const note=$('.viewer-note');
  note.hidden=!!run.live||!!run.composed;
@@ -473,6 +474,19 @@ function liveTargetsFor(connection){
  return preferredModels(connection).slice(0,4).map(model=>({id:model.id,label:model.label,free:!!model.free}));
 }
 function setBusy(busy){state.busy=busy;$('[data-open="playground"]').disabled=busy;$('#cancel').hidden=!busy;showRecordedButton.disabled=busy;renderRunButton();}
+// Inspect untrusted markup in an inert template. Never mount it in the host
+// or grant a generated document same-origin access for review.
+function previewDefects(html,prompt){
+ const template=document.createElement('template');
+ template.innerHTML=html;
+ const root=template.content;
+ const visible=el=>!el.closest('[hidden],script,style,template,noscript');
+ const signals=designSignals(root,visible,false);
+ const navigation=/\b(nav(?:igation|bar)?|menu|sidebar|tabs?|site|website)\b/i.test(prompt)?signals.navigation:0;
+ const defects=reviewSignals(signals,{navigation});
+ if(!root.querySelector('main,article,section,div,form,h1,button,canvas,svg'))defects.push({code:'empty-preview'});
+ return defects;
+}
 async function runComparison(){
  if(state.busy)return;
  const connection=state.connection??(state.connector?{provider:'connector'}:null);
@@ -525,20 +539,24 @@ async function runComparison(){
      try{
       afterHTML=experiment?draw('free',harness.text):exact?renderStudy(product,harness.text):composed?renderAtelier(harness.text,data.fixtures[context.preset.id],context.preset.referenceHTML):sanitizeHTML(extractHTML(harness.text));
      }catch{throw new Error('Invalid layout response');}
+     if(!composed){
+      const defects=previewDefects(afterHTML,promptText);
+      if(defects.length)throw new Error('Review: '+defects[0].code);
+     }
      const result={target,interactive:!!experiment,beforeHTML,afterHTML,composed,brand:exact?data.study.brand:undefined,createdAt:new Date().toISOString()};
      state.results.set(target.id,result);
      updateLiveCard(target,result);
      completed+=1;
-     runStatus.textContent=`${completed} of ${targets.length} designs ready.`;
+     runStatus.textContent=`${completed} of ${targets.length} previews ready.`;
      return result;
     }finally{clearTimeout(timer);controller.signal.removeEventListener('abort',forward);}
    }catch(error){
-    markLiveCard(target,error.message==='Invalid layout response'?'Invalid layout. Try again.':controller.signal.aborted?'Cancelled':error.name==='AbortError'?'Timed out. Try again.':'Failed. Check the connection and retry.');
+    markLiveCard(target,error.message.startsWith('Review: ')?'Needs revision · '+error.message.slice(8).replaceAll('-',' '):error.message==='Invalid layout response'?'Invalid layout. Try again.':controller.signal.aborted?'Cancelled':error.name==='AbortError'?'Timed out. Try again.':'Failed. Check the connection and retry.');
     throw error;
    }
   });
   const successes=results.filter(result=>result.status==='fulfilled').length;
-  runStatus.textContent=controller.signal.aborted?`Cancelled. ${successes} of ${targets.length} designs finished.`:`${successes} of ${targets.length} designs ready. `;
+  runStatus.textContent=controller.signal.aborted?`Cancelled. ${successes} of ${targets.length} designs finished.`:`${successes} of ${targets.length} previews ready. `;
  }finally{
   state.abort=null;setBusy(false);
  }
@@ -589,6 +607,8 @@ function disconnectProvider(){state.connection=null;clearStore();$('#connect-sta
 async function runSelfTest(){
  const results=[];const check=(name,pass,detail='')=>results.push({name,pass,detail});
  const cards=$$('.model-card');
+ check('freeform previews reject redundant directions',previewDefects('<main><p>Tap the Start button.</p><button>Start</button></main>','Timer').some(d=>d.code==='obvious-instruction'));
+ check('freeform previews preserve consequential wording',!previewDefects('<main><p>Press Start to erase all drafts.</p><button>Start</button></main>','Timer').length);
  check('generic prompts exclude invoice styling',!genericBrief('Set a timer').includes('atelier')&&!Object.keys(presetContext('Set a timer',preset(),data.gallery)).length);
  const invoiceBrief=briefFor(preset().prompt);
  check('preview brief stops at review',invoiceBrief.includes('No payment is made or scheduled.')&&!invoiceBrief.includes('After explicit confirmation'));
@@ -614,11 +634,10 @@ async function runSelfTest(){
  check('revision stays separate',stage.querySelector('.current')?.srcdoc===conditionFor(activeRun(),data.local?'html':'reviewed').html&&$('#review-note').hidden===!!data.local);
  review.click();
  }
- if(data.experiment){check('comparison settings',!$('#settings').hidden&&!$('#blind').hidden);}else{
+ if(data.experiment)check('comparison settings',!$('#settings').hidden&&!$('#blind').hidden);
  $('#reference').click();
  check('reference is separate from the comparison',$('#study').open&&$('#study iframe').srcdoc===(data.referenceHTML??preset().referenceHTML)&&stage.querySelector('.current').srcdoc===activeRun().conditions.after.html);
  $('#study [data-close]').click();
- }
  check('no shell overflow',document.documentElement.scrollWidth<=innerWidth);
  overview.click();
  check('all models visible',!grid.hidden&&stage.hidden);
@@ -719,10 +738,14 @@ async function boot(){
  }
  if(data.experiment){
   initExperiment();
+  $('#study-title').firstChild.textContent=data.study.brand+' ';
+  $('#study iframe').title=data.study.brand+' authored reference';
+  $('#experiment-links').hidden=false;
+  $('#experiment-links').append($('#reference'));
   $('#about-title').textContent=data.study.brand+' · '+data.study.label;
   $('#about p').textContent='Each model arranged the same components. The design system supplies the image, type, facts and interactions.';
   $('#about .key').innerHTML='<dt>Before</dt><dd>Standard prompt</dd><dt>Free</dt><dd>The model composes the screen. The harness removes redundant elements.</dd><dt>Before subtraction</dt><dd>The same composition without edits</dd><dt>Controlled</dt><dd>The model picks a preset.</dd>';
-  $('#about .key + p').textContent='Three runs per model on 7 December 2026. Blind tests compare standard and free designs. Votes stay on this device.';
+  $('#about .key + p').textContent='Three local MLX runs per model on 7 December 2026. Blind votes stay on this device. The reference is an authored example.';
  }else if(data.study){
   $('#about-title').textContent=data.study.brand+' · '+data.study.label;
   $('#about p').textContent='Three local models tried the same task in '+data.study.brand+'. Each draft and layout choice is recorded.';
@@ -755,12 +778,13 @@ async function boot(){
  $('[data-open="playground"]').disabled=false;
  const item=preset();
  const reference=$('#reference'),study=$('#study');
- const referenceHTML=data.experiment?null:data.referenceHTML??item?.referenceHTML;
+ const referenceHTML=data.referenceHTML??item?.referenceHTML;
  if(referenceHTML){
   reference.hidden=false;
   // Only this local study permits same-origin reads. Model frames stay opaque.
   $('iframe',study).addEventListener('load',event=>{
    if(!study.open)return;
+   if(data.experiment)mountProduct(event.target.contentDocument);
    event.target.contentDocument?.addEventListener('keydown',key=>{
     if(key.key==='Escape'){key.preventDefault();study.close();}
    });
@@ -772,7 +796,7 @@ async function boot(){
   study.addEventListener('close',()=>{
    $('iframe',study).removeAttribute('srcdoc');
    if(new URLSearchParams(location.search).get('view')==='reference')syncURL();
-   if(!reference.closest('[hidden]'))reference.focus({preventScroll:true});
+   if(!reference.closest('[hidden]')&&(!data.experiment||$('#about').open))reference.focus({preventScroll:true});
   });
   if(params.get('view')==='reference')reference.click();
  }

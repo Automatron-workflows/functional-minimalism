@@ -1,7 +1,7 @@
 import { readFile, writeFile, mkdir, lstat, realpath, cp } from 'node:fs/promises';
 import path from 'node:path';
 import { createHash, randomUUID } from 'node:crypto';
-import { validatePack, validateMemory, validateContract, invariant, composeBrief, tokensToCSS, checkCSS } from './core.mjs';
+import { starterRestraint, validatePack, validateMemory, validateContract, invariant, composeBrief, tokensToCSS, checkCSS } from './core.mjs';
 import {composeReactContext} from './react.mjs';
 import {loadReactConnection,reactConnection} from './react-node.mjs';
 
@@ -98,7 +98,8 @@ export async function initialize(project, packPath, bundleRoot, client='both', a
   await writeNew(path.join(directory,'references/hardwire.md'),await readFile(path.join(bundleRoot,'references/hardwire.md'),'utf8'));
   await writeNew(path.join(directory,'references/functional-minimalism.md'),await readFile(path.join(bundleRoot,'references/functional-minimalism.md'),'utf8'));
   await writeNew(path.join(directory,'references/object-first.md'),await readFile(path.join(bundleRoot,'references/object-first.md'),'utf8'));
-  const block='For UI design and implementation, read `.design-harness/WORKFLOW.md`, the pinned `.design-harness/pack.json`, and accepted decisions in `.design-harness/memory.json`. Start from a screen contract. Use minimum reading, maximum clarity. Render and exercise the result before delivery. Preserve current user instructions and project-specific visual identity.';
+  for(const module of ['core.mjs','browser.mjs'])await writeNew(path.join(directory,'src',module),await readFile(path.join(bundleRoot,'src',module),'utf8'));
+  const block='For UI design and implementation, read `.design-harness/WORKFLOW.md`, the pinned `.design-harness/pack.json`, and accepted decisions in `.design-harness/memory.json`. Start from a screen contract. Use minimum reading, maximum clarity. Run the rendered review in the workflow before delivery. Withhold unresolved designs. Preserve current user instructions and project-specific visual identity.';
   for(const name of client==='both'?['AGENTS.md','CLAUDE.md']:[client==='codex'?'AGENTS.md':'CLAUDE.md']) await appendInstructions(path.join(project,name),block);
   return {project:path.resolve(project),pack:pack.id,digest:config.packDigest,client};
 }
@@ -142,7 +143,7 @@ export async function setupProject(project, bundleRoot, {template='project',clie
   const source=packPath??path.join(bundleRoot,'packs/studio/pack.json');
   const original=validatePack(await readJSON(source));
   const id=path.basename(path.resolve(project)).toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^[^a-z]+|-+$/g,'')||'my-app';
-  const contract=validateContract({...await readJSON(path.join(bundleRoot,`examples/${template}.screen.json`)),project:id});
+  const contract=validateContract({...await readJSON(path.join(bundleRoot,`examples/${template}.screen.json`)),project:id,restraint:starterRestraint(template)});
   composeBrief(original,contract); // Verify template compatibility before touching the project.
   const result=await initialize(project,source,bundleRoot,client);
   const screenPath=path.join(project,'.design-harness/screens',`${template}.json`);

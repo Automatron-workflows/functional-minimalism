@@ -13,7 +13,7 @@ export function collectSnapshot(root, {screen,state='ready'}={}) {
     if(labelled)return labelled.split(/\s+/).map(id=>doc.getElementById(id)?.textContent??'').join(' ').trim();
     return (el.getAttribute('aria-label')||[...(el.labels??[])].map(l=>l.textContent).join(' ')||el.textContent||el.getAttribute('alt')||'').trim();
   };
-  const controls=[...root.querySelectorAll('button,summary,a[href],input:not([type="hidden"]),select,textarea,[role="button"]')].filter(visible).map(el=>{
+  const controls=[...root.querySelectorAll('button,summary,a[href],input:not([type="hidden"]),select,textarea,[role="button"],[role="link"],[role="switch"],[role="checkbox"],[role="tab"],[role="menuitem"],[role="radio"],[role="slider"],[contenteditable="true"]')].filter(visible).map(el=>{
     const r=el.getBoundingClientRect(); let clipped=r.left<0 || r.right>win.innerWidth+1;
     for(let parent=el.parentElement;parent&&parent!==doc.body;parent=parent.parentElement) {
       const ps=win.getComputedStyle(parent),pr=parent.getBoundingClientRect();
@@ -23,7 +23,7 @@ export function collectSnapshot(root, {screen,state='ready'}={}) {
       // clip them; containers inside the dialog still can.
       if(parent.matches(':modal'))break;
     }
-    return {tag:el.tagName.toLowerCase(),id:el.dataset.control??el.dataset.action??null,name:name(el),width:r.width,height:r.height,clipped};
+    return {tag:el.tagName.toLowerCase(),id:el.dataset.control??el.dataset.action??el.getAttribute("name")??null,name:name(el),width:r.width,height:r.height,clipped};
   });
   const words={content:0,control:0,explanation:0,consequence:0,feedback:0,unclassified:0};
   const walker=doc.createTreeWalker(root,win.NodeFilter.SHOW_TEXT);
@@ -80,9 +80,69 @@ export function collectSnapshot(root, {screen,state='ready'}={}) {
     if(content&&content!==heading.innerText.trim())sections.push(content);
   }
   return {schema:'design-harness.snapshot/1',screen,state,width:win.innerWidth,scrollWidth:doc.documentElement.scrollWidth,
+    signals:designSignals(root,visible),
     copy,sections,essential,otherFacts,introBeforeObject,
     regions:[root,...root.querySelectorAll('[data-region]')].filter(el=>el.hasAttribute('data-region')&&visible(el)).map(el=>el.dataset.region),
     features:[...new Set([root,...root.querySelectorAll('[data-feature]')].filter(el=>el.hasAttribute('data-feature')&&visible(el)).map(el=>el.dataset.feature))],
     primaryActions:[...root.querySelectorAll('[data-primary]')].filter(visible).length,
     components:[...root.querySelectorAll('[data-component]')].filter(visible).map(el=>({name:el.dataset.component,variant:el.dataset.variant??'default'})),controls,words};
+}
+
+// Shared by rendered capture and the inert HTML preview check. This reads the
+// DOM, never executes model code or rewrites the user's document.
+export function designSignals(root, visible, rendered=true){
+ const doc=root.ownerDocument;
+ const nodes=selector=>[...root.querySelectorAll(selector)].filter(visible);
+ const clean=el=>(rendered?el.innerText:el.textContent)?.replace(/\s+/g,' ').trim()||'';
+ const protectedBy='[data-essential],[data-fact],[data-copy="content"],[data-copy="consequence"],[data-copy="feedback"],[aria-live],[role="alert"],[role="status"],li,tr,blockquote,figcaption';
+ const control='button,summary,a[href],[role="button"],input[type="submit"]';
+ const title='h1,h2,h3,h4,h5,h6,[role="heading"]';
+ const buttons=nodes(control);
+ const actions=buttons.map(el=>clean(el)||el.value).filter(Boolean);
+ const lines=[],sections=[],metrics=[];
+ const obj=nodes('[data-object]')[0];
+ let lead=false;
+ for(const el of nodes(title+',p,small,span,div,[data-copy="explanation"]')){
+  if(el.closest(control+',label,legend,'+protectedBy)||el.querySelector(control+','+protectedBy+',input,select,textarea'))continue;
+  if(el.matches('div,span')&&el.childElementCount&&!el.matches('[data-copy="explanation"],[role="heading"]'))continue;
+  const value=clean(el);
+  if(!value||value.length>280)continue;
+  lines.push(value);
+  if(rendered&&obj&&el.matches('p,[data-copy="explanation"]')&&el.getBoundingClientRect().bottom<=obj.getBoundingClientRect().top)lead=true;
+ }
+ for(const el of nodes('section,aside,article,[role="region"]')){
+  if(el.closest(protectedBy)||el.querySelector(protectedBy+',section,article,aside,img,svg,video,canvas,input,select,textarea,ul,ol,table'))continue;
+  if(el.querySelector(title)&&clean(el))sections.push(clean(el));
+ }
+ for(const el of nodes('meter,[role="meter"],[data-stat],aside strong,aside output,aside b')){
+  if(!el.matches('meter,[role="meter"],[data-stat]')&&!/\d/.test(clean(el)))continue;
+  const owner=el.closest('[data-essential],[data-fact]');
+  metrics.push(owner?.dataset.essential||owner?.dataset.fact||'');
+ }
+ let nested=0,peers=0;
+ // Compare peers to the declared primary, excluding repeated items and
+ // choices. A visually identical secondary button competes even if unmarked.
+ if(rendered){
+  const style=el=>doc.defaultView.getComputedStyle(el);
+  const signature=el=>{
+   const s=style(el);
+   return [s.backgroundColor,s.color,s.fontWeight,s.fontSize,s.borderRadius].join('|');
+  };
+  for(const primary of buttons.filter(el=>el.hasAttribute('data-primary'))){
+   if(primary.closest('li,tr,[role="group"],[role="listitem"]')||style(primary).backgroundColor==='rgba(0, 0, 0, 0)')continue;
+   peers=Math.max(peers,buttons.filter(el=>el.parentElement===primary.parentElement&&signature(el)===signature(primary)).length);
+  }
+ }
+ if(rendered){
+  const panels=new Set();
+  for(const el of nodes('article,section,aside,div,fieldset,form')){
+   if(el.closest('li,tr,dialog,[role="dialog"]'))continue;
+   const s=doc.defaultView.getComputedStyle(el);
+   const border=['Top','Bottom','Left','Right'].every(side=>parseFloat(s['border'+side+'Width'])>0&&s['border'+side+'Color']!=='rgba(0, 0, 0, 0)');
+   if(!border&&s.boxShadow==='none')continue;
+   if(panels.has(el.parentElement)&&el.parentElement.children.length===1)nested++;
+   panels.add(el);
+  }
+ }
+ return {object:!!obj,actions,lines,sections,metrics,nested,peers,lead,navigation:nodes('nav,[role="navigation"]').length};
 }

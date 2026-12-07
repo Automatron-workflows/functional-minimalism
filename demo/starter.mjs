@@ -1,4 +1,4 @@
-import {composeBrief,selectDecisions} from '../src/core.mjs';
+import {starterRestraint,composeBrief,selectDecisions} from '../src/core.mjs';
 
 // Match the reference component destination installed by `setup ../my-app`.
 // Export only decisions applicable to this screen; never mutate workshop memory.
@@ -12,5 +12,5 @@ export function composeStarterBrief(pack,contract,memory={schema:'design-harness
   if(copy.scope==='screen')copy.target=`${target}/${contract.id}`;
   return copy;
  });
- return composeBrief(starterPack,{...contract,project:target},{schema:'design-harness.memory/1',decisions},{compact:true});
+ return composeBrief(starterPack,{...contract,project:target,restraint:starterRestraint(contract.id)},{schema:'design-harness.memory/1',decisions},{compact:true});
 }

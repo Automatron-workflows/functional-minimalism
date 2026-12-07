@@ -180,6 +180,12 @@ export function mountProduct(doc){
  paint();
 }
 
+// Authored examples are independent of the selected model, trial and prompt.
+export function productReference(id,asset){
+ const layout={timer:'reverse',shop:'spread',stay:'reverse'}[id];
+ return productHTML(id,'controlled',JSON.stringify({layout}),asset);
+}
+
 export function experimentRuns(id,records,seed,mode,asset){
  const study={...products[id],prompt:products[id].goal};
  const runs=records.models.map(model=>{
@@ -190,5 +196,5 @@ export function experimentRuns(id,records,seed,mode,asset){
   return {model,seed,mode,brand:study.brand,createdAt:records.createdAt,composed:true,interactive:true,
    edits:subtractPlan(free).edits,conditions:{before:{html:standard},after:{html:after}}};
  });
- return {index:{models:records.models},runs,local:true,experiment:true,study,asset,records};
+ return {index:{models:records.models},runs,local:true,experiment:true,study,asset,records,referenceHTML:productReference(id,asset)};
 }

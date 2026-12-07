@@ -71,7 +71,7 @@ export async function buildStandalone(){
  css=css.replaceAll("./assets/forest.svg",art);
  const mark='data:image/svg+xml;base64,'+Buffer.from(await read('demo/mark.svg')).toString('base64');
  const core=stripModule(await read('src/core.mjs'));
- const lab=stripModule(await read('src/lab.mjs'));
+ const lab=stripModule(await read('src/browser.mjs'))+'\n'+stripModule(await read('src/lab.mjs'));
  const measure=stripModule(await read('demo/measure.mjs'));
  const compare=stripModule(await read('src/experiment.mjs'))+'\n'+stripModule(await read('src/product-views.mjs'))+'\n'+stripModule(await read('demo/preferences.mjs'))+'\n'+stripModule(await read('src/studies.mjs'))+'\n'+stripModule(await read('src/study-views.mjs'))+'\n'+stripModule(await read('src/atelier.mjs'))+'\n'+stripModule(await read('demo/compare.mjs'));
  const embedded=await labData();

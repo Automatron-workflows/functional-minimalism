@@ -7,7 +7,7 @@ import path from 'node:path';
 import {pathToFileURL} from 'node:url';
 import {root,createServer} from './serve.mjs';
 import {digest,readJSON} from '../src/node.mjs';
-import {auditEvidence} from '../src/core.mjs';
+import {auditEvidence,starterRestraint} from '../src/core.mjs';
 const run=promisify(execFile);
 const candidates=[process.env.CHROME_BIN,...(process.platform==='darwin'?['/Applications/Google Chrome.app/Contents/MacOS/Google Chrome']:['/usr/bin/google-chrome','/usr/bin/chromium','/usr/bin/chromium-browser'])].filter(Boolean);
 let chrome;for(const candidate of candidates){if(await access(candidate).then(()=>true,()=>false)){chrome=candidate;break;}}
@@ -68,7 +68,7 @@ try{
  for(const screen of ['discovery','invoice','project']){
   const evidence={schema:'design-harness.evidence/1',packDigest:digest(pack),capturedAt:new Date().toISOString(),snapshots:collected.filter(s=>s.screen===screen)};
   await writeFile(path.join(artifactDir,`${screen}.evidence.json`),JSON.stringify(evidence,null,2));
-  const report=auditEvidence(pack,await readJSON(path.join(root,`examples/${screen}.screen.json`)),evidence);reports.push({screen,...report});if(report.status!=='pass')process.exitCode=1;
+  const report=auditEvidence(pack,{...await readJSON(path.join(root,`examples/${screen}.screen.json`)),restraint:starterRestraint(screen)},evidence);reports.push({screen,...report});if(report.status!=='pass')process.exitCode=1;
  }
  await writeFile(path.join(artifactDir,'browser-results.json'),JSON.stringify({summary,lab:labSummary,reports},null,2));
  console.log(JSON.stringify({summary:summary.map(r=>({width:r.width,passed:r.passed,failed:r.failed,failures:r.results.filter(t=>!t.pass)})),lab:labSummary.map(r=>({product:r.product,width:r.width,passed:r.passed,failed:r.failed,failures:r.results.filter(t=>!t.pass)})),reports:reports.map(r=>({screen:r.screen,status:r.status,missing:r.missing}))},null,2));

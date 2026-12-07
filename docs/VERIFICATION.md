@@ -1,5 +1,7 @@
 # Functional Minimalism verification · 7 December 2026
 
+The [subtraction experiment](SUBTRACTION.md) covers 81 recorded compositions and 486 browser checks. Thirteen of 27 guided compositions needed edits. Fifteen standard drafts needed scrolling at the smallest width. The experiment uses constrained choices and includes no human preference results.
+
 ## 7 December product studies
 
 The [new product comparison](PRODUCT-STUDIES.md) covers nine model selections and all 24 available layouts across six widths. It records draft failures, recovery settings and the incomplete Llama task draft. The public lab and offline preview use the same renderers. The journal is an excerpt, the light is simulated and the task list resets on reload.

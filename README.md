@@ -6,7 +6,9 @@ Functional Minimalism gives coding agents a portable screen brief, the project鈥
 
 New setups include [rendered review](docs/RENDERED-REVIEW.md). Each state declares which controls belong. Unresolved designs stay out of the delivery result.
 
-[Model review](docs/SELF-REVIEW.md) 路 Compare six models in one gallery. Fresh runs on three models cover a record player, eclipse reminder and rail ticket. Each trial keeps the original HTML and every revision. A working original wins ties in product review.
+[Visual judgment preview](docs/JUDGMENT.md) 路 Compare actual model outputs, inspect three guided directions and rate anonymous pairs. Only independently reviewed improvements qualify for strict delivery. [Pilot evidence](docs/benchmark-v3.json).
+
+[Earlier model review](docs/SELF-REVIEW.md) 路 The previous study covered six models. Fresh runs on three models cover a record player, eclipse reminder and rail ticket. Each trial keeps the original HTML and every revision. A working original wins ties in product review.
 
 [Earlier freeform HTML study](docs/FREEFORM.md) 路 Four open models generated 47 full documents. All 12 matched pairs, failed attempts and five model revisions are available for inspection. The renderer adds no product components.
 

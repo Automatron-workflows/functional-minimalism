@@ -111,3 +111,11 @@ test('a working original wins ties and survives failed redesigns',async()=>{
  assert.equal(failed.status,'blocked');
  assert.ok(!Object.hasOwn(failed,'candidate'));
 });
+
+test('strict mode cannot ship a functional screen with no visual evidence',async()=>{
+ const options={pack,contract,compose:()=> 'draft',exercise:()=>true,visual:{generator:'generator'},
+ render:()=>({schema:'design-harness.evidence/1',snapshots:contract.viewports.map(width=>({...snapshot(),width,scrollWidth:width}))})};
+ assert.equal((await verifyDesign(options)).status,'blocked');
+ assert.equal((await verifyDesign({...options,original:'existing'})).status,'blocked');
+ assert.equal((await verifyDesign({...options,original:'existing',visual:{...options.visual,originalApproved:true}})).source,'original');
+});

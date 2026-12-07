@@ -6,7 +6,7 @@ async function buildWorkshopStandalone(){
  const read=file=>readFile(path.join(root,file),'utf8');
  const assets={};for(const name of ['forest','desert','night'])assets[name]='data:image/svg+xml;base64,'+Buffer.from(await read(`demo/assets/${name}.svg`)).toString('base64');
  const resources={};for(const file of ['packs/studio/pack.json',...['discovery','invoice','project'].map(n=>`examples/${n}.screen.json`)])resources['../'+file]=JSON.parse(await read(file));
- const modules=await Promise.all(['src/core.mjs','src/browser.mjs','demo/starter.mjs','demo/components.mjs','demo/self-test.mjs','demo/app.mjs'].map(read));
+ const modules=await Promise.all(['src/judgment.mjs','src/core.mjs','src/browser.mjs','demo/starter.mjs','demo/components.mjs','demo/self-test.mjs','demo/app.mjs'].map(read));
  let source=modules.map(code=>code.replace(/^import .*;\n/gm,'').replace(/^export /gm,'')).join('\n');
  source=source.replace(/const artworkURL = .*?;\n/,`const artworkURL = name => __assets[name];\n`);
  source=source.replace(/const read=async url=>\{.*?\};/,`const read=async url=>structuredClone(__resources[url]);`);
@@ -59,7 +59,7 @@ async function labData(){
  const freeform=JSON.parse(await read(`demo/freeform.json`));
  const recordings=JSON.parse(await read('demo/studies.json'));
  const trials=JSON.parse(await read('demo/trials.json'));
- return {index,presets,pack,contracts,fixtures,runs,benchmark,gallery,trials,recordings,experiment,photos,pairs,freeformArchive:freeform,reviewedArchive:JSON.parse(await read("demo/reviewed.json"))};
+ return {index,presets,pack,contracts,fixtures,runs,benchmark,gallery,trials,recordings,experiment,photos,pairs,experimentsV3:JSON.parse(await read('demo/explorations.json')),freeformArchive:freeform,reviewedArchive:JSON.parse(await read("demo/reviewed.json"))};
 }
 
 function stripModule(code){return code.replace(/^import .*;\n/gm,'').replace(/^export /gm,'');}
@@ -72,10 +72,10 @@ export async function buildStandalone(){
  const art='data:image/svg+xml;base64,'+Buffer.from(await read('demo/assets/forest.svg')).toString('base64');
  css=css.replaceAll("./assets/forest.svg",art);
  const mark='data:image/svg+xml;base64,'+Buffer.from(await read('demo/mark.svg')).toString('base64');
- const core=stripModule(await read('src/core.mjs'));
+ const core=stripModule(await read('src/judgment.mjs'))+'\n'+stripModule(await read('src/core.mjs'));
  const lab=stripModule(await read('src/browser.mjs'))+'\n'+stripModule(await read('src/lab.mjs'));
  const measure=stripModule(await read('demo/measure.mjs'));
- const compare=stripModule(await read('src/freeform.mjs'))+'\n'+stripModule(await read('src/self-review.mjs'))+'\n'+stripModule(await read('src/experiment.mjs'))+'\n'+stripModule(await read('src/product-views.mjs'))+'\n'+stripModule(await read('demo/preferences.mjs'))+'\n'+stripModule(await read('src/studies.mjs'))+'\n'+stripModule(await read('src/study-views.mjs'))+'\n'+stripModule(await read('src/atelier.mjs'))+'\n'+stripModule(await read('src/directions.mjs'))+'\n'+stripModule(await read('src/pairs.mjs'))+'\n'+stripModule(await read('demo/compare.mjs'));
+ const compare=stripModule(await read('src/freeform.mjs'))+'\n'+stripModule(await read('src/self-review.mjs'))+'\n'+stripModule(await read('src/experiment.mjs'))+'\n'+stripModule(await read('src/product-views.mjs'))+'\n'+stripModule(await read('src/reference-studies.mjs'))+'\n'+stripModule(await read('demo/studies.mjs'))+'\n'+stripModule(await read('src/preferences.mjs'))+'\n'+stripModule(await read('src/gallery.mjs'))+'\n'+stripModule(await read('demo/preferences.mjs'))+'\n'+stripModule(await read('src/studies.mjs'))+'\n'+stripModule(await read('src/study-views.mjs'))+'\n'+stripModule(await read('src/atelier.mjs'))+'\n'+stripModule(await read('src/directions.mjs'))+'\n'+stripModule(await read('src/pairs.mjs'))+'\n'+stripModule(await read('demo/compare.mjs'));
  const embedded=await labData();
  const embeddedJSON=JSON.stringify(embedded).replace(/<\/script/gi,'<\\/script');
  let script=`globalThis.__labData=${embeddedJSON};\n${core}\n${lab}\n${measure}\n${compare}`;

@@ -53,7 +53,7 @@ function hasArtwork(){
  });
 }
 
-async function exercise(frame,result){
+async function exercise(frame,result,onOpen){
  const control=frame.locator('details > summary');
  const visible=()=>frame.evaluate(text=>document.body.innerText.toLowerCase().includes(text.toLowerCase()),result);
  if(await control.count()!==1||!await control.isVisible())return ['missing reversible action'];
@@ -61,12 +61,13 @@ async function exercise(frame,result){
  await control.press('Enter',{timeout:1500});
  if(!await visible())return ['missing action result'];
  const issues=await frame.evaluate(inspectType);
+ if(onOpen)issues.push(...await onOpen());
  await control.press('Enter',{timeout:1500});
  if(await visible())issues.push('result does not close');
  return issues;
 }
 
-export async function renderChecks(runs,dir){
+export async function renderChecks(runs,dir,specs){
  const {chromium}=createRequire(import.meta.url)(process.env.PLAYWRIGHT_PATH||'playwright');
  const browser=await chromium.launch({channel:'chrome',timeout:90000});
  try{
@@ -79,20 +80,38 @@ export async function renderChecks(runs,dir){
    await page.setViewportSize({width,height});
    for(const row of runs){
     const {raw,task,model,pass,round,finish}=row;
+    const spec=specs?.[task];
+    const checks=spec?{facts:spec.facts,action:new RegExp(spec.action,'i')}:freeformChecks[task];
     const src=sanitizeHTML(raw).replaceAll('&','&amp;').replaceAll('"','&quot;').replaceAll('<','&lt;');
     await page.setContent(`<style>body{margin:0}iframe{display:block;width:100%;height:100vh;border:none}</style><iframe sandbox="" srcdoc="${src}"></iframe>`);
-    const frame=page.frames()[1];
+    const frame=await (await page.locator('iframe').elementHandle()).contentFrame();
+    await frame.waitForLoadState('load');
     const snapshot=await frame.evaluate(`(${freeformSnapshot.toString()})(document)`);
     const signals=await frame.evaluate(`(${designSignals.toString()})(document.body,el=>el.checkVisibility({opacityProperty:true,visibilityProperty:true}))`);
-    const issues=[...reviewFreeform(snapshot,freeformChecks[task]),...reviewSignals(signals).map(f=>f.code),...await frame.evaluate(inspectType)];
+    const issues=[...reviewFreeform(snapshot,checks),...reviewSignals(signals).map(f=>f.code),...await frame.evaluate(inspectType)];
     if(await frame.evaluate(()=>[...document.querySelectorAll('footer')].some(el=>el.checkVisibility()&&el.innerText.trim()&&!el.querySelector('details'))))issues.push('review extra footer');
-    if(task!=='rail'&&!await frame.evaluate(hasArtwork))issues.push('weak artwork');
+    if((spec?spec.art:task!=='rail')&&!await frame.evaluate(hasArtwork))issues.push('weak artwork');
     if(finish!=='stop')issues.push('token limit');
     const png=await page.screenshot({animations:'disabled'});
     const file=[model.split('/').at(-1).replace(/[^a-z0-9.-]/gi,'_'),task,pass+(round??''),width].join('-');
     await writeFile(dir+'/'+file+'.png',png);
     (row.pixels??={})[width]=createHash('sha256').update(png).digest('hex');
-    issues.push(...await exercise(frame,outcomes[task]));
+    const onOpen=spec?async()=>{
+     const opened=await frame.evaluate(`(${freeformSnapshot.toString()})(document)`);
+     const image=await page.screenshot({animations:'disabled'});
+     await writeFile(dir+'/'+file+'-open.png',image);
+     (row.frames??=[]).push({width,state:'ready',image:'data:image/png;base64,'+png.toString('base64')},
+      {width,state:'open',image:'data:image/png;base64,'+image.toString('base64')});
+     const defects=reviewFreeform(opened,checks);
+     if(image.equals(png))defects.push('no visible response');
+     return defects;
+    }:null;
+    issues.push(...await exercise(frame,spec?.result??outcomes[task],onOpen));
+    if(spec&&!row.frames?.some(f=>f.width===width)){
+     const failed=await page.screenshot({animations:'disabled'});
+     (row.frames??=[]).push({width,state:'ready',image:'data:image/png;base64,'+png.toString('base64')},
+      {width,state:'open',image:'data:image/png;base64,'+failed.toString('base64')});
+    }
     (row.checks??={})[width]=[...new Set(issues)];
    }
   }

@@ -1,3 +1,4 @@
+import {reviewDesign} from './judgment.mjs';
 // Pure, browser-compatible contracts and checks. No model or service dependency.
 const keyPattern = /^[a-z][a-z0-9]*(?:[.-][a-z0-9]+)*$/;
 const object = value => value !== null && typeof value === 'object' && !Array.isArray(value);
@@ -579,7 +580,7 @@ export function reviewSignals(signals,policy={}){
 
 // An adapter supplies the model and renders its candidate in the real host.
 // Rejected candidates stay in history and never occupy the deliverable slot.
-export async function verifyDesign({pack,contract,memory,compose,render,exercise,repair,original,judge}){
+export async function verifyDesign({pack,contract,memory,compose,render,exercise,repair,original,judge,visual}){
  const brief=composeBrief(pack,contract,memory,{compact:true});
  invariant(contract.restraint&&typeof compose==='function'&&typeof render==='function'&&typeof exercise==='function','Verification requires a scoped contract, composition, rendered evidence and interaction checks');
  const history=[];
@@ -597,10 +598,19 @@ export async function verifyDesign({pack,contract,memory,compose,render,exercise
  }
  const baseline=original===undefined?null:await inspect(original,'original');
  const keep=()=>({status:'pass',candidate:original,source:'original',history});
+ const priorApproved=baseline?.valid&&(!visual||visual.originalApproved===true);
+ const visualEntry=check=>check&&({candidate:check.entry.candidate,model:check.evidence.model??visual.generator,
+  functional:check.valid,frames:check.evidence.frames,approved:check===baseline&&priorApproved});
  let candidate=await compose(brief);
  for(let pass=0;pass<=3;pass++){
-  const {entry,evidence,valid}=await inspect(candidate,pass);
-  if(valid){
+  const check=await inspect(candidate,pass);
+  const {entry,evidence,valid}=check;
+  if(valid&&visual){
+   const verdict=await reviewDesign({...visual,brand:pack.id,contract,original:visualEntry(baseline),candidate:visualEntry(check)});
+   entry.review=verdict;
+   if(verdict.decision==='approve')return {status:'pass',candidate,source:'guided',history};
+   if(!verdict.defects.length)break;
+  }else if(valid){
    if(baseline?.valid&&Object.is(candidate,original))return keep();
    if(judge){
     const review=await judge({contract,pack,baseline,candidate,evidence,pass});
@@ -614,7 +624,7 @@ export async function verifyDesign({pack,contract,memory,compose,render,exercise
   if(pass===3||typeof repair!=='function')break;
   candidate=await repair({brief,...entry,pass:pass+1});
  }
- return baseline?.valid?keep():{status:'blocked',history};
+ return priorApproved?keep():{status:'blocked',history};
 }
 
 // Give providers only the decisions the host has left open. A provider with

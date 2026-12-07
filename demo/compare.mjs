@@ -1,3 +1,4 @@
+import {setupStudies} from './studies.mjs';
 import {comparisonGallery,trialMessages,findingsFor} from '../src/self-review.mjs';
 import {freeformTasks,freeformRuns,freeformMessages} from '../src/freeform.mjs';
 import {matchedRequest} from '../src/directions.mjs';
@@ -5,7 +6,8 @@ import {pairedRuns,renderPair} from '../src/pairs.mjs';
 import {designSignals} from '../src/browser.mjs';
 import {products,trialRequest,trialSeeds,scopedRequest} from '../src/experiment.mjs';
 import {experimentRuns,mountProduct,productHTML} from '../src/product-views.mjs';
-import {setupPreference} from './preferences.mjs';
+import {visualGallery,comparisonDeck} from '../src/gallery.mjs';
+import {setupPreference,applyPreferences} from './preferences.mjs';
 import {studies,studyDraft,studySelection} from '../src/studies.mjs';
 import {renderStudy,recordedStudy} from '../src/study-views.mjs';
 import {buildCompositionMessages,renderAtelier,materializeTrials} from '../src/atelier.mjs';
@@ -40,9 +42,9 @@ function preset(){return data?.presets?.presets[0]??null;}
 async function fetchJSON(url){const response=await fetch(url,{cache:'no-store'});if(!response.ok)throw new Error(`${url} returned ${response.status}`);return response.json();}
 async function loadRecordings(playground){
  if(freeform){
-  const [current,archive]=await Promise.all([globalThis.__labData?.reviewedArchive??fetchJSON('./reviewed.json'),globalThis.__labData?.freeformArchive??fetchJSON('./freeform.json')]);
+  const [current,archive,experiments]=await Promise.all([globalThis.__labData?.reviewedArchive??fetchJSON('./reviewed.json'),globalThis.__labData?.freeformArchive??fetchJSON('./freeform.json'),globalThis.__labData?.experimentsV3??fetchJSON('./explorations.json')]);
   if(params.get('series')==='original')return freeformRuns(product,archive,params.get('pass')??'auto');
-  return comparisonGallery(product,current,archive,selected,params.get('pass')??'auto');
+  return {...visualGallery(product,current,archive,experiments,selected,params.get('pass')??'auto'),deck:comparisonDeck(current,archive,experiments)};
  }
  const archive=params.get('series')==='archive'||params.get('view')==='reviewed'||['beam-free','claude-haiku-5-5','longcat-2.5-free','qwen3.8-flash'].includes(selected);
  if(!archive){
@@ -176,8 +178,8 @@ function initFreeformInfo(){
  };
  setupPreference(()=>{
   const r=activeRun();
-  return {product,model:r.model.id,mode:(r.tested?'reviewed-':'freeform-')+(r.conditions.after.round??0),untrusted:true,seed:r.conditions.before.seed,standard:r.conditions.before.html,free:r.conditions.after.html};
- });
+  return {product,model:r.model.id,revision:r.model.revision,mode:(r.exploration?'direction-':r.tested?'reviewed-':'freeform-')+(r.conditions.after.variant??r.conditions.after.round??0),untrusted:true,seed:r.conditions.before.seed,standard:r.conditions.before.html,free:r.conditions.after.html};
+ },data.deck);
  $('#about-title').textContent='How to compare';
  $('#about p').textContent='Both screens use the same model, task and settings. Each was written from scratch. Scripts and external resources are blocked.';
  $('#about .key').innerHTML='<dt>Before</dt><dd>Task only</dd><dt>After</dt><dd>Task and a written design brief</dd>';
@@ -190,7 +192,7 @@ function initFreeformInfo(){
   evidence.replaceChildren();
   if(run.tested){
    const p=document.createElement('p');
-   p.textContent='The same version is checked at 320, 390 and 1280 px. The action is simulated. Check results describe function and layout. You judge the design.';
+   p.textContent=run.decision==='approve'?'Independent visual and functional checks passed.':(run.conditions.after.verdict?.reason??'This recording has no independent visual approval.')+' The action is simulated.';
    evidence.append(p);
   }else if(run.conditions.repair){
    const p=document.createElement('p');
@@ -212,8 +214,9 @@ function initFreeformInfo(){
    if(run.conditions[key]!==run.conditions.after)versions.push([key,title]);
   }
   versions.push(['initial','Original rules'],['generic','Revised rules']);
+  if(run.options)versions.splice(1,versions.length,...run.options.map(r=>[r,r.repair?'Revision '+r.repair:'Direction '+r.variant]));
   for(const [pass,title] of versions){
-   const row=run.conditions[pass];
+   const row=typeof pass==='string'?run.conditions[pass]:pass;
    if(!row)continue;
    const detail=document.createElement('details'),summary=document.createElement('summary'),pre=document.createElement('pre');
    summary.textContent=title+' · Prompt and reply'+(row.finish==='stop'?'':' · Token limit');
@@ -335,7 +338,12 @@ const activeRun=()=>data.runs.find(run=>run.model.id===selected);
 function recordingStatus(run,side){
  const row=run.conditions[side];
  if(row.finish!=='stop')return 'Incomplete';
+ if(side==='before'&&run.decision==='hold')return 'Under review';
  if(!run.tested)return 'Earlier recording';
+ if(side==='after'&&run.decision==='approve')return 'Approved';
+ if(side==='before'&&run.decision==='retain')return 'Original retained';
+ if(side==='after'&&run.decision==='hold'&&!row.issues?.length)return 'Review pending';
+ if(side==='after'&&run.comparison==='Checks passed')return 'Visual review pending';
  if(side==='before')return findingsFor(row).length?'Needs review':'Original';
  return run.comparison;
 }
@@ -361,8 +369,9 @@ function renderStage(){
   if(activeRun()?.conditions.third)options.push(new Option('Revision 3','3'));
   if(activeRun()?.conditions.polish)options.push(new Option('Refinement','4'));
   if(activeRun()?.conditions.visual)options.push(new Option('Visual edit','5'));
+  if(activeRun()?.options)options.splice(0,options.length,...activeRun().options.map(row=>new Option(row.repair?'Revision '+row.repair:'Direction '+row.variant,'d'+row.variant)));
   $('#revision').replaceChildren(...options);
-  $('#revision').value=String(activeRun()?.conditions.after.round??'first');
+  $('#revision').value=activeRun()?.options?'d'+activeRun().conditions.after.variant:String(activeRun()?.conditions.after.round??'first');
  }
  $('#settings').textContent=data.paired?'Run '+(trialSeeds.indexOf(seed)+1)+(activeRun()?.same?' · Same':''):modeNames[composition];
  for(const child of stage.children)child.contentDocument?.dispatchEvent(new Event('productvisibility'));
@@ -520,7 +529,8 @@ function renderRecordedCards(){
   grid.append(card);
  }
  const view=new URLSearchParams(location.search).get('view');
- setAllSides(['reviewed','html'].includes(view)?view:startSide(),{sync:false});
+ const preferred=activeRun()?.decision==='retain'||activeRun()?.decision==='hold'?'before':'after';
+ setAllSides(view?(['reviewed','html'].includes(view)?view:startSide()):preferred,{sync:false});
  if(!count){const empty=document.createElement('p');empty.className='rail-empty';empty.textContent='No recorded designs loaded.';grid.append(empty);}
 }
 function liveCard(target){
@@ -718,7 +728,7 @@ async function runComparison(){
      markLiveCard(target,'Harness');
      const context=presetContext(promptText,preset(),data.gallery);
      const composed=!!(exact||!data.paired&&!data.freeform&&context.preset?.referenceHTML);
-     const harness=await call(nativeTask?trialMessages(product,'brief'):paired?matched('after'):experiment?messages('scoped'):exact?studySelection(data.study,baseline.text):composed?buildCompositionMessages(promptText,baseline.text):guidedHTML(request));
+     const harness=await call(nativeTask?applyPreferences(trialMessages(product,'brief'),product):paired?matched('after'):experiment?messages('scoped'):exact?studySelection(data.study,baseline.text):composed?buildCompositionMessages(promptText,baseline.text):guidedHTML(request));
      let afterHTML;
      try{
       afterHTML=paired?pairedHTML(harness.text):experiment?draw('scoped',harness.text):exact?renderStudy(product,harness.text):composed?renderAtelier(harness.text,data.fixtures[context.preset.id],context.preset.referenceHTML):sanitizeHTML(extractHTML(harness.text));
@@ -906,7 +916,9 @@ function wire(){
  $('#disconnect-button').addEventListener('click',disconnectProvider);
  showRecordedButton.addEventListener('click',()=>{state.results=new Map();renderRecordedCards();});
  window.addEventListener('resize',()=>{scaleCardFrames();});
- picker.addEventListener('change',()=>{selected=picker.value;all=false;setAllSides(state.side);});
+ picker.addEventListener('change',()=>{selected=picker.value;all=false;
+  const decision=activeRun()?.decision;
+  setAllSides(decision==='retain'||decision==='hold'?'before':decision==='approve'?'after':state.side);});
  overview.addEventListener('click',()=>{all=true;setAllSides(state.side);$('#single').focus();});
  $('#single').addEventListener('click',()=>{all=false;setAllSides(state.side);picker.focus();});
  review.addEventListener('click',()=>setAllSides(['reviewed','html'].includes(state.side)?'after':data.local?'html':'reviewed'));
@@ -929,6 +941,7 @@ async function boot(){
   return;
  }
  stage.classList.toggle('model-document',!!data.freeform);
+ setupStudies(product);
  const switcher=$('#collection');
  switcher.href=data.freeform?'?product=shop':'?series=freeform';
  switcher.textContent=data.freeform?'Earlier component studies':'Back to model comparisons';

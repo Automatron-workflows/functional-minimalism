@@ -1,6 +1,8 @@
 # Functional Minimalism verification · 7 December 2026
 
-[Model review](SELF-REVIEW.md) · Compare six models in one gallery. Fresh runs on three models cover a record player, eclipse reminder and rail ticket. Each trial keeps the original HTML and every revision. A working original wins ties in product review.
+[Visual judgment preview](JUDGMENT.md) · Compare actual model outputs, inspect three guided directions and rate anonymous pairs. Only independently reviewed improvements qualify for strict delivery. [Pilot evidence](benchmark-v3.json).
+
+[Earlier model review](SELF-REVIEW.md) · The previous study covered six models. Fresh runs on three models cover a record player, eclipse reminder and rail ticket. Each trial keeps the original HTML and every revision. A working original wins ties in product review.
 
 [Earlier freeform HTML study](FREEFORM.md) · Four open models generated 47 full documents. All 12 matched pairs, failed attempts and five model revisions are available for inspection. The renderer adds no product components.
 

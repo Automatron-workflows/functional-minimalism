@@ -1,0 +1,130 @@
+[
+  {
+    "id": "qwen3-4b",
+    "label": "Qwen3 4B",
+    "repository": "mlx-community/Qwen3-4B-Instruct-2507-4bit",
+    "revision": "50d427756c6b1b2fe0c0a10f67fbda1fc8e82c1b",
+    "weights": [
+      {
+        "file": "model.safetensors",
+        "sha256": "2a73c6c248601ab904e035548abd8e6abb65ea27dcb5f342fb0a8910eb44173f"
+      }
+    ]
+  },
+  {
+    "id": "smollm3-3b",
+    "label": "SmolLM3 3B",
+    "repository": "mlx-community/SmolLM3-3B-4bit",
+    "revision": "d3a7e0594d6642dbcfb7d149bed8b0bdf49f95ce",
+    "weights": [
+      {
+        "file": "model.safetensors",
+        "sha256": "d501e6193d7eb84e10d3c377007d1fc4b4b2fa08799dd10fa4f6a75033334a70"
+      }
+    ]
+  },
+  {
+    "id": "qwen2.5-coder-1.5b",
+    "label": "Qwen2.5 Coder 1.5B",
+    "repository": "mlx-community/Qwen2.5-Coder-1.5B-Instruct-4bit",
+    "revision": "b3252a2f97102b1fb1571fec2c9b27219a8536be",
+    "weights": [
+      {
+        "file": "model.safetensors",
+        "sha256": "daeab4764fb420d161721791cf2e509e2de81a7af4223646e7bed2bf82c57b58"
+      }
+    ]
+  },
+  {
+    "id": "granite-3.3-2b",
+    "label": "Granite 3.3 2B",
+    "repository": "mlx-community/granite-3.3-2b-instruct-4bit",
+    "revision": "58246c5498495c14599525c852cfadb66c9f3084",
+    "weights": [
+      {
+        "file": "model.safetensors",
+        "sha256": "f37ff14b14f2db07b4fc476e57e619b038b264fcc9f0681bc13274772698ac93"
+      }
+    ]
+  },
+  {
+    "id": "qwen3-1.7b",
+    "label": "Qwen3 1.7B",
+    "repository": "mlx-community/Qwen3-1.7B-4bit",
+    "revision": "3b1b1768f8f8cf8351c712464f906e86c2b8269e",
+    "weights": [
+      {
+        "file": "model.safetensors",
+        "sha256": "0e86d9677e519323849eac1bc272caae88567a481ff188c431f70be543d9995f"
+      }
+    ]
+  },
+  {
+    "id": "qwen3.5-0.8b",
+    "label": "Qwen3.5 0.8B",
+    "repository": "mlx-community/Qwen3.5-0.8B-4bit",
+    "revision": "da28692b5f139cb0ec58a356b437486b7dac7462",
+    "weights": [
+      {
+        "file": "model.safetensors",
+        "sha256": "f5a0d9dd3efa73510542a8023d610ff26be2b4b020d181cfc4bedaa1fcc5dd9e"
+      }
+    ]
+  },
+  {
+    "id": "qwen2.5-coder-7b",
+    "label": "Qwen2.5 Coder 7B",
+    "repository": "mlx-community/Qwen2.5-Coder-7B-Instruct-4bit",
+    "revision": "019cc73c45c770444708a6dd8690c66243cc5c80",
+    "weights": [
+      {
+        "file": "model.safetensors",
+        "sha256": "56a3d94706833f753e6c6b47ea57af8ef638cd8cc1d74eca1142ba640b26060e"
+      }
+    ]
+  },
+  {
+    "id": "granite-4-tiny",
+    "label": "Granite 4 Tiny",
+    "repository": "mlx-community/granite-4.0-h-tiny-4bit",
+    "revision": "02c8783da0cb171942e30a7dde8acce11fe82e0d",
+    "weights": [
+      {
+        "file": "model.safetensors",
+        "sha256": "fc076be2631a2a6b6ca15cbe742d034f9a2217a73ab1238c351b0358085738ea"
+      }
+    ]
+  },
+  {
+    "id": "ministral-3-8b",
+    "label": "Ministral 3 8B",
+    "repository": "mlx-community/Ministral-3-8B-Instruct-2512-4bit",
+    "revision": "182f003f01daa75f9de0f2c4d379722fd0bc1c61",
+    "weights": [
+      {
+        "file": "model-00001-of-00002.safetensors",
+        "sha256": "0b7c0de8f4da647f054095add6d93c1cfdd7f7f38128ecb666ebace634169aa6"
+      },
+      {
+        "file": "model-00002-of-00002.safetensors",
+        "sha256": "aa49bdcf4394ab16f0cbd45b750313978073f514da8b56e802ee3c7568b3a865"
+      }
+    ]
+  },
+  {
+    "id": "qwen3-vl-8b",
+    "label": "Qwen3 VL 8B",
+    "repository": "mlx-community/Qwen3-VL-8B-Instruct-4bit",
+    "revision": "defcdea7cc7a4b0858fea563cbbce171d328e457",
+    "weights": [
+      {
+        "file": "model-00001-of-00002.safetensors",
+        "sha256": "7c637158b2203e321d83596d3661f33b7b98a72beddfaaaa0eddc512acbdd1fb"
+      },
+      {
+        "file": "model-00002-of-00002.safetensors",
+        "sha256": "77190cd1dcf244522869bf923558340112b26d7db2ef3692f88407dd9b33c25d"
+      }
+    ]
+  }
+]

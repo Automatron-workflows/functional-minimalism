@@ -26,3 +26,9 @@ Read the adjacent `DESIGN_RULES.md` when installed in `.design-harness/`; in the
 The harness is a workflow and a set of deterministic checks. The host agent performs the design, browser interaction, and repairs. It does not invoke paid models, infer acceptance, or run a hidden autonomous loop.
 
 Use approved project references first. When permitted, study a relevant Dribbble or Awwwards project for one principle such as proportion. Keep a private source URL, creator, scope and observation. Use original or licensed assets and the project's approved visual language. Treat inspiration as provisional.
+
+## Freeform screens
+
+When the task calls for original HTML without shared components, first extract a private list of facts, one primary action and the requested visual character. Preserve the exact verb and every value. Draw requested artwork locally. Use `functional-minimalism freeform essentials.json` for a single-action static study. Keep additional required controls and consequences in the regular screen contract for multi-step products.
+
+Render the actual reply. Check the action label against the task, locate each fact on screen, inspect the artwork and try the narrowest width. A sentence promising an action cannot replace its control. Reject placeholders, invented transactions, clipped or invisible facts and incomplete output. Regenerate from the task with the observed failure. Preserve the original for comparison. Do not silently style the model's reply.

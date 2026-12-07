@@ -15,7 +15,9 @@ export function setupPreference(getPair){
  }
  function ready(){button.disabled=seen.size!==2||!form.checkValidity();}
  frame.addEventListener('load',()=>{
-  if(!dialog.open||!frame.contentDocument?.querySelector('main'))return;
+  if(!dialog.open||!frame.hasAttribute('srcdoc'))return;
+  if(pair.untrusted){seen.add(frame.title);ready();return;}
+  if(!frame.contentDocument?.querySelector('main'))return;
   mountProduct(frame.contentDocument);
   frame.contentDocument.addEventListener('keydown',event=>{if(event.key==='Escape')dialog.close();});
   seen.add(frame.title);ready();
@@ -27,6 +29,7 @@ export function setupPreference(getPair){
  }
  document.querySelector('#blind').onclick=()=>{
   pair=getPair();
+  frame.setAttribute('sandbox',pair.untrusted?'':'allow-same-origin');
   key=(pair.mode?'fm.vote.paired.'+pair.mode+'.':'fm.vote.scoped.v2.')+[pair.product,pair.model,pair.seed].join('.');
   order=crypto.getRandomValues(new Uint8Array(1))[0]%2?['standard','free']:['free','standard'];
   seen=new Set();reset();dialog.showModal();show(0);

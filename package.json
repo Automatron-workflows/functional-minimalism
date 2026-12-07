@@ -38,6 +38,8 @@
     "trials:paired": "node scripts/paired-trials.mjs",
     "trials:directions": "node scripts/explore.mjs",
     "trials:experiment": "node scripts/experiment.mjs",
+    "trials:freeform": "node scripts/freeform.mjs",
+    "audit:freeform": "node scripts/audit-freeform.mjs",
     "audit:keyboard": "node scripts/keyboard-experiment.mjs"
   },
   "files": [

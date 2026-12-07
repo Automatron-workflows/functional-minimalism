@@ -150,3 +150,37 @@ export function designSignals(root, visible, rendered=true){
  }
  return {object:!!obj,actions,lines,sections,metrics,nested,peers,lead,navigation:nodes('nav,[role="navigation"]').length};
 }
+
+// Inspect generated documents inside the browser, never by trusting model claims.
+export function freeformSnapshot(doc){
+ const win=doc.defaultView,body=doc.body;
+ const visible=el=>el.checkVisibility({opacityProperty:true,visibilityProperty:true});
+ const controls=[...body.querySelectorAll('button,a[href],summary,[role=button],input[type=submit]')]
+  .filter(visible).map(el=>{
+   const {width,height,top}=el.getBoundingClientRect();
+   return {label:el.innerText||el.getAttribute('aria-label')||el.value||'',width,height,top};
+  });
+ const walker=doc.createTreeWalker(body,win.NodeFilter.SHOW_TEXT);
+ const boxes=[];
+ let overlap=false,occluded=false,node;
+ while((node=walker.nextNode())){
+  const el=node.parentElement;
+  if(!node.textContent.trim()||!visible(el)||el.closest('style,script,svg,template'))continue;
+  const range=doc.createRange();
+  range.selectNodeContents(node);
+  for(const rect of range.getClientRects()){
+   if(rect.width<3||rect.height<3)continue;
+   const x=rect.left+rect.width/2,y=rect.top+rect.height/2;
+   if(x>=0&&y>=0&&x<win.innerWidth&&y<win.innerHeight){
+    const top=doc.elementFromPoint(x,y);
+    if(top&&!el.contains(top)&&!top.contains(el))occluded=true;
+   }
+   if(boxes.some(b=>Math.min(rect.right,b.right)-Math.max(rect.left,b.left)>4&&
+    Math.min(rect.bottom,b.bottom)-Math.max(rect.top,b.top)>.35*Math.min(rect.height,b.height)))overlap=true;
+   boxes.push(rect);
+  }
+ }
+ return {text:body.innerText.trim(),controls,overlap,occluded,
+  overflow:doc.documentElement.scrollWidth>win.innerWidth+1,
+  placeholder:[...doc.images].some(i=>!i.naturalWidth)};
+}

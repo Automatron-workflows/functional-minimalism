@@ -734,3 +734,31 @@ dialog.viewer[open] {
 @media(max-width:840px){
  #criteria:not([hidden]){display:grid;grid-template-columns:1fr 1fr;gap:8px 16px}
 }
+#collection { text-decoration:none; color:var(--muted); min-height:44px }
+#collection:hover { color:var(--ink) }
+#about .evidence details+details { border-top:1px solid var(--line) }
+#about .evidence pre { text-align:left; user-select:text }
+#about .evidence p { margin:8px 0; font-size:13px }
+#stage .unfinished { position:absolute; inset:0; display:grid; place-items:center; background:var(--canvas); color:var(--muted); font-size:14px; z-index:2 }
+@media(min-width:1050px){
+ .models-grid.local-grid:has(.model-card:nth-child(4)){grid-template-columns:repeat(2,minmax(0,1fr));max-width:1120px;margin:auto}
+}
+@media(max-width:395px){
+ .header-actions {gap:10px}
+ .header-link,.set-up {font-size:11px}
+ .wordmark {font-size:15px}
+}
+@media(max-width:345px){
+ .header-actions {gap:8px}
+ .wordmark {max-width:100px;line-height:1.05}
+}
+.evidence>a {display:inline-block;padding-block:8px;color:var(--ink)}
+@media(max-width:640px){
+ .stage-tools:has(#revision:not([hidden])) { justify-content:space-between; gap:6px }
+ .stage-tools:has(#revision:not([hidden])) #overview { margin:0; font-size:0 }
+ .stage-tools:has(#revision:not([hidden])) #overview:after { content:"All models"; font-size:12px }
+}
+#stage .unfinished { padding:24px; text-align:center; line-height:1.5; text-wrap:balance }
+#revision { background:var(--canvas); border:0; min-height:44px; font-family:inherit; cursor:pointer }
+#revision { width:auto; padding:0 2px; flex:none }
+.stage-tools .quiet { white-space:nowrap }

@@ -66,7 +66,7 @@ export function sanitizeHTML(input, { csp = true } = {}) {
   html = html.replace(/<meta\b[^>]*charset\b[^>]*>/gi, '');
   html = html.replace(/<meta\b[^>]*name\s*=\s*(?:"viewport"|'viewport'|viewport)[^>]*>/gi, '');
   html = html.replace(/<script\b[\s\S]*?<\/script\s*>/gi, '');
-  html = html.replace(/<script\b[^>]*\/?>/gi, '');
+  html = html.replace(/<script\b[\s\S]*$/i, '');
   html = html.replace(/<style\b[^>]*>[\s\S]*?<\/style\s*>/gi, style =>
     style.replace(/@import[^;]+;/gi, '').replace(/url\(\s*(['"]?)https?:[\s\S]*?\1\s*\)/gi, 'none')
   );

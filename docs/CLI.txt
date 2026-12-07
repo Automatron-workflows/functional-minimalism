@@ -40,3 +40,6 @@ Existing connections are never overwritten; review and move one aside before rec
 brief/check detect relevant React declaration/config drift; installed versions are not certified.
 surface plans and essentialByState add task-scope and alternate-state information checks.
 Legacy bin/design-harness.mjs remains available. No npm package is published.
+
+freeform <essentials.json> [--out brief.txt]
+  Turn facts, an action and the product’s visual character into a layout-free HTML brief.

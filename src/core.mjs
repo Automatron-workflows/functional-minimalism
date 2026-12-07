@@ -626,3 +626,35 @@ export function remainingDirections(approved,used=[]){
  invariant(strings(approved)&&unique(approved)&&approved.length&&strings(used)&&unique(used)&&used.every(id=>approved.includes(id)),'Invalid art direction history');
  return approved.filter(id=>!used.includes(id));
 }
+
+// Freeform generation has no component contract to protect the object or facts.
+export const freeformGuidance=[
+ 'Design the actual object first. Preserve every requested fact, name, value, state and action exactly once. Artwork requested by the user is essential.',
+ 'Make one unmistakable focal point. If art is requested, draw it at generous scale with original CSS geometry, layered gradients or inline SVG. Use precise hex colors. No image placeholders or external assets.',
+ 'Let the subject determine the composition. Use intentional negative space, strong type scale and crisp alignment. Avoid a generic floating card, heavy shadows and decorative frames.',
+ 'Show only what helps a person act. Omit introductory text, repeated titles, instructions, menus and unrelated controls. Use a clear verb on the main button.',
+ 'Check contrast and spacing at 320px and on a wide screen. Use fluid sizes, border-box sizing, readable labels and a 44px minimum action height. Keep all content reachable.',
+ 'Return only finished HTML and CSS. No JavaScript, event handlers or explanation.'
+].join(' ');
+
+export function freeformBrief({facts,action,character}){
+ invariant(strings(facts)&&facts.length&&unique(facts)&&text(action)&&text(character),'Missing freeform essentials');
+ return [
+  'Design the object itself. Choose your own composition. Aim for a single striking, precise, editorial image.',
+  'Visible facts, once each: '+facts.join(' · ')+'.',
+  'One native button only, labelled “'+action+'”. No other controls, prose, branding or headings.',
+  character,
+  'Use generous scale, optical alignment and quiet negative space. No outer card, shadows, emoji or placeholders.',
+  'Write compact responsive HTML with simple CSS. Use border-box, margin:0 on body, fluid dimensions, strong contrast and a button at least 44px tall. Fit 320px. Keep all facts visible.',
+  'Finish the document in under 900 tokens. No images from URLs, scripts, comments or explanation.'
+ ].join('\n');
+}
+
+// A failed render gets a fresh document. No reference HTML is passed back.
+export function freeformRepair(brief,findings){
+ invariant(text(brief)&&strings(findings)&&findings.length,'Report the observed rendering problem');
+ return [brief,'Render review: '+findings.join('. ')+'.',
+  'Generate a new solution. Use normal document flow with flex or grid, fluid widths and gap. No absolute or fixed positioning. Keep typography, art and the action in separate non-overlapping space. No text on art. No overflow clipping.',
+  'Use the entire viewport as one continuous canvas, no boxed mock device. Aim for refined print-quality typography and a strong graphic silhouette. Use flat colors and CSS gradients. Keep all text legible at 320px.'
+ ].join('\n');
+}

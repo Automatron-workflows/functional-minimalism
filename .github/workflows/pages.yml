@@ -34,6 +34,9 @@ jobs:
       - run: npm run audit:studies
         env:
           CHROME_BIN: /usr/bin/google-chrome
+      - run: npm run audit:experiment
+        env:
+          CHROME_BIN: /usr/bin/google-chrome
       - run: npm run test:browser
         env:
           CHROME_BIN: /usr/bin/google-chrome

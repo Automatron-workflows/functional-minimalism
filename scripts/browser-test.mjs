@@ -47,7 +47,7 @@ try{
  const base=`http://127.0.0.1:${server.address().port}`;
  try{
   const cases=[320,390,768,1024,1440,1920].map(width=>['invoice',width]);
-  for(const product of ['journal','light','tasks'])cases.push([product,320],[product,1440]);
+  for(const product of ['journal','light','tasks','shop','timer','stay'])cases.push([product,320],[product,1440]);
   for(const [product,width] of cases){
    const profile=await mkdtemp(path.join(os.tmpdir(),'functional-minimalism-lab-check-'));
    try{

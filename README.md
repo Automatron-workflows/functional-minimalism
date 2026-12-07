@@ -92,7 +92,9 @@ npm run build
 npm run dev
 ```
 
-Open **http://127.0.0.1:4178/demo/**. Try **Journal**, **Lighting**, **Tasks** and **Invoice**. Compare the model’s HTML draft (**Before**) with its layout rendered by the selected design system (**After**). **Reference** opens a separate authored layout. The invoice also offers **HTML pass** for the freeform rewrite. See the [product audit](docs/PRODUCT-STUDIES.md) and [invoice audit](docs/MODEL-AUDIT.md).
+Open **http://127.0.0.1:4178/demo/**. Start with **Shop**, **Stay** or **Timer**. Compare standard and guided compositions, inspect the edits or take a blind test. See the [81 recorded trials](docs/SUBTRACTION.md).
+
+Try **Journal**, **Lighting**, **Tasks** and **Invoice**. Compare the model’s HTML draft (**Before**) with its layout rendered by the selected design system (**After**). **Reference** opens a separate authored layout. The invoice also offers **HTML pass** for the freeform rewrite. See the [product audit](docs/PRODUCT-STUDIES.md) and [invoice audit](docs/MODEL-AUDIT.md).
 
 Choose **Try it** to generate with a configured connector or your provider. Provider charges may apply. No real payment occurs. **Set up** includes the source archive and commands.
 

@@ -108,6 +108,14 @@ export function validateContract(contract) {
       invariant(c.risk===undefined||['ordinary','consequential'].includes(c.risk),'Unknown control risk');
       if(c.presentation==='icon')invariant(text(c.familiarity)&&c.risk!=='consequential','Icon-only controls need a familiarity rationale; consequential actions need text');
     }
+    if(surface.regionsByState!==undefined){
+      invariant(object(surface.regionsByState),'Expected region plans by state');
+      for(const [state,plan] of Object.entries(surface.regionsByState)){
+        invariant(contract.states.includes(state)&&object(plan),'Unknown region state');
+        const result=reduceSurface(plan.regions,plan.required);
+        invariant(result.status==='pass','Uncovered tasks in '+state+': '+result.missing.join(', '));
+      }
+    }
     if(surface.maxVisibleFeatures!==undefined)invariant(Number.isInteger(surface.maxVisibleFeatures)&&surface.maxVisibleFeatures>=1,'Visible feature limit must be positive');
   }
   return contract;
@@ -119,6 +127,10 @@ function surfaceBrief(contract){
   const {features,controls,maxVisibleFeatures}=contract.surface;
   return ['Surface decisions:',...features.map(f=>`${f.placement}: ${f.id} — ${f.reason}`),
     ...controls.map(c=>`${c.id}: ${c.presentation} "${c.label}" in ${c.states.join('/')} ${c.familiarity?`(${c.familiarity}; verify with people)`:''}`),
+    ...Object.entries(contract.surface.regionsByState??{}).map(([state,plan])=>{
+      const result=reduceSurface(plan.regions,plan.required);
+      return `${state} visible data-region markers: ${result.keep.join(', ')}. Omit other regions.`;
+    }),
     ...stateRules,...(maxVisibleFeatures?[`Visible feature limit: ${maxVisibleFeatures}.`]:[]),
     'Make the object and action apparent through composition. Remove duplicate introductions first. Keep useful labels, values, units, feedback and recovery. Never replace visible labels with tooltips to meet a text budget.'
   ].join('\n');
@@ -255,6 +267,19 @@ export function composeBrief(pack, contract, memory={schema:'design-harness.memo
 // and similarity signals remain advisory in reviewCopy.
 export function auditRestraint(snapshot,contract={}){
   const findings=[];
+  const plan=contract.surface?.regionsByState?.[snapshot.state];
+  if(plan){
+    const {keep}=reduceSurface(plan.regions,plan.required);
+    if(!strings(snapshot.regions))findings.push({severity:'error',code:'missing-region-evidence',message:'Capture visible data-region markers.'});
+    else{
+      const seen=new Set();
+      for(const id of snapshot.regions){
+        if(!keep.includes(id)||seen.has(id))findings.push({severity:'error',code:'extra-region',message:'Remove or justify region '+id});
+        seen.add(id);
+      }
+      for(const id of keep)if(!seen.has(id))findings.push({severity:'error',code:'missing-region',message:'Restore region '+id});
+    }
+  }
   const allowed=new Set((contract.information??[]).filter(i=>i.repeat).map(i=>i.id));
   const normalize=value=>value.normalize('NFKC').toLowerCase().replace(/[^\p{L}\p{N}]+/gu,' ').trim();
   const labels=new Set(),sections=new Set();
@@ -404,4 +429,34 @@ export function layoutCandidates(choices){
   plans=plans.flatMap(plan=>Object.keys(options).map(value=>({...plan,[key]:value})));
  }
  return plans.map(plan=>JSON.stringify(plan));
+}
+
+// The host owns the task requirements. A model cannot grant its own additions
+// a new purpose or remove a binding that the current state needs.
+export function reduceSurface(regions,required){
+ invariant(Array.isArray(regions)&&regions.every(object)&&strings(required)&&required.length&&unique(required),'Invalid surface requirements');
+ const ids=regions.map(r=>r.id);
+ invariant(unique(ids)&&regions.every(r=>text(r.id)&&strings(r.serves)&&unique(r.serves)&&['essential','optional','protected'].includes(r.kind)),'Invalid region');
+ const keep=new Set(),covered=new Set(),removed=[];
+ function retain(region){
+  keep.add(region.id);
+  for(const fact of region.serves)covered.add(fact);
+ }
+ for(const region of regions)if(region.kind!=='optional')retain(region);
+ for(const region of regions){
+  if(keep.has(region.id))continue;
+  if(region.serves.some(id=>required.includes(id)&&!covered.has(id)))retain(region);
+  else removed.push({id:region.id,reason:region.serves.some(id=>covered.has(id))?'already covered':'outside task'});
+ }
+ // A later region may already provide everything an earlier optional one added.
+ const counts=new Map();
+ for(const r of regions)if(keep.has(r.id))for(const id of r.serves)counts.set(id,(counts.get(id)??0)+1);
+ for(const r of regions){
+  if(r.kind!=='optional'||!keep.has(r.id)||r.serves.some(id=>required.includes(id)&&counts.get(id)===1))continue;
+  keep.delete(r.id);
+  for(const id of r.serves)counts.set(id,counts.get(id)-1);
+  removed.push({id:r.id,reason:'already covered'});
+ }
+ const missing=required.filter(id=>!covered.has(id));
+ return {status:missing.length?'fail':'pass',missing,removed,keep:ids.filter(id=>keep.has(id))};
 }

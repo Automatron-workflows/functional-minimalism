@@ -689,3 +689,38 @@ dialog.viewer[open] {
  #products a{font-size:13px}
  .lab:has(#products:not([hidden])) #stage{height:clamp(430px,calc(90svh - 203px),760px)}
 }
+
+#products { gap:clamp(14px,1.65vw,26px) }
+#settings,#blind { min-height:44px }
+#experiment form { display:grid; gap:18px; margin-top:24px }
+#experiment label { display:grid; gap:6px; font-size:13px; color:var(--muted) }
+#experiment select { width:100%; min-height:48px; color:var(--ink); background:var(--surface); border:1px solid var(--line); padding-inline:12px; font:inherit; border-radius:6px }
+.apply { border:0; background:var(--ink); color:var(--canvas); padding:0 18px; border-radius:24px; min-height:44px; font-size:14px }
+.apply:disabled { opacity:.5;cursor:default }
+#preference .viewer-head { justify-content:space-between }
+#preference .all-switch { display:flex; width:auto }
+#preference .all-switch button { min-width:56px }
+#rating,#criteria,#criteria label { display:flex; gap:16px; align-items:center; justify-content:center }
+#rating { padding:12px; flex-wrap:wrap; font-size:14px }
+#criteria label { gap:8px }
+#rating select { font:inherit; color:var(--ink); min-height:44px; padding-inline:8px; border-radius:6px; border:1px solid var(--line); background:var(--surface) }
+#rating output { color:var(--ink) }
+@media(max-width:990px){
+ .compare-bar:has(#products:not([hidden])) { flex-wrap:wrap; row-gap:2px }
+ #products{ position:static; transform:none; flex-basis:100%; order:-1; justify-content:space-between }
+ #criteria label { flex-direction:column; gap:4px; font-size:12px }
+ #rating,#criteria { gap:8px }
+ #rating select { padding:0 4px }
+}
+@media(max-width:640px){
+ #products { overflow-x:auto; scrollbar-width:none; gap:20px }
+ #products a { flex:none }
+ #products:after { content:""; min-width:1px }
+ .stage-tools:has(#settings:not([hidden])) { gap:8px; width:100%; justify-content:space-between }
+ .stage-tools:has(#settings:not([hidden])) .quiet { white-space:nowrap }
+ .foot:has(#settings:not([hidden])) #overview { font-size:0; margin-right:0 }
+ .foot:has(#settings:not([hidden])) #overview:after { content:"All models";font-size:12px }
+ #rating { padding:8px 6px }
+ #rating .apply { min-height:44px }
+ #preference .viewer-head { padding:5px 12px }
+}

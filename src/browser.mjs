@@ -81,6 +81,7 @@ export function collectSnapshot(root, {screen,state='ready'}={}) {
   }
   return {schema:'design-harness.snapshot/1',screen,state,width:win.innerWidth,scrollWidth:doc.documentElement.scrollWidth,
     copy,sections,essential,otherFacts,introBeforeObject,
+    regions:[root,...root.querySelectorAll('[data-region]')].filter(el=>el.hasAttribute('data-region')&&visible(el)).map(el=>el.dataset.region),
     features:[...new Set([root,...root.querySelectorAll('[data-feature]')].filter(el=>el.hasAttribute('data-feature')&&visible(el)).map(el=>el.dataset.feature))],
     primaryActions:[...root.querySelectorAll('[data-primary]')].filter(visible).length,
     components:[...root.querySelectorAll('[data-component]')].filter(visible).map(el=>({name:el.dataset.component,variant:el.dataset.variant??'default'})),controls,words};

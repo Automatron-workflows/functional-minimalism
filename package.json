@@ -33,7 +33,9 @@
     "trials:local": "node scripts/local-trials.mjs",
     "benchmark:lab": "node scripts/benchmark-lab.mjs",
     "package:source": "node scripts/package.mjs",
-    "measure:context": "node scripts/measure-context.mjs"
+    "measure:context": "node scripts/measure-context.mjs",
+    "audit:experiment": "node scripts/audit-experiment.mjs",
+    "trials:experiment": "node scripts/experiment.mjs"
   },
   "files": [
     "bin",

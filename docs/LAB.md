@@ -1,10 +1,12 @@
 # Prompt lab
 
-The lab opens on Qwen3’s journal cover. Choose Journal, Lighting, Tasks or Invoice to compare three local models in four systems. **Before** shows the recorded HTML with scripts and external resources blocked. **After** renders the model’s choice of components with application-owned content and interactions. **Reference** shows a separately selected composition using the same system. The invoice also includes a freeform **HTML pass**. See the [product audit](PRODUCT-STUDIES.md) for retries and [invoice audit](MODEL-AUDIT.md) for the earlier work.
+The lab opens on the Still chair. **Shop**, **Stay** and **Timer** compare standard and guided compositions. **Free composition** opens the run and layout choices. **Blind test** saves ratings locally. See the [trial design and results](SUBTRACTION.md).
 
-Use `?product=light&layout=all` to see the three lighting designs. Valid product IDs are `journal`, `light`, `tasks` and `invoice`. Existing invoice bookmarks still work. **About** links to the workshop, gallery and November archive (`?series=archive`). Select a card or **Full size** to open the viewer. Escape returns focus.
+Choose Journal, Lighting, Tasks or Invoice to compare three local models in four systems. **Before** shows the recorded HTML with scripts and external resources blocked. **After** renders the model’s choice of components with application-owned content and interactions. **Reference** shows a separately selected composition using the same system. The invoice also includes a freeform **HTML pass**. See the [product audit](PRODUCT-STUDIES.md) for retries and [invoice audit](MODEL-AUDIT.md) for the earlier work.
 
-**Try it** starts with the current example. An exact preset requests a draft followed by a layout choice. Edited prompts use task-neutral guidance and a freeform revision of the sanitized draft. The optional hosted provider path reports invalid replies and does not run the local MLX retries. Cancel keeps completed pairs.
+Use `?product=light&layout=all` to see the three lighting designs. Valid product IDs are `shop`, `stay`, `timer`, `journal`, `light`, `tasks` and `invoice`. Existing invoice bookmarks still work. **About** links to the workshop, gallery and November archive (`?series=archive`). Select a card or **Full size** to open the viewer. Escape returns focus.
+
+**Try it** starts with the current example. Shop, Stay and Timer request two independent JSON compositions. Older presets request a draft followed by a layout choice. Edited prompts use task-neutral guidance and a freeform revision of the sanitized draft. The optional hosted provider path reports invalid replies and does not run the local MLX retries. Cancel keeps completed pairs.
 
 ## Approved gallery
 

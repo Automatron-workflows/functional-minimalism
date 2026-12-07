@@ -1,3 +1,6 @@
+import {products,trialRequest,trialSeeds} from '../src/experiment.mjs';
+import {experimentRuns,mountProduct,productHTML} from '../src/product-views.mjs';
+import {setupPreference} from './preferences.mjs';
 import {studies,studyDraft,studySelection} from '../src/studies.mjs';
 import {renderStudy,recordedStudy} from '../src/study-views.mjs';
 import {buildCompositionMessages,renderAtelier,materializeTrials} from '../src/atelier.mjs';
@@ -33,6 +36,10 @@ async function fetchJSON(url){const response=await fetch(url,{cache:'no-store'})
 async function loadRecordings(playground){
  const archive=params.get('series')==='archive'||params.get('view')==='reviewed'||['beam-free','claude-haiku-5-5','longcat-2.5-free','qwen3.8-flash'].includes(selected);
  if(!archive){
+  if(Object.hasOwn(products,product)){
+   const [records,asset]=await Promise.all([globalThis.__labData?.experiment??fetchJSON('./experiment.json'),photo(product)]);
+   return experimentRuns(product,records,seed,composition,asset);
+  }
   if(Object.hasOwn(studies,product)){
    return recordedStudy(product,globalThis.__labData?.recordings??await fetchJSON('./studies.json'));
   }
@@ -118,7 +125,48 @@ function renderRunButton(){
 const stage=$('#stage'),picker=$('#model'),overview=$('#overview'),review=$('#review'),expand=$('#expand');
 const params=new URLSearchParams(location.search);
 // Old invoice bookmarks (including the reference) keep their original target.
-const product=Object.hasOwn(studies,params.get('product'))?params.get('product'):params.has('product')?'invoice':(['view','model','series','layout'].some(key=>params.has(key))?'invoice':'journal');
+const product=Object.hasOwn(products,params.get('product'))||Object.hasOwn(studies,params.get('product'))?params.get('product'):params.has('product')?'invoice':(['view','model','series','layout'].some(key=>params.has(key))?'invoice':'shop');
+const seed=trialSeeds.find(n=>n===Number(params.get('seed')))??trialSeeds[0];
+const composition=['original','controlled'].includes(params.get('mode'))?params.get('mode'):'free';
+const modeNames={free:'Free composition',original:'Before subtraction',controlled:'Controlled layout'};
+async function photo(id){
+ if(id==='timer')return '';
+ if(globalThis.__labData?.photos)return globalThis.__labData.photos[id];
+ const response=await fetch('./assets/'+(id==='shop'?'alder':'havn')+'.webp');
+ if(!response.ok)throw Error('Photo unavailable');
+ const blob=await response.blob();
+ return new Promise((resolve,reject)=>{
+  const reader=new FileReader();
+  reader.onload=()=>resolve(reader.result);
+  reader.onerror=reject;
+  reader.readAsDataURL(blob.slice(0,blob.size,'image/webp'));
+ });
+}
+function initExperiment(){
+ const mode=$('#composition'),trial=$('#trial');
+ mode.value=composition;trial.value=String(seed);
+ function describe(){
+  const run=experimentRuns(product,data.records,Number(trial.value),'free',data.asset).runs.find(r=>r.model.id===selected);
+  const names={heading:'heading',subtitle:'subtitle',instructions:'instructions',border:'card',emphasis:'extra emphasis'};
+  $('#reductions').textContent=mode.value==='controlled'?'The model chose one of three layouts.':
+   mode.value==='original'?'The model’s composition with no edits.':run.edits.length?'Removed '+run.edits.map(e=>names[e.id]).join(', ')+'.':'No edits needed.';
+ }
+ $('#settings').addEventListener('click',describe);
+ mode.onchange=trial.onchange=describe;
+ $('#trial-settings').onsubmit=event=>{
+  event.preventDefault();
+  const u=new URL(location.href);
+  u.search=new URLSearchParams({product,model:selected,view:'after',mode:mode.value,seed:trial.value});
+  location.assign(u.href);
+ };
+ setupPreference(()=>{
+  const pairs=trialSeeds.flatMap(n=>experimentRuns(product,data.records,n,'free',data.asset).runs);
+  const different=pairs.filter(r=>r.conditions.before.html!==r.conditions.after.html);
+  const choices=different.length?different:pairs;
+  const r=choices[Math.floor(Math.random()*choices.length)];
+  return {product,model:r.model.id,seed:r.seed,standard:r.conditions.before.html,free:r.conditions.after.html};
+ });
+}
 function productLinks(){
  const nav=$('#products');
  nav.hidden=live||!data.local;
@@ -126,8 +174,14 @@ function productLinks(){
   const target=new URL(link.href).searchParams.get('product');
   if(target===product)link.setAttribute('aria-current','page');
   const query=new URLSearchParams({product:target,model:selected,view:state.side==='before'?'before':'after'});
+  if(Object.hasOwn(products,target)){query.set('seed',seed);query.set('mode',composition);}
   if(all)query.set('layout','all');
   link.href='?'+query;
+ }
+ const current=$('[aria-current]',nav);
+ if(current&&nav.clientWidth&&nav.dataset.active!==product){
+  nav.dataset.active=product;
+  nav.scrollLeft+=current.getBoundingClientRect().left-nav.getBoundingClientRect().left-(nav.clientWidth-current.offsetWidth)/2;
  }
 }
 let selected=params.get('model')??(params.get('series')==='archive'?'qwen3.8-flash':'qwen3-1.7b'),all=params.get('layout')==='all',live=false;
@@ -143,6 +197,9 @@ function renderStage(){
  overview.hidden=live||all||!data.runs.length;
  overview.textContent=data.runs.length===4?'All four models':data.runs.length===3?'All three models':'All models';
  grid.classList.toggle('local-grid',!!data.local&&!live);
+ $('#settings').hidden=$('#blind').hidden=!data.experiment||stage.hidden;
+ $('#settings').textContent=modeNames[composition];
+ for(const child of stage.children)child.contentDocument?.dispatchEvent(new Event('productvisibility'));
  if(!live){
   let note=RECORDED_NOTE;
   if(data.local)note=state.side==='after'?LOCAL_NOTE:'5 Dec 2026 · MLX · Model HTML';
@@ -151,6 +208,7 @@ function renderStage(){
    const source=state.side==='after'?data.study.brand+' components':incomplete?(all?'Includes incomplete draft':'Incomplete draft'):'Model HTML';
    note='7 Dec 2026 · MLX · '+source;
   }
+  if(data.experiment)note=data.study.brand+' · Run '+(trialSeeds.indexOf(seed)+1)+' · MLX · 7 Dec 2026';
   setProvenance(note);
  }
  $('[data-all-side="after"]').title=(!live&&data.local)?'Model composition with '+(data.study?.brand??'Atelier')+' components':'Harness output';
@@ -172,7 +230,8 @@ function renderStage(){
   frame=document.createElement('iframe');
   frame.dataset.pass=state.side;
   frame.title=`${run.model.label} · ${state.side} · fictional design`;
-  frame.setAttribute('sandbox','');
+  frame.setAttribute('sandbox',run.interactive?'allow-same-origin':'');
+  if(run.interactive)frame.addEventListener('load',()=>mountProduct(frame.contentDocument));
   frame.srcdoc=conditionFor(run,state.side).html;
   stage.append(frame);
   // Commit the hidden start style so the first switch transitions too.
@@ -180,6 +239,7 @@ function renderStage(){
  }
  for(const child of stage.children){
   child.inert=child!==frame;
+  if(run.interactive)child.contentDocument?.dispatchEvent(new Event('productvisibility'));
   child.classList.toggle('current',child===frame);
  }
 }
@@ -287,7 +347,7 @@ function liveCard(target){
  view.addEventListener('click',()=>{
   const result=state.results.get(target.id);
   if(!result)return;
-  const run={live:true,composed:result.composed,brand:result.brand,createdAt:result.createdAt,conditions:{before:{html:result.beforeHTML},after:{html:result.afterHTML}}};
+  const run={live:true,interactive:result.interactive,composed:result.composed,brand:result.brand,createdAt:result.createdAt,conditions:{before:{html:result.beforeHTML},after:{html:result.afterHTML}}};
   openViewer({run,model:{label:target.label??target.id}});
  });
  const status=document.createElement('p');status.className='card-status';status.textContent='Queued';
@@ -356,7 +416,7 @@ function renderViewer(){
  viewerFrame.title=`${model.label} ${name}`;
  if(viewerFrame.srcdoc!==condition.html){
   // Only the renderer's own markup can participate in parent keyboard handling.
-  viewerFrame.setAttribute('sandbox',run.composed&&side==='after'?'allow-same-origin':'');
+  viewerFrame.setAttribute('sandbox',run.interactive||run.composed&&side==='after'?'allow-same-origin':'');
   viewerFrame.srcdoc=condition.html;
  }
 }
@@ -446,20 +506,26 @@ async function runComparison(){
       :requestProvider(connection.provider,{key:connection.key,model:target.id,messages,maxTokens,temperature:0.3,reasoningEffort,signal:local.signal});
     try{
      const exact=data.study&&promptText===data.study.prompt;
-     const baseline=await call(exact?studyDraft(data.study):buildBaselineMessages(request));
-     const beforeHTML=sanitizeHTML(extractHTML(baseline.text));
+     const experiment=exact&&data.experiment;
+     const messages=mode=>{const {system,user}=trialRequest(product,mode);return {system,user};};
+     function draw(mode,raw){
+      try{return productHTML(product,mode,raw.trim().replace(/^```(?:json)?\s*|\s*```$/gi,''),data.asset);}
+      catch{throw new Error('Invalid layout response');}
+     }
+     const baseline=await call(experiment?messages('standard'):exact?studyDraft(data.study):buildBaselineMessages(request));
+     const beforeHTML=experiment?draw('standard',baseline.text):sanitizeHTML(extractHTML(baseline.text));
      markLiveCard(target,'Harness');
      const context=presetContext(promptText,preset(),data.gallery);
      const composed=!!(exact||context.preset?.referenceHTML);
-     const harness=await call(exact?studySelection(data.study,baseline.text):composed?buildCompositionMessages(promptText,baseline.text):buildHarnessMessages({
+     const harness=await call(experiment?messages('free'):exact?studySelection(data.study,baseline.text):composed?buildCompositionMessages(promptText,baseline.text):buildHarnessMessages({
       prompt:request,beforeHTML,
       brief:briefFor(promptText),guidance:guidanceFor(promptText),...context
      }));
      let afterHTML;
      try{
-      afterHTML=exact?renderStudy(product,harness.text):composed?renderAtelier(harness.text,data.fixtures[context.preset.id],context.preset.referenceHTML):sanitizeHTML(extractHTML(harness.text));
+      afterHTML=experiment?draw('free',harness.text):exact?renderStudy(product,harness.text):composed?renderAtelier(harness.text,data.fixtures[context.preset.id],context.preset.referenceHTML):sanitizeHTML(extractHTML(harness.text));
      }catch{throw new Error('Invalid layout response');}
-     const result={target,beforeHTML,afterHTML,composed,brand:exact?data.study.brand:undefined,createdAt:new Date().toISOString()};
+     const result={target,interactive:!!experiment,beforeHTML,afterHTML,composed,brand:exact?data.study.brand:undefined,createdAt:new Date().toISOString()};
      state.results.set(target.id,result);
      updateLiveCard(target,result);
      completed+=1;
@@ -537,7 +603,7 @@ async function runSelfTest(){
   after.click();
   check('after switch reaches every card',cards.every(card=>card.dataset.side==='after')&&after.getAttribute('aria-pressed')==='true');
  }
- check('recorded provenance is visible',data.study?recordedNote.textContent.includes(data.study.brand+' components'):recordedNote.textContent===(data.local?LOCAL_NOTE:RECORDED_NOTE));
+ check('recorded provenance is visible',data.experiment?recordedNote.textContent.includes(data.study.brand):data.study?recordedNote.textContent.includes(data.study.brand+' components'):recordedNote.textContent===(data.local?LOCAL_NOTE:RECORDED_NOTE));
  check('default stage shows the correct result',stage.querySelector('.current')?.srcdoc===activeRun().conditions.after.html);
  if(data.study){
   check('product selected',$('#products [aria-current]')?.textContent===data.study.label);
@@ -548,9 +614,11 @@ async function runSelfTest(){
  check('revision stays separate',stage.querySelector('.current')?.srcdoc===conditionFor(activeRun(),data.local?'html':'reviewed').html&&$('#review-note').hidden===!!data.local);
  review.click();
  }
+ if(data.experiment){check('comparison settings',!$('#settings').hidden&&!$('#blind').hidden);}else{
  $('#reference').click();
  check('reference is separate from the comparison',$('#study').open&&$('#study iframe').srcdoc===(data.referenceHTML??preset().referenceHTML)&&stage.querySelector('.current').srcdoc===activeRun().conditions.after.html);
  $('#study [data-close]').click();
+ }
  check('no shell overflow',document.documentElement.scrollWidth<=innerWidth);
  overview.click();
  check('all models visible',!grid.hidden&&stage.hidden);
@@ -609,6 +677,7 @@ function wire(){
  for(const dialog of $$('dialog'))dialog.addEventListener('click',event=>{if(event.target===dialog)closeDialog(dialog);});
  viewerFrame.addEventListener('load',()=>{
   if(!viewer.open||!viewerFrame.sandbox.contains('allow-same-origin'))return;
+  if(state.viewer?.run.interactive)mountProduct(viewerFrame.contentDocument);
   viewerFrame.contentDocument?.addEventListener('keydown',event=>{
    if(event.key==='Escape'){event.preventDefault();viewer.close();}
   });
@@ -648,7 +717,13 @@ async function boot(){
   $('#about .key').innerHTML='<dt>Before</dt><dd>First draft</dd><dt>HTML pass</dt><dd>The model rewrites the page freely.</dd><dt>After</dt><dd>The model selects a layout. Atelier renders the components and invoice data.</dd><dt>Reference</dt><dd>The authored design study</dd>';
   $('#about .key + p').textContent='One 4-bit MLX run per model on 5 December 2026. Generated HTML is sandboxed.';
  }
- if(data.study){
+ if(data.experiment){
+  initExperiment();
+  $('#about-title').textContent=data.study.brand+' · '+data.study.label;
+  $('#about p').textContent='Each model arranged the same components. The design system supplies the image, type, facts and interactions.';
+  $('#about .key').innerHTML='<dt>Before</dt><dd>Standard prompt</dd><dt>Free</dt><dd>The model composes the screen. The harness removes redundant elements.</dd><dt>Before subtraction</dt><dd>The same composition without edits</dd><dt>Controlled</dt><dd>The model picks a preset.</dd>';
+  $('#about .key + p').textContent='Three runs per model on 7 December 2026. Blind tests compare standard and free designs. Votes stay on this device.';
+ }else if(data.study){
   $('#about-title').textContent=data.study.brand+' · '+data.study.label;
   $('#about p').textContent='Three local models tried the same task in '+data.study.brand+'. Each draft and layout choice is recorded.';
   $('#about .key').innerHTML='<dt>Before</dt><dd>The model’s HTML draft</dd><dt>After</dt><dd>The model chooses a layout. The design system supplies the artwork, controls and content.</dd><dt>Reference</dt><dd>A layout chosen by the author</dd>';
@@ -680,7 +755,7 @@ async function boot(){
  $('[data-open="playground"]').disabled=false;
  const item=preset();
  const reference=$('#reference'),study=$('#study');
- const referenceHTML=data.referenceHTML??item?.referenceHTML;
+ const referenceHTML=data.experiment?null:data.referenceHTML??item?.referenceHTML;
  if(referenceHTML){
   reference.hidden=false;
   // Only this local study permits same-origin reads. Model frames stay opaque.

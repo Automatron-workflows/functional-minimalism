@@ -3,7 +3,7 @@ import {execFile} from 'node:child_process';
 import {mkdir,readFile,writeFile} from 'node:fs/promises';
 import path from 'node:path';
 import {readJSON} from '../src/node.mjs';
-import {composeBrief} from '../src/core.mjs';
+import {composeBrief,reductionRule} from '../src/core.mjs';
 import {buildBaselineMessages,buildHarnessMessages,contentOnlyHTML,presetContext,sanitizeHTML} from '../src/lab.mjs';
 import {buildCompositionMessages,renderAtelier} from '../src/atelier.mjs';
 
@@ -37,7 +37,8 @@ for(const {model} of manifest.runs){
   const draft=await run('draft',buildBaselineMessages(request));
   const revision=long?undefined:await run('revision',buildHarnessMessages({
     prompt:request,beforeHTML:contentOnlyHTML(sanitizeHTML(draft)),
-    brief:composeBrief(pack,contract,undefined,{compact:true}),guidance:preset.guidance,
+    // Preserve the original 5 December freeform comparison prompt.
+    brief:composeBrief(pack,contract,undefined,{compact:true}).replace(reductionRule+'\n',''),guidance:preset.guidance,
     ...presetContext(preset.prompt,preset),outline:true
   }));
   const choice=await run('choice',buildCompositionMessages(prompt,draft));

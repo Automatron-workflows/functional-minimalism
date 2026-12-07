@@ -52,8 +52,9 @@ async function labData(){
   }
   runs.push(run);
  }
+ const recordings=JSON.parse(await read('demo/studies.json'));
  const trials=JSON.parse(await read('demo/trials.json'));
- return {index,presets,pack,contracts,fixtures,runs,benchmark,gallery,trials};
+ return {index,presets,pack,contracts,fixtures,runs,benchmark,gallery,trials,recordings};
 }
 
 function stripModule(code){return code.replace(/^import .*;\n/gm,'').replace(/^export /gm,'');}
@@ -69,7 +70,7 @@ export async function buildStandalone(){
  const core=stripModule(await read('src/core.mjs'));
  const lab=stripModule(await read('src/lab.mjs'));
  const measure=stripModule(await read('demo/measure.mjs'));
- const compare=stripModule(await read('src/atelier.mjs'))+'\n'+stripModule(await read('demo/compare.mjs'));
+ const compare=stripModule(await read('src/studies.mjs'))+'\n'+stripModule(await read('src/study-views.mjs'))+'\n'+stripModule(await read('src/atelier.mjs'))+'\n'+stripModule(await read('demo/compare.mjs'));
  const embedded=await labData();
  const embeddedJSON=JSON.stringify(embedded).replace(/<\/script/gi,'<\\/script');
  let script=`globalThis.__labData=${embeddedJSON};\n${core}\n${lab}\n${measure}\n${compare}`;

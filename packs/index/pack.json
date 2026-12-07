@@ -1,0 +1,67 @@
+{
+  "schema": "design-harness.pack/1",
+  "id": "index",
+  "name": "Index",
+  "version": "1.0.0",
+  "source": {
+    "kind": "synthetic",
+    "reference": "Functional Minimalism product study · Tasks"
+  },
+  "tokens": {
+    "ink": {
+      "type": "color",
+      "value": "#10131c"
+    },
+    "canvas": {
+      "type": "color",
+      "value": "#f6f7fa"
+    },
+    "accent": {
+      "type": "color",
+      "value": "#224bdc"
+    },
+    "display": {
+      "type": "font",
+      "value": "Helvetica Neue, Arial, sans-serif"
+    }
+  },
+  "principles": [
+    "Index is a Swiss editorial production tool. Use a cool white sheet, black grotesk typography, aligned rows with fine rules, a restrained cobalt accent and monospaced dates. Keep owners and deadlines legible on phones."
+  ],
+  "components": [
+    {
+      "name": "IndexView",
+      "source": "src/study-views.mjs",
+      "export": "renderStudy",
+      "variants": [
+        "density-compact",
+        "density-open",
+        "heading-inline",
+        "heading-rail",
+        "owner-plain",
+        "owner-monogram"
+      ],
+      "states": [
+        "open",
+        "complete"
+      ],
+      "rules": [
+        "Design a working task list for Issue 08. Show these four tasks, their owners and deadlines. Cover proofs, Mina, 8 Dec. Photo credits, June, 9 Dec. Final copy, Sam, 10 Dec. Print files, Eli, 11 Dec. Mark tasks complete and allow reopening them. All start open."
+      ]
+    }
+  ],
+  "choices": {
+    "density": {
+      "compact": "tight rows",
+      "open": "generous rows"
+    },
+    "heading": {
+      "inline": "title over list",
+      "rail": "title beside list"
+    },
+    "owner": {
+      "plain": "names only",
+      "monogram": "initial and name"
+    }
+  }
+}

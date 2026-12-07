@@ -1,3 +1,5 @@
+import {studies,studyDraft,studySelection} from '../src/studies.mjs';
+import {renderStudy,recordedStudy} from '../src/study-views.mjs';
 import {buildCompositionMessages,renderAtelier,materializeTrials} from '../src/atelier.mjs';
 import {presetContext,PROVIDERS,buildBaselineMessages,buildHarnessMessages,extractHTML,sanitizeHTML,requestProvider,listProviderModels} from '../src/lab.mjs?v=2026-12-05-2';
 import {designProcess,composeBrief,validatePack,validateContract} from '../src/core.mjs?v=2026-12-05-2';
@@ -31,6 +33,9 @@ async function fetchJSON(url){const response=await fetch(url,{cache:'no-store'})
 async function loadRecordings(playground){
  const archive=params.get('series')==='archive'||params.get('view')==='reviewed'||['beam-free','claude-haiku-5-5','longcat-2.5-free','qwen3.8-flash'].includes(selected);
  if(!archive){
+  if(Object.hasOwn(studies,product)){
+   return recordedStudy(product,globalThis.__labData?.recordings??await fetchJSON('./studies.json'));
+  }
   const [resources,trials]=await Promise.all([playground,globalThis.__labData?.trials??fetchJSON('./trials.json')]);
   if(!resources){
    // The recordings only need the document and its styles, even if the
@@ -112,9 +117,23 @@ function renderRunButton(){
 
 const stage=$('#stage'),picker=$('#model'),overview=$('#overview'),review=$('#review'),expand=$('#expand');
 const params=new URLSearchParams(location.search);
+// Old invoice bookmarks (including the reference) keep their original target.
+const product=Object.hasOwn(studies,params.get('product'))?params.get('product'):params.has('product')?'invoice':(['view','model','series','layout'].some(key=>params.has(key))?'invoice':'journal');
+function productLinks(){
+ const nav=$('#products');
+ nav.hidden=live||!data.local;
+ for(const link of $$('a',nav)){
+  const target=new URL(link.href).searchParams.get('product');
+  if(target===product)link.setAttribute('aria-current','page');
+  const query=new URLSearchParams({product:target,model:selected,view:state.side==='before'?'before':'after'});
+  if(all)query.set('layout','all');
+  link.href='?'+query;
+ }
+}
 let selected=params.get('model')??(params.get('series')==='archive'?'qwen3.8-flash':'qwen3-1.7b'),all=params.get('layout')==='all',live=false;
 const activeRun=()=>data.runs.find(run=>run.model.id===selected);
 function renderStage(){
+ productLinks();
  $('.compare-bar').hidden=!live&&!data.runs.length;
  $('.stage-tools').hidden=live||all||!data.runs.length;
  stage.hidden=all||live||!data.runs.length;
@@ -124,11 +143,20 @@ function renderStage(){
  overview.hidden=live||all||!data.runs.length;
  overview.textContent=data.runs.length===4?'All four models':data.runs.length===3?'All three models':'All models';
  grid.classList.toggle('local-grid',!!data.local&&!live);
- if(!live)setProvenance(data.local?(state.side==='after'?LOCAL_NOTE:'5 Dec 2026 · MLX · Model HTML'):RECORDED_NOTE);
- $('[data-all-side="after"]').title=(!live&&data.local)?'Model composition with Atelier components':'Harness output';
+ if(!live){
+  let note=RECORDED_NOTE;
+  if(data.local)note=state.side==='after'?LOCAL_NOTE:'5 Dec 2026 · MLX · Model HTML';
+  if(data.study){
+   const incomplete=all?data.runs.some(r=>r.incomplete):activeRun()?.incomplete;
+   const source=state.side==='after'?data.study.brand+' components':incomplete?(all?'Includes incomplete draft':'Incomplete draft'):'Model HTML';
+   note='7 Dec 2026 · MLX · '+source;
+  }
+  setProvenance(note);
+ }
+ $('[data-all-side="after"]').title=(!live&&data.local)?'Model composition with '+(data.study?.brand??'Atelier')+' components':'Harness output';
  expand.hidden=stage.hidden;
  const run=activeRun();
- review.hidden=stage.hidden||(!run?.review&&!run?.composed);
+ review.hidden=stage.hidden||(!run?.review&&!run?.conditions.html);
  review.textContent=run?.composed?'HTML pass':'Reviewed';
  review.setAttribute('aria-pressed',String(state.side==='reviewed'||state.side==='html'));
  const note=$('#review-note');
@@ -143,7 +171,7 @@ function renderStage(){
  if(!frame){
   frame=document.createElement('iframe');
   frame.dataset.pass=state.side;
-  frame.title=`${run.model.label} · ${state.side} · fictional invoice`;
+  frame.title=`${run.model.label} · ${state.side} · fictional design`;
   frame.setAttribute('sandbox','');
   frame.srcdoc=conditionFor(run,state.side).html;
   stage.append(frame);
@@ -159,6 +187,7 @@ function syncURL(){
  if(live)return;
  try{
   const url=new URL(location.href);
+  if(data.local)url.searchParams.set('product',product);
   url.searchParams.set('model',selected);
   url.searchParams.set('view',state.side);
   if(all)url.searchParams.set('layout','all');else url.searchParams.delete('layout');
@@ -170,7 +199,7 @@ function switchButtons(card,side){
  cardUpdaters.get(card)?.(side);
 }
 function setAllSides(side,{sync=true}={}){
- if(side==='html'&&(all||live||!activeRun()?.composed))side='after';
+ if(side==='html'&&(all||live||!activeRun()?.conditions.html))side='after';
  if(side==='reviewed'&&(all||live||!activeRun()?.review))side='after';
  state.side=side;
  renderStage();
@@ -228,6 +257,7 @@ function renderRecordedCards(){
    frame.setAttribute('sandbox','');frame.setAttribute('aria-hidden','true');
    view.append(frame);
    cardUpdaters.set(card,side=>{
+    if(run.incomplete)$('.card-title',card).textContent=model.label+(side==='before'?' · Incomplete':'');
     if(grid.hidden)return;
     const html=conditionFor(run,side).html;
     if(frame.srcdoc!==html)frame.srcdoc=html;
@@ -257,7 +287,7 @@ function liveCard(target){
  view.addEventListener('click',()=>{
   const result=state.results.get(target.id);
   if(!result)return;
-  const run={live:true,composed:result.composed,createdAt:result.createdAt,conditions:{before:{html:result.beforeHTML},after:{html:result.afterHTML}}};
+  const run={live:true,composed:result.composed,brand:result.brand,createdAt:result.createdAt,conditions:{before:{html:result.beforeHTML},after:{html:result.afterHTML}}};
   openViewer({run,model:{label:target.label??target.id}});
  });
  const status=document.createElement('p');status.className='card-status';status.textContent='Queued';
@@ -318,7 +348,7 @@ function renderViewer(){
  if(!state.viewer)return;
  const {run,model}=state.viewer,side=state.side,condition=conditionFor(run,side);
  viewerTitle.textContent=model.label;
- const name={before:'First draft',after:run.composed?'Atelier components':'Raw harness output',reviewed:'Reviewed',html:'HTML pass'}[side];
+ const name={before:run.incomplete?'Incomplete draft':'First draft',after:run.composed?(run.brand??'Atelier')+' components':'Raw harness output',reviewed:'Reviewed',html:'HTML pass'}[side];
  viewerMeta.textContent=`${run.live?'Live · ':''}${name} · ${fmtDate(side==='reviewed'?run.review.reviewedAt:run.createdAt)}`;
  const note=$('.viewer-note');
  note.hidden=!!run.live||!!run.composed;
@@ -415,20 +445,21 @@ async function runComparison(){
       ?requestConnector(state.connector.endpoint,{model:target.id,messages,maxTokens,signal:local.signal})
       :requestProvider(connection.provider,{key:connection.key,model:target.id,messages,maxTokens,temperature:0.3,reasoningEffort,signal:local.signal});
     try{
-     const baseline=await call(buildBaselineMessages(request));
+     const exact=data.study&&promptText===data.study.prompt;
+     const baseline=await call(exact?studyDraft(data.study):buildBaselineMessages(request));
      const beforeHTML=sanitizeHTML(extractHTML(baseline.text));
      markLiveCard(target,'Harness');
      const context=presetContext(promptText,preset(),data.gallery);
-     const composed=!!context.preset?.referenceHTML;
-     const harness=await call(composed?buildCompositionMessages(promptText,baseline.text):buildHarnessMessages({
+     const composed=!!(exact||context.preset?.referenceHTML);
+     const harness=await call(exact?studySelection(data.study,baseline.text):composed?buildCompositionMessages(promptText,baseline.text):buildHarnessMessages({
       prompt:request,beforeHTML,
       brief:briefFor(promptText),guidance:guidanceFor(promptText),...context
      }));
      let afterHTML;
      try{
-      afterHTML=composed?renderAtelier(harness.text,data.fixtures[context.preset.id],context.preset.referenceHTML):sanitizeHTML(extractHTML(harness.text));
+      afterHTML=exact?renderStudy(product,harness.text):composed?renderAtelier(harness.text,data.fixtures[context.preset.id],context.preset.referenceHTML):sanitizeHTML(extractHTML(harness.text));
      }catch{throw new Error('Invalid layout response');}
-     const result={target,beforeHTML,afterHTML,composed,createdAt:new Date().toISOString()};
+     const result={target,beforeHTML,afterHTML,composed,brand:exact?data.study.brand:undefined,createdAt:new Date().toISOString()};
      state.results.set(target.id,result);
      updateLiveCard(target,result);
      completed+=1;
@@ -498,7 +529,7 @@ async function runSelfTest(){
  check('playground has a keyless workshop link',!!$('#playground .workshop-link')?.href);
  check('recorded cards',cards.length===data.index.models.length,`${cards.length} cards`);
  check('each card has before and after',cards.every(card=>data.local?!!card.querySelector('.card-live'):card.querySelectorAll('img.card-shot').length===2));
- check('prompt prefilled',prompt.value.includes('North Studio'));
+ check('prompt prefilled',prompt.value===(data.study?.prompt??preset().prompt));
  const before=document.querySelector('[data-all-side="before"]'),after=document.querySelector('[data-all-side="after"]');
  if(before&&after){
   before.click();
@@ -506,14 +537,19 @@ async function runSelfTest(){
   after.click();
   check('after switch reaches every card',cards.every(card=>card.dataset.side==='after')&&after.getAttribute('aria-pressed')==='true');
  }
- check('recorded provenance is visible',recordedNote.textContent===(data.local?LOCAL_NOTE:RECORDED_NOTE));
+ check('recorded provenance is visible',data.study?recordedNote.textContent.includes(data.study.brand+' components'):recordedNote.textContent===(data.local?LOCAL_NOTE:RECORDED_NOTE));
  check('default stage shows the correct result',stage.querySelector('.current')?.srcdoc===activeRun().conditions.after.html);
+ if(data.study){
+  check('product selected',$('#products [aria-current]')?.textContent===data.study.label);
+  check('no extra HTML pass',review.hidden);
+ }else{
  review.click();
  check('only the appropriate comparison is selected',after.getAttribute('aria-pressed')===String(!data.local)&&review.getAttribute('aria-pressed')==='true');
  check('revision stays separate',stage.querySelector('.current')?.srcdoc===conditionFor(activeRun(),data.local?'html':'reviewed').html&&$('#review-note').hidden===!!data.local);
  review.click();
+ }
  $('#reference').click();
- check('reference is separate from the comparison',$('#study').open&&$('#study iframe').srcdoc===preset().referenceHTML&&stage.querySelector('.current').srcdoc===activeRun().conditions.after.html);
+ check('reference is separate from the comparison',$('#study').open&&$('#study iframe').srcdoc===(data.referenceHTML??preset().referenceHTML)&&stage.querySelector('.current').srcdoc===activeRun().conditions.after.html);
  $('#study [data-close]').click();
  check('no shell overflow',document.documentElement.scrollWidth<=innerWidth);
  overview.click();
@@ -529,7 +565,7 @@ async function runSelfTest(){
  if(openButton){
   openButton.click();
   check('recorded run opens at full size',viewer.open&&viewerTitle.textContent===data.runs[0].model.label);
-  check('viewer renders the recorded run',/North Studio/.test(viewerFrame.srcdoc));
+  check('viewer renders the recorded run',viewerFrame.srcdoc===data.runs[0].conditions.after.html);
   const viewBefore=document.querySelector('[data-viewer-side="before"]'),viewAfter=document.querySelector('[data-viewer-side="after"]');
   if(viewBefore&&viewAfter){
    viewBefore.click();
@@ -606,15 +642,30 @@ async function boot(){
   return;
  }
  renderRecordedCards();
- if(data.local){
+ if(data.local&&!data.study){
   $('#about-title').textContent='Three local models';
   $('#about p').textContent='Each model drafted the same fictional invoice. We tested two ways to revise it. No money moves.';
   $('#about .key').innerHTML='<dt>Before</dt><dd>First draft</dd><dt>HTML pass</dt><dd>The model rewrites the page freely.</dd><dt>After</dt><dd>The model selects a layout. Atelier renders the components and invoice data.</dd><dt>Reference</dt><dd>The authored design study</dd>';
   $('#about .key + p').textContent='One 4-bit MLX run per model on 5 December 2026. Generated HTML is sandboxed.';
  }
+ if(data.study){
+  $('#about-title').textContent=data.study.brand+' · '+data.study.label;
+  $('#about p').textContent='Three local models tried the same task in '+data.study.brand+'. Each draft and layout choice is recorded.';
+  $('#about .key').innerHTML='<dt>Before</dt><dd>The model’s HTML draft</dd><dt>After</dt><dd>The model chooses a layout. The design system supplies the artwork, controls and content.</dd><dt>Reference</dt><dd>A layout chosen by the author</dd>';
+  const retried=data.runs.filter(run=>run.retry).map(run=>run.model.label);
+  const constrained=data.runs.filter(run=>run.constrained).map(run=>run.model.label);
+  $('#about .key + p').textContent=[
+   '7 Dec 2026. Simulated interactions.',
+   data.runs.some(r=>r.incomplete)?'Llama’s draft reached the output limit.':'',
+   retried.length?retried.join(', ')+ ' needed draft retries.':'',
+   constrained.length?constrained.join(', ')+' used constrained layout selection.':''
+  ].filter(Boolean).join(' ');
+  $('#study-title').firstChild.textContent=data.study.brand+' ';
+  $('#study iframe').title=data.study.brand+' reference';
+ }
  const switchSeries=$('#series');
  switchSeries.textContent=data.local?'November archive':'Latest runs';
- switchSeries.href=data.local?'?series=archive':'?series=local';
+ switchSeries.href=data.local?'?series=archive':'?product=journal';
  const resources=await playground;
  if(!resources){
   // The workshop remains usable without generation, a provider or a key.
@@ -629,7 +680,8 @@ async function boot(){
  $('[data-open="playground"]').disabled=false;
  const item=preset();
  const reference=$('#reference'),study=$('#study');
- if(item?.referenceHTML){
+ const referenceHTML=data.referenceHTML??item?.referenceHTML;
+ if(referenceHTML){
   reference.hidden=false;
   // Only this local study permits same-origin reads. Model frames stay opaque.
   $('iframe',study).addEventListener('load',event=>{
@@ -639,7 +691,7 @@ async function boot(){
    });
   });
   reference.addEventListener('click',()=>{
-   $('iframe',study).srcdoc=item.referenceHTML;
+   $('iframe',study).srcdoc=referenceHTML;
    openDialog('study');
   });
   study.addEventListener('close',()=>{
@@ -649,7 +701,7 @@ async function boot(){
   });
   if(params.get('view')==='reference')reference.click();
  }
- state.prompt=item?.prompt??data.runs[0]?.prompt??'';
+ state.prompt=data.study?.prompt??item?.prompt??data.runs[0]?.prompt??'';
  prompt.value=state.prompt;
  renderLiveModelLine();
  detectConnector().then(renderLiveModelLine);

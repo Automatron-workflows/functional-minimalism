@@ -1,13 +1,13 @@
 # Functional Minimalism v1.0 implementation status
 
-The original product plan remains a proposal. This file tracks the implemented slice.
+The [product studies](PRODUCT-STUDIES.md) add three synthetic design packs and interactive comparisons for reading, lighting and production tasks. The original product plan remains a proposal. This file tracks the implemented slice.
 
 | Capability | Status |
 | --- | --- |
 | Functional minimalism guidance with Dieter Rams reference | Implemented; human review guidance |
 | One-command first-screen setup and doctor | Implemented with compact briefs, freshness checks and explicit refresh |
 | Local inspection and proposed system | Implemented with explicit acceptance and lexical limits |
-| [Cross-model replay](MODEL-AUDIT.md) | Three fresh local models, two fictional invoices, a separate Atelier study and four archived pairs. The exact preset uses validated component choices. Custom designs remain freeform. |
+| [Cross-model replay](MODEL-AUDIT.md) | Three fresh local models, two fictional invoices, a separate Atelier study and four archived pairs. Exact presets use validated component choices. Custom designs remain freeform. |
 | Per-state copy review | Implemented with advisory overlap checks |
 | Responsive manual comparison, raw and reviewed modes, optional playground and overview | Implemented |
 | Versioned packs, semantic tokens, alias validation | Implemented |

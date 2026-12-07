@@ -93,3 +93,21 @@ test('repetition must correspond to a distinct choice, action target or row',()=
  assert.ok(audit().findings.some(f=>f.code==='unapproved-choice'));
  assert.ok(audit().findings.some(f=>f.code==='missing-choice'));
 });
+
+test('a working original wins ties and survives failed redesigns',async()=>{
+ const options={pack,contract,original:'original',compose:()=> 'draft',
+  render:()=>({schema:'design-harness.evidence/1',snapshots:contract.viewports.map(width=>({...snapshot(),width,scrollWidth:width}))}),
+  exercise:()=>true};
+ for(const judge of [undefined,()=>({decision:'tie',reason:'Same hierarchy'})]){
+  assert.equal((await verifyDesign({...options,judge})).source,'original');
+ }
+ const result=await verifyDesign({...options,
+  judge:({pass})=>pass?{decision:'accept',reason:'Route is easier to scan'}:{decision:'revise',reason:'Flat hierarchy'},
+  repair:({review})=>{assert.equal(review.reason,'Flat hierarchy');return 'improved';}});
+ assert.equal(result.candidate,'improved');
+ assert.equal(result.history.length,3);
+ assert.equal((await verifyDesign({...options,exercise:c=>c==='original'})).source,'original');
+ const failed=await verifyDesign({...options,exercise:c=>c!=='original',judge:()=>({decision:'keep',reason:'Preferred type'})});
+ assert.equal(failed.status,'blocked');
+ assert.ok(!Object.hasOwn(failed,'candidate'));
+});

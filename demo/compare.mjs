@@ -1,3 +1,4 @@
+import {comparisonGallery,trialMessages,findingsFor} from '../src/self-review.mjs';
 import {freeformTasks,freeformRuns,freeformMessages} from '../src/freeform.mjs';
 import {matchedRequest} from '../src/directions.mjs';
 import {pairedRuns,renderPair} from '../src/pairs.mjs';
@@ -38,7 +39,11 @@ function preset(){return data?.presets?.presets[0]??null;}
 
 async function fetchJSON(url){const response=await fetch(url,{cache:'no-store'});if(!response.ok)throw new Error(`${url} returned ${response.status}`);return response.json();}
 async function loadRecordings(playground){
- if(freeform)return freeformRuns(product,globalThis.__labData?.freeformArchive??await fetchJSON('./freeform.json'),params.get('pass')??'auto',innerWidth<=360?320:innerWidth<=840?390:1280);
+ if(freeform){
+  const [current,archive]=await Promise.all([globalThis.__labData?.reviewedArchive??fetchJSON('./reviewed.json'),globalThis.__labData?.freeformArchive??fetchJSON('./freeform.json')]);
+  if(params.get('series')==='original')return freeformRuns(product,archive,params.get('pass')??'auto');
+  return comparisonGallery(product,current,archive,selected,params.get('pass')??'auto');
+ }
  const archive=params.get('series')==='archive'||params.get('view')==='reviewed'||['beam-free','claude-haiku-5-5','longcat-2.5-free','qwen3.8-flash'].includes(selected);
  if(!archive){
   if(!previous){
@@ -143,7 +148,7 @@ const params=new URLSearchParams(location.search);
 // Old invoice bookmarks (including the reference) keep their original target.
 const freeform=params.get('series')==='freeform'||Object.hasOwn(freeformTasks,params.get('product'))||
  !['product','series','model','view','mode','layout','selftest'].some(key=>params.has(key));
-const product=freeform?(Object.hasOwn(freeformTasks,params.get('product'))?params.get('product'):'record'):Object.hasOwn(products,params.get('product'))||Object.hasOwn(studies,params.get('product'))?params.get('product'):params.has('product')?'invoice':(['view','model','series','layout'].some(key=>params.has(key))?'invoice':'shop');
+const product=freeform?(Object.hasOwn(freeformTasks,params.get('product'))?params.get('product'):'eclipse'):Object.hasOwn(products,params.get('product'))||Object.hasOwn(studies,params.get('product'))?params.get('product'):params.has('product')?'invoice':(['view','model','series','layout'].some(key=>params.has(key))?'invoice':'shop');
 const seed=trialSeeds.find(n=>n===Number(params.get('seed')))??trialSeeds[0];
 const previous=params.get('series')==='previous'||['free','scoped','controlled','original'].includes(params.get('mode'))||params.get('view')==='html';
 const comparison=params.get('mode')==='prompt'?'prompt':'explore';
@@ -171,10 +176,10 @@ function initFreeformInfo(){
  };
  setupPreference(()=>{
   const r=activeRun();
-  return {product,model:r.model.id,mode:'freeform-'+(r.conditions.after.round??0),untrusted:true,seed:r.conditions.before.seed,standard:r.conditions.before.html,free:r.conditions.after.html};
+  return {product,model:r.model.id,mode:(r.tested?'reviewed-':'freeform-')+(r.conditions.after.round??0),untrusted:true,seed:r.conditions.before.seed,standard:r.conditions.before.html,free:r.conditions.after.html};
  });
- $('#about-title').textContent='Freeform HTML';
- $('#about p').textContent='The same model wrote both screens from scratch. The task and sampling settings match. Scripts and external resources are blocked.';
+ $('#about-title').textContent='How to compare';
+ $('#about p').textContent='Both screens use the same model, task and settings. Each was written from scratch. Scripts and external resources are blocked.';
  $('#about .key').innerHTML='<dt>Before</dt><dd>Task only</dd><dt>After</dt><dd>Task and a written design brief</dd>';
  const evidence=document.createElement('div');
  evidence.className='evidence';
@@ -183,18 +188,27 @@ function initFreeformInfo(){
   const run=activeRun();
   $('#about .key + p').textContent=run.model.label+' · Seed '+run.conditions.before.seed+' · '+fmtDate(run.createdAt);
   evidence.replaceChildren();
-  if(run.conditions.repair){
+  if(run.tested){
    const p=document.createElement('p');
-   p.textContent='After opens on the attempt with fewer task and layout problems at the nearest tested width. Use the pass selector to see every attempt.';
+   p.textContent='The same version is checked at 320, 390 and 1280 px. The action is simulated. Check results describe function and layout. You judge the design.';
+   evidence.append(p);
+  }else if(run.conditions.repair){
+   const p=document.createElement('p');
+   p.textContent='Earlier recording. Checks cover layout and content only.';
    evidence.append(p);
   }
-  const notes=run.conditions[state.side].issues;
+  const notes=findingsFor(run.conditions[state.side]);
+  if(run.conditions.after.pass==='polish'){
+   const p=document.createElement('p');
+   p.textContent=run.conditions.after.round===5?('This edit includes editorial feedback. '+(run.conditions.after.editorialReason??'')):'Refinement edits this model’s own '+(run.conditions.after.sourceRound?'revision '+run.conditions.after.sourceRound:'first pass')+'.';
+   evidence.append(p);
+  }
   if(notes?.length){
    const p=document.createElement('p');p.textContent=(state.side==='before'?'Before':'After')+' · '+notes.join(' · ');
    evidence.append(p);
   }
-  const versions=[['before','Before'],['after',run.conditions.after.round?'Revision '+run.conditions.after.round:'First pass']];
-  for(const [key,title] of [['first','First pass'],['repair','Revision 1'],['final','Revision 2']]){
+  const versions=[['before','Before'],['after',run.conditions.after.round===5?'Visual edit':run.conditions.after.pass==='polish'?'Refinement':run.conditions.after.round?'Revision '+run.conditions.after.round:'First pass']];
+  for(const [key,title] of [['first','First pass'],['repair','Revision 1'],['final','Revision 2'],['third','Revision 3'],['polish','Refinement'],['visual','Visual edit']]){
    if(run.conditions[key]!==run.conditions.after)versions.push([key,title]);
   }
   versions.push(['initial','Original rules'],['generic','Revised rules']);
@@ -203,8 +217,13 @@ function initFreeformInfo(){
    if(!row)continue;
    const detail=document.createElement('details'),summary=document.createElement('summary'),pre=document.createElement('pre');
    summary.textContent=title+' · Prompt and reply'+(row.finish==='stop'?'':' · Token limit');
-   pre.textContent=[row.model+' @ '+row.revision,'Temperature '+row.temperature+' · Token limit '+row.maxTokens+' · Repetition penalty '+(row.repetitionPenalty??1),row.system,row.user,row.raw].join('\n\n');
+   const checks=Object.entries(row.checks).map(([width,issues])=>width+' px · '+(issues.join(', ')||'No findings')).join('\n');
+   pre.textContent=[checks,row.model+' @ '+row.revision,'Temperature '+row.temperature+' · Token limit '+row.maxTokens+' · Repetition penalty '+(row.repetitionPenalty??1),row.system,row.user,row.raw].join('\n\n');
    detail.append(summary,pre);evidence.append(detail);
+  }
+  if(params.get('series')!=='original'){
+   const link=document.createElement('a');link.href='?series=original&product='+product;
+   link.textContent='Previous recordings';evidence.append(link);
   }
  });
 }
@@ -295,7 +314,8 @@ function productLinks(){
   if(target===product)link.setAttribute('aria-current','page');
   const query=new URLSearchParams({product:target,model:selected,view:state.side==='before'?'before':'after'});
   if(!data.freeform)query.set('seed',seed);
-  if(data.freeform)query.set('series','freeform');
+  if(data.freeform&&params.get('series')==='original')query.set('series','original');
+  else if(data.freeform)query.set('series','freeform');
   else if(data.paired)query.set('mode',comparison);
   else if(data.local){query.set('series','previous');if(Object.hasOwn(products,target))query.set('mode',composition);}
   if(all)query.set('layout','all');
@@ -312,6 +332,13 @@ function productLinks(){
 }
 let selected=params.get('model')??(freeform?'qwen3-4b':params.get('series')==='archive'?'qwen3.8-flash':'qwen3-1.7b'),all=params.get('layout')==='all',live=false;
 const activeRun=()=>data.runs.find(run=>run.model.id===selected);
+function recordingStatus(run,side){
+ const row=run.conditions[side];
+ if(row.finish!=='stop')return 'Incomplete';
+ if(!run.tested)return 'Earlier recording';
+ if(side==='before')return findingsFor(row).length?'Needs review':'Original';
+ return run.comparison;
+}
 function renderStage(){
  productLinks();
  $('.compare-bar').hidden=!live&&!data.runs.length;
@@ -326,9 +353,14 @@ function renderStage(){
  $('#settings').hidden=$('#blind').hidden=!data.experiment||stage.hidden;
  if(data.freeform){
   $('#blind').hidden=stage.hidden;
-  $('#revision').hidden=stage.hidden||!activeRun()?.conditions.repair;
-  const options=[new Option('First pass','first'),new Option('Revision 1','1')];
+  $('#revision').disabled=state.side==='before';
+  $('#revision').hidden=stage.hidden||!activeRun()?.conditions.first;
+  const options=[new Option('First pass','first')];
+  if(activeRun()?.conditions.repair)options.push(new Option('Revision 1','1'));
   if(activeRun()?.conditions.final)options.push(new Option('Revision 2','2'));
+  if(activeRun()?.conditions.third)options.push(new Option('Revision 3','3'));
+  if(activeRun()?.conditions.polish)options.push(new Option('Refinement','4'));
+  if(activeRun()?.conditions.visual)options.push(new Option('Visual edit','5'));
   $('#revision').replaceChildren(...options);
   $('#revision').value=String(activeRun()?.conditions.after.round??'first');
  }
@@ -346,8 +378,8 @@ function renderStage(){
   if(data.paired)note=data.study.brand+' · '+(state.side==='before'?'Without harness':activeRun()?.mode==='explore'?'With art direction':'With design rules');
   if(data.freeform){
    const row=activeRun().conditions[state.side]??activeRun().conditions.after;
-   note=all?'Freeform HTML · Static previews':'Freeform HTML · '+(row.finish==='stop'?'Static preview':'Token limit');
-   if(row.pass==='repair'&&!all)note='Freeform HTML · Static preview';
+   note=all?'Recorded designs':'Freeform HTML · '+(row.finish==='stop'?'Static preview':'Token limit');
+   if(!all&&activeRun().comparison)note=recordingStatus(activeRun(),state.side);
    stage.querySelector('.unfinished')?.remove();
    if(!all&&row.finish!=='stop'&&!/<body[\s>]/i.test(row.raw)){
     const status=document.createElement('div');status.className='unfinished';
@@ -393,7 +425,10 @@ function syncURL(){
  try{
   const url=new URL(location.href);
   if(data.local)url.searchParams.set('product',product);
-  if(data.freeform&&activeRun()?.conditions.repair)url.searchParams.set('pass',$('#revision').value);
+  if(data.freeform){
+   if(activeRun()?.conditions.first&&$('#revision').value!==String(activeRun().recommended))url.searchParams.set('pass',$('#revision').value);
+   else url.searchParams.delete('pass');
+  }
   url.searchParams.set('model',selected);
   url.searchParams.set('view',state.side);
   if(all)url.searchParams.set('layout','all');else url.searchParams.delete('layout');
@@ -455,7 +490,7 @@ function renderRecordedCards(){
   const run=data.runs.find(item=>item.model.id===model.id);
   if(!run)continue;
   count+=1;
-  const meta=run.composed||run.freeform?'':model.free?'Free':model.via??'Open model';
+  const meta=run.comparison?recordingStatus(run,'after'):run.composed||run.freeform?'':model.free?'Free':model.via??'Open model';
   const {card,view}=cardShell(model.label,meta,{openable:true});
   if(run.composed||run.freeform){
    const frame=document.createElement('iframe');
@@ -463,6 +498,7 @@ function renderRecordedCards(){
    frame.setAttribute('sandbox','');frame.setAttribute('aria-hidden','true');
    view.append(frame);
    cardUpdaters.set(card,side=>{
+    if(run.comparison)$('.card-meta',card).textContent=recordingStatus(run,side);
     if(run.incomplete)$('.card-title',card).textContent=model.label+(side==='before'?' · Incomplete':'');
     if(grid.hidden)return;
     const html=conditionFor(run,side).html;
@@ -676,12 +712,13 @@ async function runComparison(){
       try{return productHTML(product,mode,raw.trim().replace(/^```(?:json)?\s*|\s*```$/gi,''),data.asset);}
       catch{throw new Error('Invalid layout response');}
      }
-     const baseline=await call(paired?matched('before'):experiment?messages('standard'):exact?studyDraft(data.study):buildBaselineMessages(request));
+     const nativeTask=data.freeform&&promptText===data.study.prompt;
+     const baseline=await call(nativeTask?trialMessages(product,'before'):paired?matched('before'):experiment?messages('standard'):exact?studyDraft(data.study):buildBaselineMessages(request));
      const beforeHTML=paired?pairedHTML(baseline.text):experiment?draw('standard',baseline.text):sanitizeHTML(extractHTML(baseline.text));
      markLiveCard(target,'Harness');
      const context=presetContext(promptText,preset(),data.gallery);
      const composed=!!(exact||!data.paired&&!data.freeform&&context.preset?.referenceHTML);
-     const harness=await call(paired?matched('after'):experiment?messages('scoped'):exact?studySelection(data.study,baseline.text):composed?buildCompositionMessages(promptText,baseline.text):guidedHTML(request));
+     const harness=await call(nativeTask?trialMessages(product,'brief'):paired?matched('after'):experiment?messages('scoped'):exact?studySelection(data.study,baseline.text):composed?buildCompositionMessages(promptText,baseline.text):guidedHTML(request));
      let afterHTML;
      try{
       afterHTML=paired?pairedHTML(harness.text):experiment?draw('scoped',harness.text):exact?renderStudy(product,harness.text):composed?renderAtelier(harness.text,data.fixtures[context.preset.id],context.preset.referenceHTML):sanitizeHTML(extractHTML(harness.text));
@@ -774,7 +811,7 @@ async function runSelfTest(){
   after.click();
   check('after switch reaches every card',cards.every(card=>card.dataset.side==='after')&&after.getAttribute('aria-pressed')==='true');
  }
- check('recorded provenance is visible',data.freeform?recordedNote.textContent.includes('Freeform HTML'):data.experiment?recordedNote.textContent.includes(data.study.brand):data.study?recordedNote.textContent.includes(data.study.brand+' components'):recordedNote.textContent===(data.local?LOCAL_NOTE:RECORDED_NOTE));
+ check('recorded provenance is visible',data.freeform?!!recordedNote.textContent:data.experiment?recordedNote.textContent.includes(data.study.brand):data.study?recordedNote.textContent.includes(data.study.brand+' components'):recordedNote.textContent===(data.local?LOCAL_NOTE:RECORDED_NOTE));
  check('default stage shows the correct result',stage.querySelector('.current')?.srcdoc===activeRun().conditions.after.html);
  if(data.study){
   check('product selected',$('#products [aria-current]')?.textContent===data.study.label);
@@ -787,6 +824,9 @@ async function runSelfTest(){
  }
  if(data.experiment)check('comparison settings',!$('#settings').hidden&&!$('#blind').hidden);
  if(data.freeform){
+  if(activeRun().comparison)check('the model status stays visible',recordedNote.getClientRects().length>0&&recordedNote.textContent===recordingStatus(activeRun(),state.side));
+  check('component archive is outside the main controls',$('#about').contains($('#collection')));
+  check('one picker contains every recording',picker.options.length===data.runs.length);
   check('independent document stays isolated',stage.querySelector('.current').getAttribute('sandbox')==='');
   $('[data-open="about"]').click();
   check('original replies available',$('#about .evidence').textContent.includes(activeRun().conditions.after.raw));
@@ -805,6 +845,7 @@ async function runSelfTest(){
   img.addEventListener('error',resolve,{once:true});
  })));
  check('model previews loaded',data.local?cards.every(card=>$('.card-live',card).srcdoc.length>0):previews.length===8&&previews.every(img=>img.naturalWidth>0));
+ if(data.freeform&&activeRun().comparison)check('each preview identifies its condition',cards.every((card,i)=>$('.card-meta',card).textContent===recordingStatus(data.runs[i],'after')));
  check('only the selected preview is visible',data.local?cards.every(card=>card.dataset.side==='after'):cards.every(card=>getComputedStyle($('.card-shot.after',card)).visibility==='visible'&&getComputedStyle($('.card-shot.before',card)).visibility==='hidden'));
  const openButton=cards[0]?.querySelector('button.card-view');
  if(openButton){
@@ -887,9 +928,10 @@ async function boot(){
   $('#reload').hidden=false;
   return;
  }
+ stage.classList.toggle('model-document',!!data.freeform);
  const switcher=$('#collection');
  switcher.href=data.freeform?'?product=shop':'?series=freeform';
- switcher.textContent=data.freeform?'Systems':'Freeform';
+ switcher.textContent=data.freeform?'Earlier component studies':'Back to model comparisons';
  if(data.freeform){
   const nav=$('#products');
   nav.replaceChildren(...Object.entries(freeformTasks).map(([id,task])=>{

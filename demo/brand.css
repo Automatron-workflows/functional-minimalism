@@ -750,7 +750,7 @@ dialog.viewer[open] {
 }
 @media(max-width:345px){
  .header-actions {gap:8px}
- .wordmark {max-width:100px;line-height:1.05}
+ .wordmark {font-size:14px}
 }
 .evidence>a {display:inline-block;padding-block:8px;color:var(--ink)}
 @media(max-width:640px){
@@ -762,3 +762,17 @@ dialog.viewer[open] {
 #revision { background:var(--canvas); border:0; min-height:44px; font-family:inherit; cursor:pointer }
 #revision { width:auto; padding:0 2px; flex:none }
 .stage-tools .quiet { white-space:nowrap }
+@media(min-width:1100px){
+ .models-grid.local-grid:has(.model-card:nth-child(6)){grid-template-columns:repeat(3,minmax(0,1fr));max-width:1350px}
+}
+#about #collection { display:inline-flex; align-items:center; text-decoration:underline; text-underline-offset:4px }
+@media(max-width:640px){
+ /* Let the page scroll on short phones, keeping the preview tall enough to read. */
+ #stage.model-document { min-height:660px }
+}
+@media(max-width:640px){
+ .wrap:has(#stage.model-document) .provenance:has(#model:not([hidden])) .recorded-note {
+  display:block; margin:0 0 0 auto; white-space:nowrap;
+ }
+ .wrap:has(#stage.model-document) .provenance #model { min-width:0; max-width:calc(100% - 132px) }
+}

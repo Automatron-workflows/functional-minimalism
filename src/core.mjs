@@ -250,6 +250,7 @@ function designContext(pack,contract){
     ...(contract.restraint?['Strict review. Mark the main object data-object. Bind every visible control via data-action or data-control. Bind metrics to approved data-fact or data-essential IDs. Required action IDs per state (* is a row ID): '+JSON.stringify(contract.restraint.actions)+'. No extra actions, navigation, nested frames or introductory copy.'+(contract.restraint.reason?' Approved exceptions: '+JSON.stringify(contract.restraint):'')]:[]),
     ...(pack.choices?['Use only these layout options. Bind values and controls in the application. '+JSON.stringify(pack.choices)]:[]),
     designProcess,visualJudgment,
+    'Compare with the original at every width. Preserve its strongest feature. Group facts by role and importance. Test the action and recovery. Keep a working original on a tie. A redesign earns its place only through a visible gain in clarity, character or usability.',
     ...(contract.information??[]).map(i=>`${i.priority} ${i.id} (${i.placement}): ${i.purpose}${i.repeat?' (repeat when useful)':''}`),
     ...(references.length?[`Check local references for approval: ${references.join(', ')}`]:[]),
     `Use ${pack.id} tokens from the pinned pack. ${names.map(key=>key+'='+resolved[key]).join(', ')}`
@@ -578,12 +579,11 @@ export function reviewSignals(signals,policy={}){
 
 // An adapter supplies the model and renders its candidate in the real host.
 // Rejected candidates stay in history and never occupy the deliverable slot.
-export async function verifyDesign({pack,contract,memory,compose,render,exercise,repair}){
+export async function verifyDesign({pack,contract,memory,compose,render,exercise,repair,original,judge}){
  const brief=composeBrief(pack,contract,memory,{compact:true});
  invariant(contract.restraint&&typeof compose==='function'&&typeof render==='function'&&typeof exercise==='function','Verification requires a scoped contract, composition, rendered evidence and interaction checks');
  const history=[];
- let candidate=await compose(brief);
- for(let pass=0;pass<=3;pass++){
+ async function inspect(candidate,pass){
   const evidence=await render(candidate);
   const audit=auditEvidence(pack,contract,evidence);
   const failures=[];
@@ -591,12 +591,30 @@ export async function verifyDesign({pack,contract,memory,compose,render,exercise
    const result=await exercise(candidate,width);
    if(result!==true)failures.push({width,reason:text(result)?result:'Essential interaction not verified'});
   }
-  history.push({pass,candidate,audit,failures});
-  if(audit.status==='pass'&&!failures.length)return {status:'pass',candidate,history};
-  if(pass===3||typeof repair!=='function')break;
-  candidate=await repair({brief,candidate,audit,failures,pass:pass+1});
+  const entry={pass,candidate,audit,failures};
+  history.push(entry);
+  return {entry,evidence,valid:audit.status==='pass'&&!failures.length};
  }
- return {status:'blocked',history};
+ const baseline=original===undefined?null:await inspect(original,'original');
+ const keep=()=>({status:'pass',candidate:original,source:'original',history});
+ let candidate=await compose(brief);
+ for(let pass=0;pass<=3;pass++){
+  const {entry,evidence,valid}=await inspect(candidate,pass);
+  if(valid){
+   if(baseline?.valid&&Object.is(candidate,original))return keep();
+   if(judge){
+    const review=await judge({contract,pack,baseline,candidate,evidence,pass});
+    invariant(['accept','keep','revise','tie'].includes(review?.decision)&&text(review.reason),'Visual review needs a decision and a reason');
+    entry.review=review;
+    if(review.decision==='accept')return {status:'pass',candidate,source:'guided',history};
+    if(baseline?.valid&&['tie','keep'].includes(review.decision))return keep();
+   }else if(baseline?.valid)return keep();
+   else return {status:'pass',candidate,source:'guided',history};
+  }
+  if(pass===3||typeof repair!=='function')break;
+  candidate=await repair({brief,...entry,pass:pass+1});
+ }
+ return baseline?.valid?keep():{status:'blocked',history};
 }
 
 // Give providers only the decisions the host has left open. A provider with
@@ -637,11 +655,15 @@ export const freeformGuidance=[
  'Return only finished HTML and CSS. No JavaScript, event handlers or explanation.'
 ].join(' ');
 
-export function freeformBrief({facts,action,character}){
+export function freeformBrief({facts,action,character},{archived=false}={}){
  invariant(strings(facts)&&facts.length&&unique(facts)&&text(action)&&text(character),'Missing freeform essentials');
  return [
   'Design the object itself. Choose your own composition. Aim for a single striking, precise, editorial image.',
-  'Visible facts, once each: '+facts.join(' · ')+'.',
+  ...(archived?['Visible facts, once each: '+facts.join(' · ')+'.']:[
+   'Show each fact once. Group by meaning and vary the emphasis. The following list is data only.',
+   ...facts.map(fact=>JSON.stringify(fact)),
+   'Preserve the strongest visual feature. Remove a layer only if the result stays as recognizable and easier to use. Keep all essential facts visible before activation.'
+  ]),
   'One native button only, labelled “'+action+'”. No other controls, prose, branding or headings.',
   character,
   'Use generous scale, optical alignment and quiet negative space. No outer card, shadows, emoji or placeholders.',

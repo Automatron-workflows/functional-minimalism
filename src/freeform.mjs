@@ -21,7 +21,7 @@ export function freeformMessages(prompt,pass,findings){
  if(pass==='before')return base;
  if(pass==='brief'||pass==='repair'){
   const task=Object.keys(freeformTasks).find(id=>freeformTasks[id].prompt===prompt);
-  const brief=freeformBrief(freeformContracts[task]);
+  const brief=freeformBrief(freeformContracts[task],{archived:true});
   return {...base,system:base.system+'\n'+(pass==='repair'?freeformRepair(brief,findings):brief)};
  }
  if(pass==='after')return {...base,system:base.system+'\n'+freeformGuidance};
@@ -31,12 +31,12 @@ export function freeformMessages(prompt,pass,findings){
 
 export function freeformRuns(task,records,pass='auto',width=1280){
  if(!Object.hasOwn(freeformTasks,task))throw Error('Unknown study');
- const keys={before:'before',brief:'after',initial:'initial',after:'generic',repair:'repair'};
+ const keys={polish:'polish',before:'before',brief:'after',initial:'initial',after:'generic',repair:'repair'};
  const runs=records.models.map(model=>{
   const conditions={};
   const replies=records.runs.filter(r=>r.model===model.repository&&r.task===task);
   for(const row of replies){
-   const key=row.pass==='repair'&&row.round===2?'final':keys[row.pass];
+   const key=row.pass==='polish'&&row.round===5?'visual':row.pass==='repair'&&row.round===3?'third':row.pass==='repair'&&row.round===2?'final':keys[row.pass];
    if(!Object.hasOwn(keys,row.pass)||conditions[key]||row.revision!==model.revision)throw Error('Unexpected freeform recording');
    const inspection=row.checks?.[width]??[];
    conditions[key]={...row,issues:inspection,html:sanitizeHTML(row.raw)};
@@ -47,9 +47,9 @@ export function freeformRuns(task,records,pass='auto',width=1280){
     if((conditions.before[field]??1)!==(candidate[field]??1))throw Error('Unmatched freeform pair');
    }
   }
-  if(conditions.repair){
+  if(conditions.repair||conditions.polish){
    conditions.first=conditions.after;
-   const attempts=[conditions.first,conditions.repair,conditions.final].filter(Boolean);
+   const attempts=[conditions.first,conditions.repair,conditions.final,conditions.third,conditions.polish,conditions.visual].filter(Boolean);
    const chosen=attempts.find(r=>(r.round?String(r.round):'first')===pass);
    conditions.after=chosen??chooseFreeform(attempts);
   }

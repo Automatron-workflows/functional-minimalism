@@ -1,6 +1,8 @@
 # Functional Minimalism v1.0 implementation status
 
-[Freeform HTML study](FREEFORM.md) · Four open models generated 47 full documents. All 12 matched pairs, failed attempts and five model revisions are available for inspection. The renderer adds no product components.
+[Model review](SELF-REVIEW.md) · Compare six models in one gallery. Fresh runs on three models cover a record player, eclipse reminder and rail ticket. Each trial keeps the original HTML and every revision. A working original wins ties in product review.
+
+[Earlier freeform HTML study](FREEFORM.md) · Four open models generated 47 full documents. All 12 matched pairs, failed attempts and five model revisions are available for inspection. The renderer adds no product components.
 
 [Earlier component comparisons](PAIRED.md) across seven products. Design instructions alone changed 19 of 63 pairs. With product-specific layout constraints, 25 of 27 additional runs differed from baseline. The demo keeps ties visible.
 

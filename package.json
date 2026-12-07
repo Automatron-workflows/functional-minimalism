@@ -39,6 +39,8 @@
     "trials:directions": "node scripts/explore.mjs",
     "trials:experiment": "node scripts/experiment.mjs",
     "trials:freeform": "node scripts/freeform.mjs",
+    "audit:review": "node scripts/recheck-reviews.mjs",
+    "trials:review": "node scripts/review-loop.mjs",
     "audit:freeform": "node scripts/audit-freeform.mjs",
     "audit:keyboard": "node scripts/keyboard-experiment.mjs"
   },

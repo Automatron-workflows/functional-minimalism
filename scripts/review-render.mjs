@@ -26,6 +26,15 @@ function inspectType(){
   const rect=range.getBoundingClientRect();
   if(!rect.height)continue;
   if(rect.left< -1||rect.right>innerWidth+1||rect.top+scrollY< -1)problems.add('clipped text');
+  for(let parent=el;parent&&parent!==document.body;parent=parent.parentElement){
+   const css=getComputedStyle(parent),box=parent.getBoundingClientRect();
+   // An offscreen line can be scrolled into view. A clipped line cannot.
+   const limited=v=>v==='hidden'||v==='clip';
+   if(limited(css.overflowY)&&(rect.top<box.top-2||rect.bottom>box.bottom+2)||
+      limited(css.overflowX)&&(rect.left<box.left-2||rect.right>box.right+2)){
+    problems.add(el.closest('summary')?'clipped action label':'clipped text');
+   }
+  }
   const style=getComputedStyle(el),size=parseFloat(style.fontSize);
   sizes.push(size);
   if(size<12)problems.add('tiny type');
@@ -64,15 +73,36 @@ async function exercise(frame,result,onOpen){
  if(onOpen)issues.push(...await onOpen());
  await control.press('Enter',{timeout:1500});
  if(await visible())issues.push('result does not close');
+ else if(onOpen){
+  const reached=async open=>{
+   for(let i=0;i<20;i++){
+    if(await visible()===open&&await control.evaluate(el=>el.parentElement.open)===open)return true;
+    await new Promise(done=>setTimeout(done,50));
+   }
+   return false;
+  };
+  try{
+   await control.tap({timeout:1500});
+   if(!await reached(true))issues.push('touch did not reveal result');
+   else{
+    await control.tap({timeout:1500});
+    if(!await reached(false))issues.push('touch did not close result');
+   }
+  }catch{issues.push('touch action unreachable');}
+ }
  return issues;
 }
 
-export async function renderChecks(runs,dir,specs){
+export async function launchReviewBrowser(){
  const {chromium}=createRequire(import.meta.url)(process.env.PLAYWRIGHT_PATH||'playwright');
- const browser=await chromium.launch({channel:'chrome',timeout:90000});
+ return chromium.launch({channel:'chrome',timeout:90000});
+}
+export async function renderChecks(runs,dir,specs,sharedBrowser){
+ const browser=sharedBrowser??await launchReviewBrowser();
+ let page;
  try{
   await mkdir(dir,{recursive:true});
-  const page=await browser.newPage({reducedMotion:'reduce'});
+  page=await browser.newPage({reducedMotion:'reduce',hasTouch:!!specs});
   await page.route('**/*',route=>route.abort());
   await page.route('https://audit.invalid/',route=>route.fulfill({contentType:'text/html',body:'<body></body>'}));
   await page.goto('https://audit.invalid/');
@@ -86,6 +116,7 @@ export async function renderChecks(runs,dir,specs){
     await page.setContent(`<style>body{margin:0}iframe{display:block;width:100%;height:100vh;border:none}</style><iframe sandbox="" srcdoc="${src}"></iframe>`);
     const frame=await (await page.locator('iframe').elementHandle()).contentFrame();
     await frame.waitForLoadState('load');
+    await page.evaluate(()=>new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(done))));
     const snapshot=await frame.evaluate(`(${freeformSnapshot.toString()})(document)`);
     const signals=await frame.evaluate(`(${designSignals.toString()})(document.body,el=>el.checkVisibility({opacityProperty:true,visibilityProperty:true}))`);
     const issues=[...reviewFreeform(snapshot,checks),...reviewSignals(signals).map(f=>f.code),...await frame.evaluate(inspectType)];
@@ -116,5 +147,5 @@ export async function renderChecks(runs,dir,specs){
     (row.checks??={})[width]=[...new Set(issues)];
    }
   }
- }finally{await browser.close();}
+ }finally{if(sharedBrowser)await page?.close();else await browser.close();}
 }

@@ -49,7 +49,9 @@ export function extractHTML(text) {
   const fenced = value.match(/```(?:html)?\s*([\s\S]*?)```/i);
   if (fenced) value = fenced[1].trim();
   const start = value.search(htmlStart);
-  if (start > 0) value = value.slice(start);
+  // Strip introductory prose only. An HTML fragment may begin with a style,
+  // heading or disclosure long before its first div.
+  if (start > 0 && !value.startsWith('<')) value = value.slice(start);
   const end = value.toLowerCase().lastIndexOf('</html>');
   if (end >= 0) value = value.slice(0, end + 7);
   if (!/^<!doctype/i.test(value) && !/^<html[\s>]/i.test(value)) {

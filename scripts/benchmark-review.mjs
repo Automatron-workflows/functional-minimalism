@@ -1,7 +1,7 @@
 import {localReviewer} from './vision-mlx.mjs';
 import {readFileSync,writeFileSync,existsSync} from 'node:fs';
 import {join,dirname} from 'node:path';
-import {renderChecks} from './review-render.mjs';
+import {renderChecks,launchReviewBrowser} from './review-render.mjs';
 import {reviewDesign} from '../src/judgment.mjs';
 import {visionReviewer} from '../src/vision.mjs';
 import {designTasks,trialBatch,benchmarkSeeds} from '../src/benchmark.mjs';
@@ -11,12 +11,16 @@ const root=process.argv[2]??'artifacts/v3';
 const read=file=>JSON.parse(readFileSync(file,'utf8'));
 const reviewer=process.env.VISION_MLX?await localReviewer(process.env.VISION_MLX):process.env.VISION_ENDPOINT?visionReviewer({endpoint:process.env.VISION_ENDPOINT,model:process.env.VISION_MODEL,key:process.env.VISION_KEY,shareScreenshots:process.argv.includes('--share-screenshots')}):null;
 const gallery={createdAt:new Date().toISOString(),models:[],runs:[]};
+let browser;
+try{
 for(const model of read('examples/benchmark-models.json')){
  for(const seed of benchmarkSeeds)for(const [task,spec] of Object.entries(designTasks)){
   const base=join(root,model.repository.split('/')[1],model.revision,task+'-'+seed);
   if(!existsSync(base+'.json'))continue;
+  const filter=process.env.REVIEW_ONLY?.split(',');
+  if(filter&&!filter.includes(model.id+'/'+task))continue;
   const rows=read(base+'.json').sort((a,b)=>a.variant-b.variant);
-  const expected=trialBatch({id:model.repository,sha:model.revision},seed,[task]);
+  const expected=trialBatch({id:model.repository,sha:model.revision},seed,[task],rows[0]?.recipe??1);
   if(rows.length!==4||rows.some((r,i)=>Object.entries(expected[i]).some(([k,v])=>v!==r[k])||!r.raw))throw Error('Unmatched pair '+base);
   for(let i=1;i<=3;i++){
    const path=base+'.repair'+i+'.json';
@@ -33,7 +37,7 @@ for(const model of read('examples/benchmark-models.json')){
    const cached=existsSync(file)&&!reviewer&&!process.argv.includes('--refresh')?read(file):[];
    const reuse=cached.length&&cached.every((r,i)=>r.raw===rows[i]?.raw&&!r.approved&&!r.selected&&!r.verdict?.evidence?.length);
    if(reuse)rows.splice(0,cached.length,...cached);
-   await renderChecks(reuse?rows.slice(cached.length):rows,join(dirname(base),'renders-'+seed),designTasks);
+   await renderChecks(reuse?rows.slice(cached.length):rows,join(dirname(base),'renders-'+seed),designTasks,browser??=await launchReviewBrowser());
    const entry=row=>({candidate:row.raw,model:row.model,frames:row.frames,functional:findingsFor(row).length===0,defects:findingsFor(row)});
    const contract={goal:spec.prompt,viewports:reviewSizes.map(([width])=>width),states:['ready','open'],project:'demo'};
    const original=entry(rows[0]);
@@ -72,7 +76,8 @@ for(const model of read('examples/benchmark-models.json')){
   }
  }
 }
+}finally{await browser?.close();}
 if(process.argv.includes('--gallery')){
-
+ if(process.env.REVIEW_ONLY)throw Error('Build the gallery from the full evidence directory');
  writeFileSync('demo/explorations.json',JSON.stringify(gallery,null,2)+'\n');
 }

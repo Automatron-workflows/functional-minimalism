@@ -109,3 +109,11 @@ The dependency-free browser runner requires an installed, permitted Chrome.
 Open dist/Functional_Minimalism_Preview.html for the complete offline demo. Open dist/Functional_Minimalism_Workshop.html for the standalone workshop.
 
 Remaining evidence limits: no human usability study, assistive-technology review, or paired model comparison has been run. Time and token savings remain unmeasured. Live Figma import and an Alps source pack remain unimplemented.
+
+### Design judgment pilot, 7 December
+
+The [pilot report](benchmark-v3.json) covers 20 matched trials, six generating checkpoints, eight products and one seed. The gallery also includes earlier work from four other checkpoints. Every pilot document had at least one recorded finding. Three of ten repairs reduced the finding count, six had the same count, and one increased it. This is a diagnostic sample with two instruction versions. It cannot establish an improvement in preference.
+
+A separate local Qwen3 VL 8B check of the earlier Qwen3 4B Eclipse recording favored the guided revision in both anonymous orders. A first incomplete reply with a numeric strength was rejected. The subsequent review supplied explicit matching preferences on the two rating objects. The adapter preserves those judgments and rejects conflicting preferences. A later Chrome touch replay failed to open the reminder at 320 and 390 pixels, while keyboard activation and a tap at 1280 worked. The gallery withholds approval. Browser emulation does not establish physical-device behavior.
+
+No external screenshot sharing, model training or human votes were used. The full benchmark, blind human preference and agreement requirements are outstanding.

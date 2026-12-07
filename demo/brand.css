@@ -765,12 +765,10 @@ dialog.viewer[open] {
 }
 .evidence>a {display:inline-block;padding-block:8px;color:var(--ink)}
 @media(max-width:640px){
- .stage-tools:has(#revision:not([hidden])) { justify-content:space-between; gap:6px }
- .stage-tools:has(#revision:not([hidden])) #overview { margin:0; font-size:0 }
- .stage-tools:has(#revision:not([hidden])) #overview:after { content:"All models"; font-size:12px }
 }
 #stage .unfinished { padding:24px; text-align:center; line-height:1.5; text-wrap:balance }
-#revision { background:var(--canvas); border:0; min-height:44px; font-family:inherit; cursor:pointer }
+#versions:not([hidden]) {display:flex;justify-content:space-between;align-items:center;gap:12px;color:var(--muted);font-size:14px;border-block:1px solid var(--line);margin-block:12px}
+#revision { background:transparent;color:var(--ink);border:0;min-height:44px;font:inherit;cursor:pointer }
 #revision { width:auto; padding:0 2px; flex:none }
 .stage-tools .quiet { white-space:nowrap }
 @media(min-width:1100px){

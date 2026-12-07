@@ -186,3 +186,34 @@ test('release check rejects even one unsafe selection in an otherwise complete s
  delete selected.openPixels[390];
  assert.equal(releaseReport(models,batches,votes).unsafe,1);
 });
+
+test('nested vision verdicts require two explicit identical choices and retain the raw fields',async()=>{
+ const judge=conflict=>visionReviewer({model:'vision',endpoint:'http://localhost',request:async(url,options)=>{
+  const content=JSON.parse(options.body).messages[1].content;
+  const slot=content.find(item=>item.type==='image_url').image_url.url===picture('new')?'A':'B';
+  const grade=k=>({...rating(k===slot?5:4),preference:conflict?k:slot,reason:'The route is easier to scan.'});
+  return {ok:true,json:async()=>({model:'vision',choices:[{message:{content:JSON.stringify({A:grade('A'),B:grade('B')})}}]})};
+ }});
+ const decision=await reviewDesign({...settings,reviewer:judge(false)});
+ assert.equal(decision.decision,'approve');
+ assert.equal(decision.evidence[0].result.A.preference,'B');
+ assert.equal((await reviewDesign({...settings,reviewer:judge(true)})).decision,'retain');
+});
+
+test('instruction revisions keep the user request and baseline fixed',()=>{
+ const m=read('examples/benchmark-models.json')[0],meta={id:m.repository,sha:m.revision};
+ const [a,b]=[1,2].map(v=>trialBatch(meta,42,['light'],v));
+ assert.equal(a[0].system,b[0].system);
+ assert.notEqual(a[1].system,b[1].system);
+ assert.ok(a.every((r,i)=>r.user===b[i].user));
+ assert.throws(()=>trialBatch(meta,42,['light'],99));
+});
+
+test('a fresh interaction failure vetoes a real visual win',()=>{
+ const args=['reviewed','freeform','explorations'].map(file=>read('demo/'+file+'.json'));
+ const run=visualGallery('eclipse',...args).runs.find(r=>r.model.id==='qwen3-4b');
+ const {verdict,functionalDefects}=run.conditions.after.independent;
+ assert.deepEqual(verdict.evidence.map(e=>[e.slot,e.result.preference]),[['B','B'],['A','A']]);
+ assert.ok(functionalDefects.includes('touch did not reveal result'));
+ assert.equal(run.decision,'hold');
+});

@@ -18,11 +18,24 @@ export const directions=[
  'Emphasize the current state and the effect of acting. Explore a different spatial relationship.'
 ];
 
-export function designMessages(task,variant,context=[]){
+export function designMessages(task,variant,context=[],recipe=2){
  const spec=designTasks[task];
  if(!Object.hasOwn(designTasks,task)||!Number.isInteger(variant)||variant<0||variant>3)throw Error('Unknown design trial');
  const user=spec.prompt+' This is a local simulation. Activating “'+spec.action+'” must reveal “'+spec.result+'”. Let me close it again. Keep these facts visible before activation:\n'+spec.facts.join('\n');
  const system=['Return a complete responsive HTML document with your own CSS. No explanations, scripts, network, placeholder assets or external resources. Use a native closed details with summary for the interaction. Support 320px to desktop. Finish within 900 tokens.'];
+ if(recipe===2&&variant){
+  const instructions=[
+   'You are designing a complete working screen. Start with <!doctype html>. Include head, style and body. Build the composition in main. Return only the document.',
+   spec.character,directions[variant-1],
+   'Start by designing the visible product. All of these must appear exactly once as ordinary text in the initial view: '+spec.facts.join(' | ')+'.',
+   'Make the subject unmistakable. Arrange primary and supporting facts by meaning and scale. No invented controls or explanatory prose. Use fluid spacing for 320px through desktop.',
+   spec.art?'Draw a substantial original illustration using CSS shapes or inline SVG. Keep the artwork separate from the text.':'Use typography and alignment to make the decision obvious.',
+   'The interaction is only a small part of this page. Never put the page inside a disclosure. Use one closed native details element without the open attribute.',
+   'Its summary is the only action and reads “'+spec.action+'”. Use 16px type with 16px padding. Its only hidden sibling reads “'+spec.result+'”. No buttons, scripts or external assets. Finish within 900 tokens.',
+   ...context
+  ];
+  return {user,system:instructions.join('\n')};
+ }
  if(variant)system.push(spec.character,directions[variant-1],
   'Identify what needs attention first, then group the remaining facts by meaning. Give each a home. Never concatenate the brief into a line of equally weighted metadata.',
   'Remove any wrapper, decoration or words whose absence improves recognition. Preserve the subject, identity, labels, units, status and requested art. Avoid unrelated controls.',
@@ -30,11 +43,12 @@ export function designMessages(task,variant,context=[]){
  return {system:system.join('\n'),user};
 }
 
-export function trialBatch(meta,seed,tasks=Object.keys(designTasks)){
+export function trialBatch(meta,seed,tasks=Object.keys(designTasks),recipe=2){
+ if(![1,2].includes(recipe))throw Error("Unknown instruction version");
  if(!benchmarkSeeds.includes(seed)||!meta.id||!/^[a-f0-9]{40}$/.test(meta.sha))throw Error('Expected a pinned checkpoint and trial seed');
  return tasks.flatMap((task,i)=>(i%2?[3,2,1,0]:[0,1,2,3]).map(variant=>({
   model:meta.id,revision:meta.sha,seed,temperature:0.35,maxTokens:1400,repetitionPenalty:1.1,task,variant,
-  pass:variant?'direction'+variant:'before',...designMessages(task,variant)
+  pass:variant?'direction'+variant:'before',...(recipe===2?{recipe}:{}),...designMessages(task,variant,[],recipe)
  })));
 }
 
@@ -46,13 +60,15 @@ export function repairJob(rows){
  const best=rows.slice(1).sort((a,b)=>defects(a).length-defects(b).length)[0];
  if(!best||!defects(best).length||prior.length&&best!==prior.at(-1))return null;
  const repair=prior.length+1;
- const base=trialBatch({id:best.model,sha:best.revision},best.seed,[best.task])[best.direction??best.variant];
+ const base=trialBatch({id:best.model,sha:best.revision},best.seed,[best.task],best.recipe??1)[best.direction??best.variant];
  const keep=best.verdict.evidence.map(e=>e.result[e.slot].strength);
  const spec=designTasks[best.task];
  const feedback=[
   'Correct your previous HTML. The rendered screen failed these checks: '+defects(best).join(', ')+'.',
   'Keep these facts in the initial view, outside the disclosure: '+spec.facts.join(' · ')+'.',
-  'The only control is summary, at least 44px tall. Its exact label is “'+spec.action+'”.',
+  'Use readable 16px action text with 14px vertical padding for a touch target. Never set the font size to 44px.',
+  'Use one details element with NO open attribute. Its first child is summary. Its exact label is “'+spec.action+'”.',
+  defects(best).includes('result already visible')?'Remove the open attribute. The initial screenshot must never contain the result. Leave the identifying facts visible as ordinary page content.':'',
   'Put only the result “'+spec.result+'” after summary inside a closed details element. No button, script, onclick, link or second action.',
   spec.art?'Create the requested artwork directly with CSS shapes or inline SVG.':'',
   keep.length?'Preserve: '+keep.join('. '):'Preserve what already works. Give the main object the strongest emphasis.',

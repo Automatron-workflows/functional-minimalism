@@ -2,9 +2,9 @@
 
 Use the comparison to answer one question. Would you keep this change?
 
-The gallery shows actual model replies, including failures. **Before** is an independent generation with the same user brief, checkpoint, seed and sampling settings. **After** shows the selected guided draft, or an unapproved example for diagnosis when none passed. Select a direction or revision to inspect a different attempt. When neither version qualifies, Needs review is shown. The original opens first unless only the guided version cleared all available technical checks. The information panel contains the prompts and original replies. The renderer isolates generated markup and blocks scripts and external resources. The product UI comes from the model.
+The gallery shows actual model replies, including failures. **Before** is an independent generation with the same user brief, checkpoint, seed and sampling settings. **After** shows the selected guided draft, or an unapproved example for diagnosis when none passed. Open the information panel to select a direction or revision. When neither version qualifies, Needs review is shown. The original opens first unless only the guided version cleared all available technical checks. Each attempt includes its actual prompts and original reply. The renderer isolates generated markup and blocks scripts and external resources. The product UI comes from the model.
 
-A held recording is available for study only. The live two-request experiment uses a single guided direction. It and earlier recordings do not receive a new approval by association. See [the measured pilot](benchmark-v3.json).
+A held recording is available for study only. The live two-request experiment uses a single guided direction. It gets no automatic approval. Earlier recordings need their own independent recheck. See [the measured pilot](benchmark-v3.json).
 
 ## Applying the standard
 
@@ -34,7 +34,9 @@ npm run review:v3 -- artifacts/v3 --gallery
 npm run report:v3 -- artifacts/v3
 ```
 
-Omit the task and seed filters during generation to run all eight tasks at all three seeds. Repeat for each checkpoint. Repair one seed at a time. The benchmark revises the guided attempt with the fewest findings and stops on a plateau, a clean result or three revisions. The gallery includes all eight tasks at seed 42. Each product offers only the checkpoints with real, matched recordings. Retain the other raw batches and local screenshots with the experiment. Do not commit private evidence.
+Omit the task and seed filters during generation to run all eight tasks at all three seeds. Repeat for each checkpoint. Repair one seed at a time. The pilot preserves earlier instructions alongside the current version. The current version separates the document from its disclosure in the writing brief. It keeps the baseline and user request fixed. The report refuses to certify a mixed-version pilot. Run a full release experiment into a new directory after choosing a version.
+
+The benchmark revises the guided attempt with the fewest findings and stops on a plateau, a clean result or three revisions. The gallery includes all eight tasks at seed 42. Each product offers only the checkpoints with real, matched recordings. Retain the other raw batches and local screenshots with the experiment. Do not commit private evidence.
 
 Set VISION_ENDPOINT to the full chat completions URL and VISION_MODEL to the reviewer identifier. VISION_KEY is optional. Local review is the default boundary. Remote use requires HTTPS and an explicit --share-screenshots flag. Sharing sends the task, brand, accepted context and images to that endpoint. Never send confidential content without permission. An offline run can verify behavior and layout, but cannot approve aesthetics. Use --refresh to rerender cached checks after changing the evaluator.
 
@@ -42,7 +44,7 @@ Set VISION_ENDPOINT to the full chat completions URL and VISION_MODEL to the rev
 
 Set VISION_MLX to a pinned local vision checkpoint directory and install mlx-vlm in the Python environment. This option takes precedence over the connected endpoint. Each order uses a fresh local process. Only embedded images are accepted. Checkpoint validation runs before inference. A second model name for the same weights is unsuitable as an independent judge.
 
-To inspect an earlier recording in isolation, run the following command. It rerenders the original and selected revision at all three widths, tests the disclosure, and saves local evidence under the ignored artifacts directory. Without a reviewer configured this only collects evidence. Earlier rechecks stay outside the 240-trial release report.
+To inspect an earlier recording in isolation, run the following command. It rerenders the original and selected revision at all three widths, tests the disclosure, and saves local evidence under the ignored artifacts directory. Without a reviewer configured this only collects evidence. Earlier rechecks stay outside the 240-trial release report. To include a completed two-order review in the gallery, run `node scripts/attach-judgment.mjs eclipse qwen3-4b`. The importer checks the HTML and screenshot digests and reproduces the decision before attaching it. Pass the original review directory and a later interaction audit directory as the third and fourth arguments to include any subsequent functional veto.
 
 ```sh
 VISION_MLX="$REVIEWER" node scripts/review-recording.mjs eclipse qwen3-4b
@@ -52,7 +54,7 @@ VISION_MLX="$REVIEWER" node scripts/review-recording.mjs eclipse qwen3-4b
 
 **Calibrate** offers 24 blind comparisons in the demo. View both, then choose A, B, Equal or Neither. A separate optional choice records an explicit preference for the matching product. Review, export or remove choices under **My choices**. Design studies offer 120 authored examples across 12 categories using a treatment per category and a written counterexample. Selecting a reference shares its principle with matching live requests. These examples have no automatic approval. Nothing is trained or synchronized.
 
-Keep hotel and project trials out of personal calibration. After independent review, run the following commands to produce a separate local blind test, then export its human responses and check the release.
+The calibration deck excludes hotel and project trials. After independent review, run the following commands to produce a separate local blind test, then export its human responses and check the release.
 
 ```sh
 npm run report:v3 -- artifacts/v3 --blind
@@ -60,6 +62,6 @@ open artifacts/v3/blind.html
 npm run report:v3 -- artifacts/v3 ratings.json --require-pass
 ```
 
-The gate requires 240 matched trials, no unsafe selection, at least 70% approved guided coverage excluding rescue, at least 24 distinct held-out pairs and 24 decisive judgments, 80% guided preference among decisive votes and 85% agreement with both reviewer orders. Report ties and neither separately. Human exports require trusted collection. The software cannot authenticate a human observer from a JSON file.
+The gate requires a single instruction version across 240 matched trials, no unsafe selection, at least 70% approved guided coverage excluding rescue, at least 24 distinct held-out pairs and 24 decisive judgments, 80% guided preference among decisive votes and 85% agreement with both reviewer orders. Report ties and neither separately. Human exports require trusted collection. The software cannot authenticate a human observer from a JSON file.
 
 Do not train on unlicensed screenshots or implicit clicks. Revisit training after collecting at least 1,000 distinct, explicitly labeled, consented comparisons with rights to the underlying examples. Reserve unseen tasks and brands for evaluation. No threshold establishes universal taste or accessibility certification.

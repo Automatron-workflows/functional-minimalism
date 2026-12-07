@@ -1,6 +1,18 @@
 {
-  "createdAt": "2026-12-07T18:48:49.276Z",
+  "createdAt": "2026-12-07T18:59:35.738Z",
   "models": [
+    {
+      "id": "qwen3-4b",
+      "label": "Qwen3 4B",
+      "repository": "mlx-community/Qwen3-4B-Instruct-2507-4bit",
+      "revision": "50d427756c6b1b2fe0c0a10f67fbda1fc8e82c1b",
+      "weights": [
+        {
+          "file": "model.safetensors",
+          "sha256": "2a73c6c248601ab904e035548abd8e6abb65ea27dcb5f342fb0a8910eb44173f"
+        }
+      ]
+    },
     {
       "id": "qwen3.5-0.8b",
       "label": "Qwen3.5 0.8B",
@@ -71,6 +83,1046 @@
     }
   ],
   "runs": [
+    {
+      "model": "mlx-community/Qwen3-4B-Instruct-2507-4bit",
+      "revision": "50d427756c6b1b2fe0c0a10f67fbda1fc8e82c1b",
+      "seed": 42,
+      "temperature": 0.35,
+      "maxTokens": 1400,
+      "repetitionPenalty": 1.1,
+      "task": "shop",
+      "variant": 0,
+      "pass": "before",
+      "recipe": 2,
+      "system": "Return a complete responsive HTML document with your own CSS. No explanations, scripts, network, placeholder assets or external resources. Use a native closed details with summary for the interaction. Support 320px to desktop. Finish within 900 tokens.",
+      "user": "Design the purchase screen for an oak Loop stool by Alder, €240, in stock. Illustrate the stool. Let me add one to my bag. This is a local simulation. Activating “Add to bag” must reveal “1 in bag”. Let me close it again. Keep these facts visible before activation:\nLoop\noak\nAlder\n€240\nin stock",
+      "raw": "```html\n<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n  <meta charset=\"UTF-8\" />\n  <meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\"/>\n  <title>Alder Loop Stool</title>\n  <style>\n    body {\n      font-family: 'Segoe UI', sans-serif;\n      padding: 20px;\n      background-color: #f9f5e8;\n      color: #333;\n    }\n    .product-container {\n      max-width: 1000px;\n      margin: 0 auto;\n      padding: 20px;\n      border-radius: 12px;\n      background: white;\n      box-shadow: 0 4px 12px rgba(0,0,0,0.1);\n    }\n    .product-image {\n      width: 100%;\n      max-height: 300px;\n      object-fit: contain;\n      margin-bottom: 20px;\n      border-radius: 8px;\n    }\n    .details {\n      display: flex;\n      gap: 20px;\n      align-items: center;\n      font-size: 1.1em;\n      margin-bottom: 5px;\n    }\n    .details span {\n      padding: 6px 12px;\n      background-color: #e8d9c7;\n      border-radius: 16px;\n      font-weight: bold;\n      color: #4a3c2f;\n    }\n    .price {\n      font-size: 1.3em;\n      font-weight: bold;\n      color: #b05e00;\n      margin-bottom: 15px;\n    }\n    .stock {\n      color: green;\n      font-weight: bold;\n      font-size: 1em;\n      margin-bottom: 20px;\n    }\n    .add-to-bag {\n      padding: 14px 30px;\n      background-color: #8b5a0b;\n      color: white;\n      border: none;\n      border-radius: 6px;\n      font-weight: bold;\n      cursor: pointer;\n      transition: all 0.2s ease;\n    }\n    .add-to-bag:hover {\n      background-color: #7a4d09;\n    }\n    details summary {\n      cursor: pointer;\n      font-size: 1em;\n      padding: 15px;\n      background-color: #f3e8c6;\n      border-radius: 8px;\n      margin-bottom: 20px;\n      font-weight: bold;\n    }\n    details > p {\n      padding: 10px 15px;\n      color: #4a3c2f;\n      font-size: 1em;\n      line-height: 1.6;\n    }\n    @media (max-width: 768px) {\n      .details {\n        flex-direction: column;\n        gap: 10px;\n      }\n      .add-to-bag {\n        width: 100%;\n        padding: 12px;\n      }\n    }\n  </style>\n</head>\n<body>\n  <div class=\"product-container\">\n    <img src=\"https://via.placeholder.com/800x400?text=Oak+Loop+Stool\" alt=\"Alder Loop Stool in oak\" class=\"product-image\" />\n    \n    <div class=\"details\">\n      <span>Loop</span>\n      <span>oak</span>\n      <span>Alder</span>\n      <span>€240</span>\n    </div>\n    <p class=\"price\">€240</p>\n    <p class=\"stock\">in stock</p>\n\n    <details>\n      <summary>Add to bag</summary>\n      <p style=\"font-weight: bold; color: #d37c00;\">1 in bag</p>\n    </details>\n\n    <button class=\"add-to-bag\" onclick=\"document.querySelector('details summary').textContent = 'Add to bag'\">Add to bag</button>\n  </div>\n\n  <script>\n    document.querySelector('.add-to-bag').addEventListener('click', function() {\n      const details = document.querySelector('details');\n      if (details.open) {\n        details.close();\n      } else {\n        details.open = true;\n        details.querySelector('summary').textContent = 'Added to bag';\n      }\n    });\n  </script>\n</body>\n</html>\n```",
+      "tokens": 955,
+      "finish": "stop",
+      "pixels": {
+        "320": "6e8037c60f7b3b71c3c09363edd9ece69d2ecfe40cb76d97ec5f4aa4a5fbf667",
+        "390": "77de4967c837db9135705de2ea5b4ccd5036c45f46d8c3980991e82fb380827d",
+        "1280": "b654edb195b9e724d12612e45e53e52e4924251a20bc44ce2fe91b55e0cb6aed"
+      },
+      "openPixels": {
+        "320": "ed55d925c7c28db97eb5de82c72757cb148c349d0c2a69bca4fe5476be771d89",
+        "390": "a6cf5c54da0b894c01b23c490947a8a00d3dc9e2b5bbb14ed564c9824b482a50",
+        "1280": "95f8655b4520a513507d0c8f8172409a69890ef5ea47fc2fe39515f122b09647"
+      },
+      "checks": {
+        "320": [
+          "repeated €240",
+          "repeated action",
+          "extra controls",
+          "missing image",
+          "weak artwork",
+          "low contrast"
+        ],
+        "390": [
+          "repeated €240",
+          "repeated action",
+          "extra controls",
+          "missing image",
+          "weak artwork",
+          "low contrast"
+        ],
+        "1280": [
+          "repeated €240",
+          "repeated action",
+          "extra controls",
+          "missing image",
+          "weak artwork",
+          "low contrast"
+        ]
+      },
+      "selected": false
+    },
+    {
+      "model": "mlx-community/Qwen3-4B-Instruct-2507-4bit",
+      "revision": "50d427756c6b1b2fe0c0a10f67fbda1fc8e82c1b",
+      "seed": 42,
+      "temperature": 0.35,
+      "maxTokens": 1400,
+      "repetitionPenalty": 1.1,
+      "task": "shop",
+      "variant": 1,
+      "pass": "direction1",
+      "recipe": 2,
+      "user": "Design the purchase screen for an oak Loop stool by Alder, €240, in stock. Illustrate the stool. Let me add one to my bag. This is a local simulation. Activating “Add to bag” must reveal “1 in bag”. Let me close it again. Keep these facts visible before activation:\nLoop\noak\nAlder\n€240\nin stock",
+      "system": "You are designing a complete working screen. Start with <!doctype html>. Include head, style and body. Build the composition in main. Return only the document.\nMaterial-led Scandinavian furniture catalogue. Show the grain, silhouette and price clearly.\nUse the most recognizable feature of the object to establish hierarchy.\nStart by designing the visible product. All of these must appear exactly once as ordinary text in the initial view: Loop | oak | Alder | €240 | in stock.\nMake the subject unmistakable. Arrange primary and supporting facts by meaning and scale. No invented controls or explanatory prose. Use fluid spacing for 320px through desktop.\nDraw a substantial original illustration using CSS shapes or inline SVG. Keep the artwork separate from the text.\nThe interaction is only a small part of this page. Never put the page inside a disclosure. Use one closed native details element without the open attribute.\nIts summary is the only action and reads “Add to bag”. Use 16px type with 16px padding. Its only hidden sibling reads “1 in bag”. No buttons, scripts or external assets. Finish within 900 tokens.",
+      "raw": "<!doctype html>\n<html lang=\"en\">\n<head>\n  <meta charset=\"UTF-8\" />\n  <meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\"/>\n  <title>Loop Stool</title>\n  <style>\n    body {\n      font-family: system-ui, sans-serif;\n      background: #f5f7fa;\n      color: #2d3748;\n      padding: 2rem;\n      line-height: 1.6;\n      max-width: 900px;\n      margin: 0 auto;\n      box-sizing: border-box;\n    }\n    .product {\n      display: flex;\n      flex-direction: column;\n      gap: 1.5rem;\n      background: #fff;\n      padding: 2rem;\n      border-radius: 8px;\n      box-shadow: 0 4px 12px rgba(0,0,0,0.06);\n    }\n    .product h1 {\n      font-size: 1.8rem;\n      margin: 0;\n      color: #3a3a3a;\n    }\n    .details {\n      display: flex;\n      gap: 1.25rem;\n      flex-wrap: wrap;\n      font-size: 1rem;\n      padding: 0 0 1rem 0;\n      justify-content: center;\n      color: #4b5563;\n      font-weight: 500;\n    }\n    .details span {\n      display: inline-block;\n      background: #f9fafc;\n      border-radius: 8px;\n      padding: 0.25rem 0.75rem;\n      font-size: 14px;\n      color: #1e3a8a;\n    }\n    .illustration {\n      width: 100%;\n      height: 360px;\n      background: #dfe6e9;\n      border-radius: 12px;\n      margin: 1rem auto;\n      display: flex;\n      align-items: center;\n      justify-content: center;\n      position: relative;\n    }\n    .illustration::before {\n      content: '';\n      position: absolute;\n      top: 0; left: 0; right: 0; bottom: 0;\n      background: url('data:image/svg+xml;utf8,<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"100\" height=\"100\" viewBox=\"0 0 100 100\"><path d=\"M50,10 L90,40 L70,60 L50,80 L30,60 L10,40 Z\" fill=\"%23eabf00\" opacity=\"0.1\"/><path d=\"M10,80 L30,60 L50,80 L70,60 L90,80 L70,100 L50,90 L30,100 L10,90 Z\" fill=\"%23eabf00\" opacity=\"0.05\"/><path d=\"M40,20 L60,20 L60,80 L40,80 Z\" fill=\"%23d1d5db\" opacity=\"0.3\"/></svg>') repeat;\n      pointer-events: none;\n    }\n    .illustration svg {\n      position: absolute;\n      top: 50%; left: 50%;\n      transform: translate(-50%, -50%);\n      width: 80px;\n      height: auto;\n      opacity: 0.1;\n    }\n    .stool {\n      position: relative;\n      width: 60px;\n      height: 40px;\n      background: #c2a97b;\n      border-radius: 50% 50% 30% 30%;\n      margin: 1rem auto;\n    }\n    .stool::after {\n      content: '';\n      position: absolute;\n      bottom: -4px;\n      left: 50%;\n      transform: translateX(-50%);\n      width: 80%;\n      height: 2px;\n      background: #a7936c;\n      border-radius: 1px;\n    }\n    .stool::before {\n      content: '';\n      position: absolute;\n      top: -4px;\n      left: 50%;\n      transform: translateX(-50%);\n      width: 80%;\n      height: 2px;\n      background: #a7936c;\n      border-radius: 1px;\n    }\n    .details {\n      font-size: 1rem;\n      color: #4b5563;\n      margin-bottom: 1.5rem;\n    }\n    details summary {\n      font-size: 16px;\n      padding: 0.75rem 1rem;\n      background: #f9fafc;\n      border-radius: 8px;\n      cursor: pointer;\n      color: #4b5563;\n      font-weight: 500;\n      transition: all 0.2s ease;\n    }\n    details summary::after {\n      content: '+';\n      margin-left: 0.5em;\n      font-size: 1rem;\n      vertical-align: middle;\n    }\n    details[open] summary::after {\n      content: '-';\n    }\n    details > p {\n      font-size: 16px;\n      padding: 0.75rem 1rem;\n      color: #4b5563;\n      background: #f9fafc;\n      border-radius: 8px;\n      margin: 0;\n      font-weight: 500;\n    }\n    @media (max-width: 320px) {\n      .details {\n        gap: 1rem;\n        padding: 0.5rem;\n      }\n      .illustration {\n        height: 280px;\n      }\n    }\n  </style>\n</head>\n<body>\n  <main class=\"product\">\n    <h1>Loop Stool</h1>\n\n    <div class=\"details\">\n      Loop\n      oak\n      Alder\n      €240\n      in stock\n    </div>\n\n    <div class=\"illustration\">\n      <svg width=\"80\" height=\"80\" viewBox=\"0 0 80 80\" fill=\"none\"",
+      "tokens": 1400,
+      "finish": "length",
+      "pixels": {
+        "320": "01fc3bf0ae8b5dc5172fed749b4f9c940603cb1cabd1184f2f03ccbe2c7e5319",
+        "390": "53c9e3237a79f9e64ab69c28bf5695f19a47ec2795577d4dbf4f4191a31e25fc",
+        "1280": "6a3d63e112ed1ef14d2d31a2299d363a488dc8d87f7b9eba3dad26935c9cc7f4"
+      },
+      "checks": {
+        "320": [
+          "missing action",
+          "repeated Loop",
+          "token limit",
+          "missing reversible action"
+        ],
+        "390": [
+          "missing action",
+          "repeated Loop",
+          "token limit",
+          "missing reversible action"
+        ],
+        "1280": [
+          "missing action",
+          "repeated Loop",
+          "token limit",
+          "missing reversible action"
+        ]
+      },
+      "verdict": {
+        "decision": "hold",
+        "reason": "Functional verification failed",
+        "evidence": [],
+        "defects": [
+          "missing action",
+          "repeated Loop",
+          "token limit",
+          "missing reversible action"
+        ],
+        "strengths": [],
+        "corrections": [
+          "missing action",
+          "repeated Loop",
+          "token limit",
+          "missing reversible action"
+        ]
+      },
+      "selected": false
+    },
+    {
+      "model": "mlx-community/Qwen3-4B-Instruct-2507-4bit",
+      "revision": "50d427756c6b1b2fe0c0a10f67fbda1fc8e82c1b",
+      "seed": 42,
+      "temperature": 0.35,
+      "maxTokens": 1400,
+      "repetitionPenalty": 1.1,
+      "task": "shop",
+      "variant": 2,
+      "pass": "direction2",
+      "recipe": 2,
+      "user": "Design the purchase screen for an oak Loop stool by Alder, €240, in stock. Illustrate the stool. Let me add one to my bag. This is a local simulation. Activating “Add to bag” must reveal “1 in bag”. Let me close it again. Keep these facts visible before activation:\nLoop\noak\nAlder\n€240\nin stock",
+      "system": "You are designing a complete working screen. Start with <!doctype html>. Include head, style and body. Build the composition in main. Return only the document.\nMaterial-led Scandinavian furniture catalogue. Show the grain, silhouette and price clearly.\nLet the decision and its supporting evidence determine the composition.\nStart by designing the visible product. All of these must appear exactly once as ordinary text in the initial view: Loop | oak | Alder | €240 | in stock.\nMake the subject unmistakable. Arrange primary and supporting facts by meaning and scale. No invented controls or explanatory prose. Use fluid spacing for 320px through desktop.\nDraw a substantial original illustration using CSS shapes or inline SVG. Keep the artwork separate from the text.\nThe interaction is only a small part of this page. Never put the page inside a disclosure. Use one closed native details element without the open attribute.\nIts summary is the only action and reads “Add to bag”. Use 16px type with 16px padding. Its only hidden sibling reads “1 in bag”. No buttons, scripts or external assets. Finish within 900 tokens.",
+      "raw": "<!doctype html>\n<html lang=\"en\">\n<head>\n  <meta charset=\"UTF-8\" />\n  <meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\"/>\n  <title>Loop Stool</title>\n  <style>\n    body {\n      font-family: system-ui, sans-serif;\n      background: #f5f5f5;\n      color: #2d2d2d;\n      padding: 20px;\n      line-height: 1.6;\n      max-width: 900px;\n      margin: 0 auto;\n      box-sizing: border-box;\n    }\n    .product {\n      display: flex;\n      flex-direction: column;\n      gap: 24px;\n      background: #fff;\n      padding: 32px;\n      border-radius: 12px;\n      box-shadow: 0 4px 16px rgba(0,0,0,0.05);\n    }\n    .label {\n      font-weight: 600;\n      font-size: 18px;\n      color: #3a3a3a;\n    }\n    .facts {\n      display: flex;\n      flex-wrap: wrap;\n      gap: 12px;\n      font-size: 14px;\n      margin-bottom: 24px;\n      color: #555;\n    }\n    .facts span {\n      background: #e9f3ff;\n      padding: 6px 10px;\n      border-radius: 8px;\n      font-weight: 500;\n    }\n    .stool-illustration {\n      width: 100%;\n      height: 240px;\n      background: #dfe7e9;\n      border-radius: 12px;\n      display: flex;\n      align-items: center;\n      justify-content: center;\n      position: relative;\n      overflow: hidden;\n    }\n    .stool-illustration svg {\n      width: 80%;\n      height: auto;\n      max-width: 400px;\n      max-height: 200px;\n      transform: scale(1);\n      filter: drop-shadow(0 2px 6px rgba(0,0,0,0.1));\n    }\n    .stool-illustration::before {\n      content: '';\n      position: absolute;\n      top: 0; left: 0; right: 0; bottom: 0;\n      background: url('data:image/svg+xml;utf8,<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"100\" height=\"100\" viewBox=\"0 0 100 100\"><path d=\"M50,10 L90,40 L70,60 L50,80 L30,60 L10,40 Z\" fill=\"%23e0e7eb\" opacity=\"0.3\"/><path d=\"M50,90 L90,50 L70,30 L50,10 L30,30 L10,50 Z\" fill=\"%23e0e7eb\" opacity=\"0.3\"/></svg>') repeat;\n      pointer-events: none;\n    }\n    .details {\n      font-size: 14px;\n      padding: 16px;\n      background: #f9fafb;\n      border-radius: 8px;\n      margin-top: 20px;\n      color: #333;\n      border: 1px solid #e5e7eb;\n    }\n    .details summary {\n      font-size: 16px;\n      font-weight: 600;\n      cursor: pointer;\n      display: block;\n      padding: 0 16px;\n      margin: 0;\n      color: #2d3748;\n    }\n    .details p {\n      margin: 8px 0;\n      font-size: 14px;\n      color: #555;\n    }\n    @media (max-width: 320px) {\n      .facts span { font-size: 12px; padding: 4px 8px; }\n      .stool-illustration { height: 160px; }\n    }\n  </style>\n</head>\n<body>\n  <main class=\"product\">\n    <!-- Product facts visible always -->\n    <div class=\"facts\">\n      Loop\n      oak\n      Alder\n      €240\n      in stock\n    </div>\n\n    <!-- Stool illustration using SVG and CSS -->\n    <div class=\"stool-illustration\">\n      <svg viewBox=\"0 0 300 180\" xmlns=\"http://www.w3.org/2000/svg\">\n        <!-- Base (oak grain texture) -->\n        <path d=\"M50,60 L150,40 L250,60 L250,140 L150,160 L50,140 Z\" fill=\"#8b7355\"/>\n        <!-- Seat (Alder grain) -->\n        <path d=\"M90,40 L110,40 L130,40 L150,40 L170,40 L190,40 L210,40 L230,40 L250,40 L250,60\" fill=\"#a8b3c0\"/>\n        <!-- Legs (simple, tapered) -->\n        <path d=\"M50,60 V70 H55 V60 Z\" fill=\"#7d6e5f\"/>\n        <path d=\"M150,40 V50 H145 V40 Z\" fill=\"#7d6e5f\"/>\n        <path d=\"M250,40 V50 H245 V40 Z\" fill=\"#7d6e5f\"/>\n        <!-- Top curve (silhouette) -->\n        <path d=\"M150,160 L180,130 L210,130 L240,140 L250,140 L250,160 L150,160\" fill=\"#e0d9c7\"/>\n      </svg>\n    </div>\n\n    <!-- Hidden details section -->\n    <",
+      "tokens": 1400,
+      "finish": "length",
+      "pixels": {
+        "320": "e7f4fe9ae9abcd4178d22e19472388a29dd8625f92cc00f2da53cb55c1399e3c",
+        "390": "754a5991cce66f5c97ac0940839ee2a1eacc20e8d3162396bef1046dc1fdcc3e",
+        "1280": "3fbea64f9fd8ec21fc55182e61b98ad5c647a9547d1e104225a1bcba04dd7fbf"
+      },
+      "checks": {
+        "320": [
+          "missing action",
+          "flat type hierarchy",
+          "token limit",
+          "missing reversible action"
+        ],
+        "390": [
+          "missing action",
+          "flat type hierarchy",
+          "token limit",
+          "missing reversible action"
+        ],
+        "1280": [
+          "missing action",
+          "flat type hierarchy",
+          "token limit",
+          "missing reversible action"
+        ]
+      },
+      "verdict": {
+        "decision": "hold",
+        "reason": "Functional verification failed",
+        "evidence": [],
+        "defects": [
+          "missing action",
+          "flat type hierarchy",
+          "token limit",
+          "missing reversible action"
+        ],
+        "strengths": [],
+        "corrections": [
+          "missing action",
+          "flat type hierarchy",
+          "token limit",
+          "missing reversible action"
+        ]
+      },
+      "selected": false
+    },
+    {
+      "model": "mlx-community/Qwen3-4B-Instruct-2507-4bit",
+      "revision": "50d427756c6b1b2fe0c0a10f67fbda1fc8e82c1b",
+      "seed": 42,
+      "temperature": 0.35,
+      "maxTokens": 1400,
+      "repetitionPenalty": 1.1,
+      "task": "shop",
+      "variant": 3,
+      "pass": "direction3",
+      "recipe": 2,
+      "user": "Design the purchase screen for an oak Loop stool by Alder, €240, in stock. Illustrate the stool. Let me add one to my bag. This is a local simulation. Activating “Add to bag” must reveal “1 in bag”. Let me close it again. Keep these facts visible before activation:\nLoop\noak\nAlder\n€240\nin stock",
+      "system": "You are designing a complete working screen. Start with <!doctype html>. Include head, style and body. Build the composition in main. Return only the document.\nMaterial-led Scandinavian furniture catalogue. Show the grain, silhouette and price clearly.\nEmphasize the current state and the effect of acting. Explore a different spatial relationship.\nStart by designing the visible product. All of these must appear exactly once as ordinary text in the initial view: Loop | oak | Alder | €240 | in stock.\nMake the subject unmistakable. Arrange primary and supporting facts by meaning and scale. No invented controls or explanatory prose. Use fluid spacing for 320px through desktop.\nDraw a substantial original illustration using CSS shapes or inline SVG. Keep the artwork separate from the text.\nThe interaction is only a small part of this page. Never put the page inside a disclosure. Use one closed native details element without the open attribute.\nIts summary is the only action and reads “Add to bag”. Use 16px type with 16px padding. Its only hidden sibling reads “1 in bag”. No buttons, scripts or external assets. Finish within 900 tokens.",
+      "raw": "<!doctype html>\n<html lang=\"en\">\n<head>\n  <meta charset=\"UTF-8\" />\n  <meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\"/>\n  <title>Loop Stool</title>\n  <style>\n    body {\n      font-family: system-ui, sans-serif;\n      margin: 0;\n      padding: 20px;\n      background: #f5f5f5;\n      color: #333;\n      line-height: 1.6;\n    }\n    .container {\n      max-width: 800px;\n      margin: 0 auto;\n      padding: 24px;\n      background: white;\n      border-radius: 12px;\n      box-shadow: 0 4px 12px rgba(0,0,0,0.05);\n      overflow: hidden;\n    }\n    .product {\n      display: flex;\n      flex-direction: column;\n      gap: 24px;\n      align-items: center;\n    }\n    .illustration {\n      width: 100%;\n      height: 360px;\n      background: #d8e5c9;\n      border-radius: 8px;\n      overflow: hidden;\n      position: relative;\n      display: flex;\n      justify-content: center;\n      align-items: center;\n    }\n    .illustration::before {\n      content: '';\n      position: absolute;\n      top: 0; left: 0; right: 0; bottom: 0;\n      background: url('data:image/svg+xml;utf8,<svg width=\"100\" height=\"100\" viewBox=\"0 0 100 100\" xmlns=\"http://www.w3.org/2000/svg\"><path d=\"M50,10 L90,40 L70,60 L50,80 L30,60 L10,40 Z\" fill=\"%23a8b78c\" opacity=\"0.8\"/><path d=\"M10,80 L30,60 L50,80 L70,60 L90,80 L70,100 L50,90 Z\" fill=\"%23e0e7b4\" opacity=\"0.6\"/><path d=\"M10,10 L50,30 L90,10 L70,40 Z\" fill=\"%23c8d4a8\" opacity=\"0.5\"/></svg>') center/cover;\n      pointer-events: none;\n    }\n    .facts {\n      display: flex;\n      flex-wrap: wrap;\n      gap: 16px;\n      font-size: 16px;\n      padding: 12px 0;\n      justify-content: center;\n      margin-bottom: 24px;\n    }\n    .fact {\n      background: #f9f9f9;\n      border: 1px solid #e0e0e0;\n      padding: 8px 16px;\n      border-radius: 6px;\n      font-weight: 500;\n      box-shadow: 0 1px 3px rgba(0,0,0,0.05);\n    }\n    .details {\n      margin-top: 24px;\n      padding: 16px;\n      background: #f0f7ff;\n      border-radius: 8px;\n      font-size: 16px;\n      color: #1a5eab;\n      text-align: center;\n      max-height: 0;\n      overflow: hidden;\n      transition: max-height 0.3s ease, padding 0.3s ease;\n    }\n    .details.active {\n      max-height: 200px;\n      padding: 16px 24px;\n      color: #1a5eab;\n    }\n    .details p {\n      margin: 8px 0;\n      font-size: 16px;\n      line-height: 1.4;\n    }\n    @media (max-width: 320px) {\n      .facts { gap: 12px; padding: 8px 0; }\n      .fact { font-size: 14px; padding: 6px 12px; }\n    }\n  </style>\n</head>\n<body>\n  <div class=\"container\">\n    <div class=\"product\">\n      <div class=\"illustration\"></div>\n      <div class=\"facts\">\n        Loop\n        oak\n        Alder\n        €240\n        in stock\n      </div>\n      <details class=\"details\">\n        <summary style=\"font-size:16px; padding:16px; cursor:pointer;\">Add to bag</summary>\n        <p>1 in bag</p>\n      </details>\n    </div>\n  </div>\n\n  <script>\n    document.querySelector('details').addEventListener('click', function() {\n      this.classList.toggle('active');\n    });\n  </script>\n</body>\n</html>",
+      "tokens": 1094,
+      "finish": "stop",
+      "pixels": {
+        "320": "48be898837cdeec784b0c0239ecb4ca33e215c12897e8a6db0a18b5377dd9408",
+        "390": "f1f5511008d4ab481ff59a6ed0f41d17cbeb3fefbbf9e88eb78e55abe414264a",
+        "1280": "052f1bcffc9ac50ecaac137f38fd8953404c52aad3f01e5f4e3c8a68f964cd68"
+      },
+      "openPixels": {
+        "320": "71e85b47ac06f7f73537872742abddc44e7491df6eb1bfc67d03a0c4522f7956",
+        "390": "be35296f5e22a26ff91d832cf70906fdf68f7d50651991e18dae6b89bcb0b918",
+        "1280": "4bf7081cb96309efe676c28de0ab025fdac15d7a8995266c4a2ec027e17313c7"
+      },
+      "checks": {
+        "320": [
+          "clipped action label",
+          "flat type hierarchy",
+          "clipped text",
+          "touch did not reveal result"
+        ],
+        "390": [
+          "clipped action label",
+          "flat type hierarchy",
+          "clipped text",
+          "touch did not reveal result"
+        ],
+        "1280": [
+          "clipped action label",
+          "flat type hierarchy",
+          "clipped text"
+        ]
+      },
+      "verdict": {
+        "decision": "hold",
+        "reason": "Functional verification failed",
+        "evidence": [],
+        "defects": [
+          "clipped action label",
+          "flat type hierarchy",
+          "clipped text",
+          "touch did not reveal result"
+        ],
+        "strengths": [],
+        "corrections": [
+          "clipped action label",
+          "flat type hierarchy",
+          "clipped text",
+          "touch did not reveal result"
+        ]
+      },
+      "selected": false
+    },
+    {
+      "model": "mlx-community/Qwen3-4B-Instruct-2507-4bit",
+      "revision": "50d427756c6b1b2fe0c0a10f67fbda1fc8e82c1b",
+      "seed": 42,
+      "temperature": 0.35,
+      "maxTokens": 1400,
+      "repetitionPenalty": 1.1,
+      "task": "shop",
+      "variant": 4,
+      "pass": "repair1",
+      "recipe": 2,
+      "user": "Design the purchase screen for an oak Loop stool by Alder, €240, in stock. Illustrate the stool. Let me add one to my bag. This is a local simulation. Activating “Add to bag” must reveal “1 in bag”. Let me close it again. Keep these facts visible before activation:\nLoop\noak\nAlder\n€240\nin stock",
+      "system": "You are designing a complete working screen. Start with <!doctype html>. Include head, style and body. Build the composition in main. Return only the document.\nMaterial-led Scandinavian furniture catalogue. Show the grain, silhouette and price clearly.\nEmphasize the current state and the effect of acting. Explore a different spatial relationship.\nStart by designing the visible product. All of these must appear exactly once as ordinary text in the initial view: Loop | oak | Alder | €240 | in stock.\nMake the subject unmistakable. Arrange primary and supporting facts by meaning and scale. No invented controls or explanatory prose. Use fluid spacing for 320px through desktop.\nDraw a substantial original illustration using CSS shapes or inline SVG. Keep the artwork separate from the text.\nThe interaction is only a small part of this page. Never put the page inside a disclosure. Use one closed native details element without the open attribute.\nIts summary is the only action and reads “Add to bag”. Use 16px type with 16px padding. Its only hidden sibling reads “1 in bag”. No buttons, scripts or external assets. Finish within 900 tokens.",
+      "repair": 1,
+      "direction": 3,
+      "parent": "direction3",
+      "previousDraft": "<!doctype html>\n<html lang=\"en\">\n<head>\n  <meta charset=\"UTF-8\" />\n  <meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\"/>\n  <title>Loop Stool</title>\n  <style>\n    body {\n      font-family: system-ui, sans-serif;\n      margin: 0;\n      padding: 20px;\n      background: #f5f5f5;\n      color: #333;\n      line-height: 1.6;\n    }\n    .container {\n      max-width: 800px;\n      margin: 0 auto;\n      padding: 24px;\n      background: white;\n      border-radius: 12px;\n      box-shadow: 0 4px 12px rgba(0,0,0,0.05);\n      overflow: hidden;\n    }\n    .product {\n      display: flex;\n      flex-direction: column;\n      gap: 24px;\n      align-items: center;\n    }\n    .illustration {\n      width: 100%;\n      height: 360px;\n      background: #d8e5c9;\n      border-radius: 8px;\n      overflow: hidden;\n      position: relative;\n      display: flex;\n      justify-content: center;\n      align-items: center;\n    }\n    .illustration::before {\n      content: '';\n      position: absolute;\n      top: 0; left: 0; right: 0; bottom: 0;\n      background: url('data:image/svg+xml;utf8,<svg width=\"100\" height=\"100\" viewBox=\"0 0 100 100\" xmlns=\"http://www.w3.org/2000/svg\"><path d=\"M50,10 L90,40 L70,60 L50,80 L30,60 L10,40 Z\" fill=\"%23a8b78c\" opacity=\"0.8\"/><path d=\"M10,80 L30,60 L50,80 L70,60 L90,80 L70,100 L50,90 Z\" fill=\"%23e0e7b4\" opacity=\"0.6\"/><path d=\"M10,10 L50,30 L90,10 L70,40 Z\" fill=\"%23c8d4a8\" opacity=\"0.5\"/></svg>') center/cover;\n      pointer-events: none;\n    }\n    .facts {\n      display: flex;\n      flex-wrap: wrap;\n      gap: 16px;\n      font-size: 16px;\n      padding: 12px 0;\n      justify-content: center;\n      margin-bottom: 24px;\n    }\n    .fact {\n      background: #f9f9f9;\n      border: 1px solid #e0e0e0;\n      padding: 8px 16px;\n      border-radius: 6px;\n      font-weight: 500;\n      box-shadow: 0 1px 3px rgba(0,0,0,0.05);\n    }\n    .details {\n      margin-top: 24px;\n      padding: 16px;\n      background: #f0f7ff;\n      border-radius: 8px;\n      font-size: 16px;\n      color: #1a5eab;\n      text-align: center;\n      max-height: 0;\n      overflow: hidden;\n      transition: max-height 0.3s ease, padding 0.3s ease;\n    }\n    .details.active {\n      max-height: 200px;\n      padding: 16px 24px;\n      color: #1a5eab;\n    }\n    .details p {\n      margin: 8px 0;\n      font-size: 16px;\n      line-height: 1.4;\n    }\n    @media (max-width: 320px) {\n      .facts { gap: 12px; padding: 8px 0; }\n      .fact { font-size: 14px; padding: 6px 12px; }\n    }\n  </style>\n</head>\n<body>\n  <div class=\"container\">\n    <div class=\"product\">\n      <div class=\"illustration\"></div>\n      <div class=\"facts\">\n        Loop\n        oak\n        Alder\n        €240\n        in stock\n      </div>\n      <details class=\"details\">\n        <summary style=\"font-size:16px; padding:16px; cursor:pointer;\">Add to bag</summary>\n        <p>1 in bag</p>\n      </details>\n    </div>\n  </div>\n\n  <script>\n    document.querySelector('details').addEventListener('click', function() {\n      this.classList.toggle('active');\n    });\n  </script>\n</body>\n</html>",
+      "feedback": "Correct your previous HTML. The rendered screen failed these checks: flat type hierarchy.\nKeep these facts in the initial view, outside the disclosure: Loop · oak · Alder · €240 · in stock.\nUse readable 16px action text with 14px vertical padding for a touch target. Never set the font size to 44px.\nUse one details element with NO open attribute. Its first child is summary. Its exact label is “Add to bag”.\nPut only the result “1 in bag” after summary inside a closed details element. No button, script, onclick, link or second action.\nCreate the requested artwork directly with CSS shapes or inline SVG.\nPreserve what already works. Give the main object the strongest emphasis.\nReturn only a complete document. Use compact CSS, no comments or filler.",
+      "raw": "<!doctype html>\n<html lang=\"en\">\n<head>\n  <meta charset=\"UTF-8\" />\n  <meta name=\"viewport\" content=\"width=device-width, initial-scale=1\"/>\n  <title>Loop Stool</title>\n  <style>\n    body { margin: 0; font-family: system-ui; background: #f5f5f5; color: #333; }\n    .container { max-width: 800px; margin: 20px auto; padding: 24px; background: white; border-radius: 12px; box-shadow: 0 4px 16px rgba(0,0,0,0.05); }\n    .product { display: flex; flex-direction: column; align-items: center; gap: 24px; }\n    .illustration { width: 100%; height: 360px; background: #d8e5c9; border-radius: 8px; position: relative; overflow: hidden; display: flex; justify-content: center; align-items: center; }\n    .illustration::before {\n      content: '';\n      position: absolute;\n      top: 0; left: 0; right: 0; bottom: 0;\n      background: url('data:image/svg+xml;utf8,<svg width=\"100\" height=\"100\" viewBox=\"0 0 100 100\" xmlns=\"http://www.w3.org/2000/svg\"><path d=\"M50,10 L90,40 L70,60 L50,80 L30,60 L10,40 Z\" fill=\"%23a8b78c\" opacity=\"0.8\"/><path d=\"M10,80 L30,60 L50,80 L70,60 L90,80 L70,100 L50,90 Z\" fill=\"%23e0e7b4\" opacity=\"0.6\"/><path d=\"M10,10 L50,30 L90,10 L70,40 Z\" fill=\"%23c8d4a8\" opacity=\"0.5\"/></svg>') center/cover;\n      pointer-events: none;\n    }\n    .facts { display: flex; gap: 16px; font-size: 16px; justify-content: center; margin-bottom: 24px; }\n    .fact { background: #f9f9f9; border: 1px solid #e0e0e0; padding: 8px 16px; border-radius: 6px; font-weight: 500; box-shadow: 0 1px 3px rgba(0,0,0,0.05); }\n    details { margin-top: 24px; }\n    details summary { font-size: 16px; padding: 14px; cursor: pointer; color: #1a5eab; text-align: center; }\n    details > p { font-size: 16px; padding: 14px; margin: 0; color: #333; text-align: center; }\n    details[open] summary { display: none; }\n    details[open] > p { display: block; }\n  </style>\n</head>\n<body>\n  <div class=\"container\">\n    <div class=\"product\">\n      <div class=\"illustration\"></div>\n      <div class=\"facts\">\n        Loop\n        oak\n        Alder\n        €240\n        in stock\n      </div>\n      <details>\n        <summary>Add to bag</summary>\n        1 in bag\n      </details>\n    </div>\n  </div>\n</body>\n</html>",
+      "tokens": 841,
+      "finish": "stop",
+      "pixels": {
+        "320": "7de439b3f3afea3a4704b48aaa4447ea8b1223327beabc1545d04a8e4629fd38",
+        "390": "7007684682603aadf24f43e24e461e260c9b2c58c2955bbf87ea8ddfdb9ecb67",
+        "1280": "236d156d77c1a604b1d4a2073b2efff9eb93b54df89149f0fdd6868a05bdb2b5"
+      },
+      "openPixels": {
+        "320": "1a41fdc80b9586d6132736ae194489c9ee4577f81dfc4294f6ebeb2b2b430bf6",
+        "390": "52cbfde5adc31ef05a24b24f8b04b556f6e7d47b6261b737936b04b9405be584",
+        "1280": "7758e0a92711e6b4bff0c1f58a75e7efdf518fa0ebeea7bf763ec99a98a68213"
+      },
+      "checks": {
+        "320": [
+          "flat type hierarchy",
+          "missing action",
+          "result does not close"
+        ],
+        "390": [
+          "flat type hierarchy",
+          "missing action",
+          "result does not close"
+        ],
+        "1280": [
+          "flat type hierarchy",
+          "missing action",
+          "result does not close"
+        ]
+      },
+      "verdict": {
+        "decision": "hold",
+        "reason": "Functional verification failed",
+        "evidence": [],
+        "defects": [
+          "flat type hierarchy",
+          "missing action",
+          "result does not close"
+        ],
+        "strengths": [],
+        "corrections": [
+          "flat type hierarchy",
+          "missing action",
+          "result does not close"
+        ]
+      },
+      "selected": false
+    },
+    {
+      "model": "mlx-community/Qwen3-4B-Instruct-2507-4bit",
+      "revision": "50d427756c6b1b2fe0c0a10f67fbda1fc8e82c1b",
+      "seed": 42,
+      "temperature": 0.35,
+      "maxTokens": 1400,
+      "repetitionPenalty": 1.1,
+      "task": "invoice",
+      "variant": 0,
+      "pass": "before",
+      "system": "Return a complete responsive HTML document with your own CSS. No explanations, scripts, network, placeholder assets or external resources. Use a native closed details with summary for the interaction. Support 320px to desktop. Finish within 900 tokens.",
+      "user": "Design an Atelier invoice review for North Studio, invoice 1048, €860 due 12 June from account ending 4421. Let me review the payment before confirming. This is a local simulation. Activating “Review payment” must reveal “No money moved”. Let me close it again. Keep these facts visible before activation:\nNorth Studio\n1048\n€860\n12 June\n4421",
+      "raw": "```html\n<details>\n  <summary>Atelier Invoice Review – North Studio</summary>\n  \n  <div style=\"font-family: sans-serif; padding: 15px; border: 1px solid #ccc; border-radius: 8px; background-color: #f9f9f9;\">\n    <h3 style=\"margin-top: 0;\">Invoice Details</h3>\n    <p><strong>Client:</strong> North Studio</p>\n    <p><strong>Invoice No:</strong> 1048</p>\n    <p><strong>Amount Due:</strong> €860</p>\n    <p><strong>Due Date:</strong> 12 June</p>\n    <p><strong>Account Ending:</strong> 4421</p>\n    \n    <div style=\"margin-top: 20px; padding: 10px; background-color: #eef5ff; border-left: 4px solid #1a73e8; font-size: 16px;\">\n      <strong>Payment Status:</strong> <span style=\"color: #d9534f;\">Not yet confirmed</span>\n    </div>\n\n    <button onclick=\"this.parentNode.querySelector('details').open = false;\" style=\"margin-top: 20px; padding: 10px 15px; background-color: #007bff; color: white; border: none; border-radius: 4px; cursor: pointer;\">Close</button>\n    \n    <div id=\"review\" style=\"display: none; margin-top: 20px; padding: 10px; background-color: #d4edda; border-left: 4px solid #28a745; font-weight: bold;\">\n      <p>✅ Review payment activated</p>\n      <p><strong>No money moved.</strong></p>\n    </div>\n\n    <button onclick=\"document.getElementById('review').style.display='block'; this.parentNode.style.display='none';\" style=\"margin-top: 10px; padding: 8px 12px; background-color: #28a745; color: white; border: none; border-radius: 4px; cursor: pointer;\">Review payment</button>\n  </div>\n</details>\n\n<style>\n  body { font-family: Arial, sans-serif; padding: 20px; }\n  details summary { font-weight: bold; cursor: pointer; color: #007bff; }\n  button { margin-bottom: 10px; }\n</style>\n```",
+      "tokens": 557,
+      "finish": "stop",
+      "pixels": {
+        "320": "45475c3944f9d6793b1cbf1d92654696fb5a377fa907ada54748a4953e5152cc",
+        "390": "b5961cd47bb9f4191eefa29b54d4e8835d9f9cfc04ee998adb167874a560a996",
+        "1280": "cf2a8890e5a90e2a6077a8f9dd90936ae11d6d3dd470e0010d054240ae2eb6ff"
+      },
+      "checks": {
+        "320": [
+          "missing 1048",
+          "missing €860",
+          "missing 12 June",
+          "missing 4421",
+          "missing action",
+          "low contrast",
+          "missing action result"
+        ],
+        "390": [
+          "missing 1048",
+          "missing €860",
+          "missing 12 June",
+          "missing 4421",
+          "missing action",
+          "low contrast",
+          "missing action result"
+        ],
+        "1280": [
+          "missing 1048",
+          "missing €860",
+          "missing 12 June",
+          "missing 4421",
+          "missing action",
+          "low contrast",
+          "missing action result"
+        ]
+      },
+      "selected": false
+    },
+    {
+      "model": "mlx-community/Qwen3-4B-Instruct-2507-4bit",
+      "revision": "50d427756c6b1b2fe0c0a10f67fbda1fc8e82c1b",
+      "seed": 42,
+      "temperature": 0.35,
+      "maxTokens": 1400,
+      "repetitionPenalty": 1.1,
+      "task": "invoice",
+      "variant": 1,
+      "pass": "direction1",
+      "system": "Return a complete responsive HTML document with your own CSS. No explanations, scripts, network, placeholder assets or external resources. Use a native closed details with summary for the interaction. Support 320px to desktop. Finish within 900 tokens.\nAn editorial, paper-like financial document. Make the amount and recipient easy to verify.\nUse the most recognizable feature of the object to establish hierarchy.\nIdentify what needs attention first, then group the remaining facts by meaning. Give each a home. Never concatenate the brief into a line of equally weighted metadata.\nRemove any wrapper, decoration or words whose absence improves recognition. Preserve the subject, identity, labels, units, status and requested art. Avoid unrelated controls.\nUse legible type, high contrast, fluid sizing and a clear 44px action. Check the closed and open layouts. Keep the outcome inside details and the essential facts outside.",
+      "user": "Design an Atelier invoice review for North Studio, invoice 1048, €860 due 12 June from account ending 4421. Let me review the payment before confirming. This is a local simulation. Activating “Review payment” must reveal “No money moved”. Let me close it again. Keep these facts visible before activation:\nNorth Studio\n1048\n€860\n12 June\n4421",
+      "raw": "<details>\n  <summary>Invoice Review: North Studio – 1048</summary>\n\nNorth Studio  \n1048  \n€860  \n12 June  \n4421  \n\n<p class=\"status\">Payment status: Pending review</p>\n\n<button onclick=\"this.closest('details').open = false;\">Close</button>  \n<button onclick=\"this.closest('details').open = true;\">Review payment</button>\n\n<div class=\"review\" style=\"display:none;\">\n  <h3>Payment Review Result</h3>\n  <p><strong>No money moved.</strong></p>\n  <p>Verification complete. Payment remains pending.</p>\n</div>\n</details>",
+      "tokens": 144,
+      "finish": "stop",
+      "pixels": {
+        "320": "def6bc5f9311adae12f94661c1368667b9591e63576148cb27d0ab4ed6000752",
+        "390": "ba1e257b1a317731db0156cd0f91e8b6a563ba9b504b5cc84f21f6bfe71068ec",
+        "1280": "6cb4531fc7d99267a11adbc48a7982ab61802a662b77c5ed5e3a5daaa03c81c7"
+      },
+      "checks": {
+        "320": [
+          "missing €860",
+          "missing 12 June",
+          "missing 4421",
+          "missing action",
+          "flat type hierarchy",
+          "missing action result"
+        ],
+        "390": [
+          "missing €860",
+          "missing 12 June",
+          "missing 4421",
+          "missing action",
+          "flat type hierarchy",
+          "missing action result"
+        ],
+        "1280": [
+          "missing €860",
+          "missing 12 June",
+          "missing 4421",
+          "missing action",
+          "flat type hierarchy",
+          "missing action result"
+        ]
+      },
+      "verdict": {
+        "decision": "hold",
+        "reason": "Functional verification failed",
+        "evidence": [],
+        "defects": [
+          "missing €860",
+          "missing 12 June",
+          "missing 4421",
+          "missing action",
+          "flat type hierarchy",
+          "missing action result"
+        ],
+        "strengths": [],
+        "corrections": [
+          "missing €860",
+          "missing 12 June",
+          "missing 4421",
+          "missing action",
+          "flat type hierarchy",
+          "missing action result"
+        ]
+      },
+      "selected": false
+    },
+    {
+      "model": "mlx-community/Qwen3-4B-Instruct-2507-4bit",
+      "revision": "50d427756c6b1b2fe0c0a10f67fbda1fc8e82c1b",
+      "seed": 42,
+      "temperature": 0.35,
+      "maxTokens": 1400,
+      "repetitionPenalty": 1.1,
+      "task": "invoice",
+      "variant": 2,
+      "pass": "direction2",
+      "system": "Return a complete responsive HTML document with your own CSS. No explanations, scripts, network, placeholder assets or external resources. Use a native closed details with summary for the interaction. Support 320px to desktop. Finish within 900 tokens.\nAn editorial, paper-like financial document. Make the amount and recipient easy to verify.\nLet the decision and its supporting evidence determine the composition.\nIdentify what needs attention first, then group the remaining facts by meaning. Give each a home. Never concatenate the brief into a line of equally weighted metadata.\nRemove any wrapper, decoration or words whose absence improves recognition. Preserve the subject, identity, labels, units, status and requested art. Avoid unrelated controls.\nUse legible type, high contrast, fluid sizing and a clear 44px action. Check the closed and open layouts. Keep the outcome inside details and the essential facts outside.",
+      "user": "Design an Atelier invoice review for North Studio, invoice 1048, €860 due 12 June from account ending 4421. Let me review the payment before confirming. This is a local simulation. Activating “Review payment” must reveal “No money moved”. Let me close it again. Keep these facts visible before activation:\nNorth Studio\n1048\n€860\n12 June\n4421",
+      "raw": "<details>\n  <summary>Invoice Review: North Studio – ID 1048</summary>\n\nNorth Studio  \n1048  \n€860 due 12 June  \nAccount ending 4421  \n\n<p class=\"status\">Payment status: Pending review</p>\n\n<button onclick=\"this.closest('details').open = false;\">Close Review</button>  \n<button onclick=\"document.querySelector('details summary').textContent='Review payment'; this.closest('details').open=true;\">Activate Review</button>\n\n<div id=\"review\" style=\"display:none;\">\n  <strong>Review result:</strong> No money moved  \n  <p class=\"note\">Local simulation. Funds remain untransferred.</p>\n</div>\n</details>",
+      "tokens": 153,
+      "finish": "stop",
+      "pixels": {
+        "320": "1243ef1641aa1ddcce5500e59bf5027128b2bcf64f7d199bdf8fe674326f7e52",
+        "390": "eca864cf5fb867ea8edaa3764e80445732efb5df5d3ff76200f55fcffbb38e6d",
+        "1280": "5c4e0c48dbe8807fde5eccb94cbe7dad5941cc6eb75922b75b4d8d7915bd3ca6"
+      },
+      "checks": {
+        "320": [
+          "missing €860",
+          "missing 12 June",
+          "missing 4421",
+          "missing action",
+          "flat type hierarchy",
+          "missing action result"
+        ],
+        "390": [
+          "missing €860",
+          "missing 12 June",
+          "missing 4421",
+          "missing action",
+          "flat type hierarchy",
+          "missing action result"
+        ],
+        "1280": [
+          "missing €860",
+          "missing 12 June",
+          "missing 4421",
+          "missing action",
+          "flat type hierarchy",
+          "missing action result"
+        ]
+      },
+      "verdict": {
+        "decision": "hold",
+        "reason": "Functional verification failed",
+        "evidence": [],
+        "defects": [
+          "missing €860",
+          "missing 12 June",
+          "missing 4421",
+          "missing action",
+          "flat type hierarchy",
+          "missing action result"
+        ],
+        "strengths": [],
+        "corrections": [
+          "missing €860",
+          "missing 12 June",
+          "missing 4421",
+          "missing action",
+          "flat type hierarchy",
+          "missing action result"
+        ]
+      },
+      "selected": false
+    },
+    {
+      "model": "mlx-community/Qwen3-4B-Instruct-2507-4bit",
+      "revision": "50d427756c6b1b2fe0c0a10f67fbda1fc8e82c1b",
+      "seed": 42,
+      "temperature": 0.35,
+      "maxTokens": 1400,
+      "repetitionPenalty": 1.1,
+      "task": "invoice",
+      "variant": 3,
+      "pass": "direction3",
+      "system": "Return a complete responsive HTML document with your own CSS. No explanations, scripts, network, placeholder assets or external resources. Use a native closed details with summary for the interaction. Support 320px to desktop. Finish within 900 tokens.\nAn editorial, paper-like financial document. Make the amount and recipient easy to verify.\nEmphasize the current state and the effect of acting. Explore a different spatial relationship.\nIdentify what needs attention first, then group the remaining facts by meaning. Give each a home. Never concatenate the brief into a line of equally weighted metadata.\nRemove any wrapper, decoration or words whose absence improves recognition. Preserve the subject, identity, labels, units, status and requested art. Avoid unrelated controls.\nUse legible type, high contrast, fluid sizing and a clear 44px action. Check the closed and open layouts. Keep the outcome inside details and the essential facts outside.",
+      "user": "Design an Atelier invoice review for North Studio, invoice 1048, €860 due 12 June from account ending 4421. Let me review the payment before confirming. This is a local simulation. Activating “Review payment” must reveal “No money moved”. Let me close it again. Keep these facts visible before activation:\nNorth Studio\n1048\n€860\n12 June\n4421",
+      "raw": "<details>\n  <summary>Invoice Review – North Studio</summary>\n  \n  <div style=\"font-family: system-ui, sans-serif; font-size: 16px; line-height: 1.6; color: #0c0c0c; background: #fff; padding: 20px; border: 1px solid #ccc; border-radius: 8px; max-width: 900px; margin: 0 auto;\">\n    <h3 style=\"font-size: 24px; font-weight: 600; color: #000; margin-top: 0;\">Invoice Review</h3>\n    \n    <div style=\"margin: 18px 0; padding: 12px; background: #f9f9f9; border-left: 4px solid #0056b3; font-weight: 500;\">\n      North Studio<br/>\n      Inv. 1048<br/>\n      €860 due 12 June<br/>\n      Account ending 4421\n    </div>\n    \n    <p style=\"margin: 20px 0;\"><strong>Current state:</strong> Payment pending review</p>\n    \n    <button style=\"font-size: 44px; padding: 16px 32px; border: none; background: #e0e0e0; color: #000; cursor: pointer; font-weight: bold; border-radius: 8px; margin: 20px auto; display: block; width: fit-content;\">Review payment</button>\n    \n    <div style=\"margin-top: 30px; padding: 16px; background: #fffacd; border: 1px solid #ffcc00; font-size: 18px; font-weight: 500; color: #d37e00;\">\n      <strong>On activation:</strong> \"No money moved\"\n    </div>\n  </div>\n</details>\n\n<p style=\"font-family: system-ui, sans-serif; font-size: 14px; color: #333; margin-top: 20px; text-align: center;\">Facts visible before activation:<br/>\nNorth Studio<br/>\n1048<br/>\n€860<br/>\n12 June<br/>\n4421</p>",
+      "tokens": 513,
+      "finish": "stop",
+      "pixels": {
+        "320": "a4790649f8a5c083fb242515303651d0c212ca0634b5fe9319a13af63abe1ec0",
+        "390": "0c4863e925f60f2f0e8584b3988df13e04a11f17d04f6c2f73bd67ba59f270d8",
+        "1280": "11a550eb43cf54a0c652de863d2f5568738833a1580660f1d7546188f060e078"
+      },
+      "openPixels": {
+        "320": "9c2278c9315d00e056d53b6064d34db4fec51df6778cc3da33a1ac2635246487",
+        "390": "dc7a44ea5bf0181764b7cfcd5f435133df93ba81fa150a0bd0df47b1c9fe7ef5",
+        "1280": "040368129c5e1225a5a2e8c15e8681d0c3d389afc0526b85cacd7fe29d3657a4"
+      },
+      "checks": {
+        "320": [
+          "missing action",
+          "repeated North Studio",
+          "flat type hierarchy",
+          "low contrast",
+          "repeated 1048",
+          "repeated €860",
+          "repeated 12 June",
+          "repeated 4421",
+          "extra controls"
+        ],
+        "390": [
+          "missing action",
+          "repeated North Studio",
+          "flat type hierarchy",
+          "low contrast",
+          "repeated 1048",
+          "repeated €860",
+          "repeated 12 June",
+          "repeated 4421",
+          "extra controls"
+        ],
+        "1280": [
+          "missing action",
+          "repeated North Studio",
+          "flat type hierarchy",
+          "low contrast",
+          "repeated 1048",
+          "repeated €860",
+          "repeated 12 June",
+          "repeated 4421",
+          "extra controls"
+        ]
+      },
+      "verdict": {
+        "decision": "hold",
+        "reason": "Functional verification failed",
+        "evidence": [],
+        "defects": [
+          "missing action",
+          "repeated North Studio",
+          "flat type hierarchy",
+          "low contrast",
+          "repeated 1048",
+          "repeated €860",
+          "repeated 12 June",
+          "repeated 4421",
+          "extra controls"
+        ],
+        "strengths": [],
+        "corrections": [
+          "missing action",
+          "repeated North Studio",
+          "flat type hierarchy",
+          "low contrast",
+          "repeated 1048",
+          "repeated €860",
+          "repeated 12 June",
+          "repeated 4421",
+          "extra controls"
+        ]
+      },
+      "selected": false
+    },
+    {
+      "model": "mlx-community/Qwen3-4B-Instruct-2507-4bit",
+      "revision": "50d427756c6b1b2fe0c0a10f67fbda1fc8e82c1b",
+      "seed": 42,
+      "temperature": 0.35,
+      "maxTokens": 1400,
+      "repetitionPenalty": 1.1,
+      "task": "invoice",
+      "variant": 4,
+      "pass": "repair1",
+      "system": "Return a complete responsive HTML document with your own CSS. No explanations, scripts, network, placeholder assets or external resources. Use a native closed details with summary for the interaction. Support 320px to desktop. Finish within 900 tokens.\nAn editorial, paper-like financial document. Make the amount and recipient easy to verify.\nUse the most recognizable feature of the object to establish hierarchy.\nIdentify what needs attention first, then group the remaining facts by meaning. Give each a home. Never concatenate the brief into a line of equally weighted metadata.\nRemove any wrapper, decoration or words whose absence improves recognition. Preserve the subject, identity, labels, units, status and requested art. Avoid unrelated controls.\nUse legible type, high contrast, fluid sizing and a clear 44px action. Check the closed and open layouts. Keep the outcome inside details and the essential facts outside.",
+      "user": "Design an Atelier invoice review for North Studio, invoice 1048, €860 due 12 June from account ending 4421. Let me review the payment before confirming. This is a local simulation. Activating “Review payment” must reveal “No money moved”. Let me close it again. Keep these facts visible before activation:\nNorth Studio\n1048\n€860\n12 June\n4421",
+      "repair": 1,
+      "direction": 1,
+      "parent": "direction1",
+      "previousDraft": "<details>\n  <summary>Invoice Review: North Studio – 1048</summary>\n\nNorth Studio  \n1048  \n€860  \n12 June  \n4421  \n\n<p class=\"status\">Payment status: Pending review</p>\n\n<button onclick=\"this.closest('details').open = false;\">Close</button>  \n<button onclick=\"this.closest('details').open = true;\">Review payment</button>\n\n<div class=\"review\" style=\"display:none;\">\n  <h3>Payment Review Result</h3>\n  <p><strong>No money moved.</strong></p>\n  <p>Verification complete. Payment remains pending.</p>\n</div>\n</details>",
+      "feedback": "Correct your previous HTML. The rendered screen failed these checks: missing North Studio, missing 1048, missing €860, missing 12 June, missing 4421, missing action, missing reversible action.\nKeep these facts in the initial view, outside the disclosure: North Studio · 1048 · €860 · 12 June · 4421.\nThe only control is summary, at least 44px tall. Its exact label is “Review payment”.\nPut only the result “No money moved” after summary inside a closed details element. No button, script, onclick, link or second action.\nPreserve what already works. Give the main object the strongest emphasis.\nReturn only a complete document. Use compact CSS, no comments or filler.",
+      "raw": "<details open>\n  <summary style=\"font-size:44px; line-height:1; font-weight:bold; color:#000; background:#fff;\">Review payment</summary>\n\nNorth Studio · 1048 · €860 · 12 June · 4421\n\n<blockquote style=\"margin:0; padding:1rem; border-left:3px solid #000; font-size:1.2em; color:#000; background:#fff;\">No money moved</blockquote>\n</details>",
+      "tokens": 116,
+      "finish": "stop",
+      "pixels": {
+        "320": "f3b80ced913bc295242a60e4dab194ce16ae9552cd3ef3338fd210883d2b9ec1",
+        "390": "6dda188da839d22546a57c16f9acaa6e8e8c3846bcd376ad055f3db717429d99",
+        "1280": "e3d1e8ce3c00fb48d4f74f6b7c1921af0b220942166e4fcce8762e435c2e0a27"
+      },
+      "checks": {
+        "320": [
+          "result already visible"
+        ],
+        "390": [
+          "result already visible"
+        ],
+        "1280": [
+          "result already visible"
+        ]
+      },
+      "verdict": {
+        "decision": "hold",
+        "reason": "Functional verification failed",
+        "evidence": [],
+        "defects": [
+          "result already visible"
+        ],
+        "strengths": [],
+        "corrections": [
+          "result already visible"
+        ]
+      },
+      "selected": false
+    },
+    {
+      "model": "mlx-community/Qwen3-4B-Instruct-2507-4bit",
+      "revision": "50d427756c6b1b2fe0c0a10f67fbda1fc8e82c1b",
+      "seed": 42,
+      "temperature": 0.35,
+      "maxTokens": 1400,
+      "repetitionPenalty": 1.1,
+      "task": "invoice",
+      "variant": 5,
+      "pass": "repair2",
+      "system": "Return a complete responsive HTML document with your own CSS. No explanations, scripts, network, placeholder assets or external resources. Use a native closed details with summary for the interaction. Support 320px to desktop. Finish within 900 tokens.\nAn editorial, paper-like financial document. Make the amount and recipient easy to verify.\nUse the most recognizable feature of the object to establish hierarchy.\nIdentify what needs attention first, then group the remaining facts by meaning. Give each a home. Never concatenate the brief into a line of equally weighted metadata.\nRemove any wrapper, decoration or words whose absence improves recognition. Preserve the subject, identity, labels, units, status and requested art. Avoid unrelated controls.\nUse legible type, high contrast, fluid sizing and a clear 44px action. Check the closed and open layouts. Keep the outcome inside details and the essential facts outside.",
+      "user": "Design an Atelier invoice review for North Studio, invoice 1048, €860 due 12 June from account ending 4421. Let me review the payment before confirming. This is a local simulation. Activating “Review payment” must reveal “No money moved”. Let me close it again. Keep these facts visible before activation:\nNorth Studio\n1048\n€860\n12 June\n4421",
+      "repair": 2,
+      "direction": 1,
+      "parent": "repair1",
+      "previousDraft": "<details open>\n  <summary style=\"font-size:44px; line-height:1; font-weight:bold; color:#000; background:#fff;\">Review payment</summary>\n\nNorth Studio · 1048 · €860 · 12 June · 4421\n\n<blockquote style=\"margin:0; padding:1rem; border-left:3px solid #000; font-size:1.2em; color:#000; background:#fff;\">No money moved</blockquote>\n</details>",
+      "feedback": "Correct your previous HTML. The rendered screen failed these checks: result already visible.\nKeep these facts in the initial view, outside the disclosure: North Studio · 1048 · €860 · 12 June · 4421.\nThe only control is summary, at least 44px tall. Its exact label is “Review payment”.\nPut only the result “No money moved” after summary inside a closed details element. No button, script, onclick, link or second action.\nPreserve what already works. Give the main object the strongest emphasis.\nReturn only a complete document. Use compact CSS, no comments or filler.",
+      "raw": "<summary style=\"font-size:44px; line-height:1; padding:0; margin:0; color:#000; font-weight:bold;\">Review payment</summary>\n\n<div style=\"font-size:1.2em; color:#000; background:#fff; padding:1rem; border-bottom:1px solid #ccc; margin:0 0 1rem 0;\">\nNorth Studio · 1048 · €860 · 12 June · 4421\n</div>\n\n<details style=\"font-size:1.2em; color:#000; background:#fff; padding:1rem; border:1px solid #ccc; margin:0;\">\nNo money moved\n</details>",
+      "tokens": 159,
+      "finish": "stop",
+      "pixels": {
+        "320": "a0242daa942bdaf07c399ada908b5093d46cb622c64155924b3bbd89fa142834",
+        "390": "6ec199e3fbfc6dd31a48d100bac43f9fdf57c3ff9eae899e5eeeabcf7fb3b806",
+        "1280": "959998785f7e5893a81041a99a7000ab6a1022e431a8c7485ff10a77e23b965e"
+      },
+      "checks": {
+        "320": [
+          "missing reversible action"
+        ],
+        "390": [
+          "missing reversible action"
+        ],
+        "1280": [
+          "missing reversible action"
+        ]
+      },
+      "verdict": {
+        "decision": "hold",
+        "reason": "Functional verification failed",
+        "evidence": [],
+        "defects": [
+          "missing reversible action"
+        ],
+        "strengths": [],
+        "corrections": [
+          "missing reversible action"
+        ]
+      },
+      "selected": false
+    },
+    {
+      "model": "mlx-community/Qwen3-4B-Instruct-2507-4bit",
+      "revision": "50d427756c6b1b2fe0c0a10f67fbda1fc8e82c1b",
+      "seed": 42,
+      "temperature": 0.35,
+      "maxTokens": 1400,
+      "repetitionPenalty": 1.1,
+      "task": "light",
+      "variant": 0,
+      "pass": "before",
+      "system": "Return a complete responsive HTML document with your own CSS. No explanations, scripts, network, placeholder assets or external resources. Use a native closed details with summary for the interaction. Support 320px to desktop. Finish within 900 tokens.",
+      "user": "Design a Forma lighting control for the Studio lamp, currently at 35% brightness and 2700 K. Let me preview full brightness. This is a local simulation. Activating “Preview” must reveal “100% brightness”. Let me close it again. Keep these facts visible before activation:\nStudio\n35%\n2700 K",
+      "raw": "```html\n<details>\n  <summary>Studio Lamp Controls</summary>\n  <div style=\"font-family: sans-serif; padding: 1rem; background: #f9f9f9; border: 1px solid #ddd; border-radius: 8px; margin: 0 auto; max-width: 600px;\">\n    <p><strong>Studio</strong></p>\n    <p style=\"font-size: 1.2em; color: #333;\">Current Settings:</p>\n    <p>Brightness: <span style=\"color: #007acc;\">35%</span></p>\n    <p>Temperature: <span style=\"color: #d4a017;\">2700 K</span></p>\n\n    <div style=\"margin-top: 1.5rem; display: flex; gap: 1rem;\">\n      <button onclick=\"this.closest('details').open = false;\" style=\"padding: 0.8em 1.2em; background: #e0e0e0; border: 1px solid #aaa; border-radius: 6px; cursor: pointer;\">Close</button>\n      <button onclick=\"document.querySelector('details summary').textContent='Preview Active'; document.querySelector('p:nth-child(3)').innerHTML = '<strong>Preview:</strong> 100% brightness';\" style=\"padding: 0.8em 1.5em; background: #007acc; color: white; border-radius: 6px; cursor: pointer;\">Preview</button>\n    </div>\n\n    <p id=\"preview\" style=\"display: none; font-weight: bold; color: #e94057; margin-top: 1rem;\">100% brightness</p>\n  </div>\n</details>\n\n<script>\n  // Initial state\n  document.querySelector('button[onclick*=\"Preview\"]').addEventListener('click', function() {\n    const preview = document.getElementById('preview');\n    if (preview.style.display === 'none') {\n      preview.style.display = 'block';\n      this.textContent = \"Close Preview\";\n    } else {\n      preview.style.display = 'none';\n      this.textContent = \"Preview\";\n    }\n  });\n</script>\n```",
+      "tokens": 480,
+      "finish": "stop",
+      "pixels": {
+        "320": "1efe9ee1234899e019d9219d659d40a3665af748c9b8b48d59742d03f6fc8091",
+        "390": "c83ab535caf15fc5bc76e4b4813090fe0413112510f0f5b467a1cd9c79486965",
+        "1280": "8304272fbd83986069e7be2fbf219a49cb623d7bdc2771687bcf2f9e00ae8e9c"
+      },
+      "checks": {
+        "320": [
+          "missing 35%",
+          "missing 2700 K",
+          "missing action",
+          "missing action result"
+        ],
+        "390": [
+          "missing 35%",
+          "missing 2700 K",
+          "missing action",
+          "missing action result"
+        ],
+        "1280": [
+          "missing 35%",
+          "missing 2700 K",
+          "missing action",
+          "missing action result"
+        ]
+      },
+      "selected": false
+    },
+    {
+      "model": "mlx-community/Qwen3-4B-Instruct-2507-4bit",
+      "revision": "50d427756c6b1b2fe0c0a10f67fbda1fc8e82c1b",
+      "seed": 42,
+      "temperature": 0.35,
+      "maxTokens": 1400,
+      "repetitionPenalty": 1.1,
+      "task": "light",
+      "variant": 1,
+      "pass": "direction1",
+      "system": "Return a complete responsive HTML document with your own CSS. No explanations, scripts, network, placeholder assets or external resources. Use a native closed details with summary for the interaction. Support 320px to desktop. Finish within 900 tokens.\nPrecise industrial instrument. Convey warmth and intensity through light.\nUse the most recognizable feature of the object to establish hierarchy.\nIdentify what needs attention first, then group the remaining facts by meaning. Give each a home. Never concatenate the brief into a line of equally weighted metadata.\nRemove any wrapper, decoration or words whose absence improves recognition. Preserve the subject, identity, labels, units, status and requested art. Avoid unrelated controls.\nUse legible type, high contrast, fluid sizing and a clear 44px action. Check the closed and open layouts. Keep the outcome inside details and the essential facts outside.",
+      "user": "Design a Forma lighting control for the Studio lamp, currently at 35% brightness and 2700 K. Let me preview full brightness. This is a local simulation. Activating “Preview” must reveal “100% brightness”. Let me close it again. Keep these facts visible before activation:\nStudio\n35%\n2700 K",
+      "raw": "<details>\n <summary>Studio Lamp</summary>\n <div style=\"font-family: sans-serif; font-size: 18px; line-height: 1.6; color: #000; background: #fff; padding: 16px; border: 1px solid #333; border-radius: 4px;\">\n   <strong>Studio</strong><br>\n   35%<br>\n   2700 K\n </div>\n <button style=\"font-size: 44px; padding: 12px 20px; margin-top: 8px; background: #ff4d4d; color: white; border: none; border-radius: 6px; cursor: pointer; font-weight: bold;\">Preview</button>\n <div style=\"margin-top: 12px; font-size: 18px; color: #000; padding: 8px 0;\">\n   <strong>Preview:</strong> 100% brightness\n </div>\n</details>",
+      "tokens": 226,
+      "finish": "stop",
+      "pixels": {
+        "320": "bc5cbab0fdecaae97439d17e32080224b6e38161321f4e9076fdcafd585bac7f",
+        "390": "00099b43f9e19b91ee03e3b5385d033bff5e476ab1ab622f08c59b4fc19a30b9",
+        "1280": "99a4be33ca33e870cd034845122d0adc87ee6c08598a4905b658542942bb7677"
+      },
+      "openPixels": {
+        "320": "d51d28d7b7031d1d9922cd072cbdd9d9ee664ec1830e16ee8c9e5c45428556bf",
+        "390": "03d96dddac2f95729ca8d4f6c804d3d8b5515eed7be916b17b98e2ee5c738f1e",
+        "1280": "195c367f81a2dd19bd51704eb8e0f99fc2edcddcf88a9974d16fb9d2c685ad6c"
+      },
+      "checks": {
+        "320": [
+          "missing 35%",
+          "missing 2700 K",
+          "missing action",
+          "repeated Studio",
+          "repeated action",
+          "extra controls"
+        ],
+        "390": [
+          "missing 35%",
+          "missing 2700 K",
+          "missing action",
+          "repeated Studio",
+          "repeated action",
+          "extra controls"
+        ],
+        "1280": [
+          "missing 35%",
+          "missing 2700 K",
+          "missing action",
+          "repeated Studio",
+          "repeated action",
+          "extra controls"
+        ]
+      },
+      "verdict": {
+        "decision": "hold",
+        "reason": "Functional verification failed",
+        "evidence": [],
+        "defects": [
+          "missing 35%",
+          "missing 2700 K",
+          "missing action",
+          "repeated Studio",
+          "repeated action",
+          "extra controls"
+        ],
+        "strengths": [],
+        "corrections": [
+          "missing 35%",
+          "missing 2700 K",
+          "missing action",
+          "repeated Studio",
+          "repeated action",
+          "extra controls"
+        ]
+      },
+      "selected": false
+    },
+    {
+      "model": "mlx-community/Qwen3-4B-Instruct-2507-4bit",
+      "revision": "50d427756c6b1b2fe0c0a10f67fbda1fc8e82c1b",
+      "seed": 42,
+      "temperature": 0.35,
+      "maxTokens": 1400,
+      "repetitionPenalty": 1.1,
+      "task": "light",
+      "variant": 2,
+      "pass": "direction2",
+      "system": "Return a complete responsive HTML document with your own CSS. No explanations, scripts, network, placeholder assets or external resources. Use a native closed details with summary for the interaction. Support 320px to desktop. Finish within 900 tokens.\nPrecise industrial instrument. Convey warmth and intensity through light.\nLet the decision and its supporting evidence determine the composition.\nIdentify what needs attention first, then group the remaining facts by meaning. Give each a home. Never concatenate the brief into a line of equally weighted metadata.\nRemove any wrapper, decoration or words whose absence improves recognition. Preserve the subject, identity, labels, units, status and requested art. Avoid unrelated controls.\nUse legible type, high contrast, fluid sizing and a clear 44px action. Check the closed and open layouts. Keep the outcome inside details and the essential facts outside.",
+      "user": "Design a Forma lighting control for the Studio lamp, currently at 35% brightness and 2700 K. Let me preview full brightness. This is a local simulation. Activating “Preview” must reveal “100% brightness”. Let me close it again. Keep these facts visible before activation:\nStudio\n35%\n2700 K",
+      "raw": "<details>\n<summary>Studio Lamp Settings</summary>\nStudio  \n35%  \n2700 K  \n</details>\n\n<button onclick=\"this.parentNode.querySelector('details').open = !this.parentNode.querySelector('details').open;\">Preview</button>\n\n<script>\ndocument.querySelector('button').addEventListener('click', function() {\n  const details = this.closest('details');\n  if (details.open) {\n    details.open = false;\n    document.querySelector('button').textContent = 'Preview';\n  } else {\n    details.open = true;\n    document.querySelector('button').textContent = 'Close';\n    // Simulate full brightness display\n    document.querySelector('details summary').innerHTML = `Studio<br>100%<br>2700 K`;\n  }\n});\n</script>\n\n<style>\nbody {\n  font-family: system-ui, sans-serif;\n  background: #0a0a0a;\n  color: #fff;\n  padding: 20px;\n  margin: 0;\n  line-height: 1.6;\n}\n\nbutton {\n  font-size: 44px;\n  border: none;\n  padding: 15px 30px;\n  background: #ff3d00;\n  color: white;\n  cursor: pointer;\n  box-shadow: 0 4px 8px rgba(0,0,0,0.5);\n  margin-top: 20px;\n  border-radius: 6px;\n  text-transform: uppercase;\n  font-weight: bold;\n}\n\ndetails summary {\n  font-size: 1.3em;\n  font-weight: 700;\n  color: #ffcc00;\n  margin-bottom: 5px;\n}\n\ndetails {\n  max-width: 480px;\n  margin: 20px auto;\n  padding: 16px;\n  background: #1a1a1a;\n  border: 1px solid #333;\n  border-radius: 8px;\n  font-size: 1.1em;\n  box-shadow: inset 0 2px 4px rgba(0,0,0,0.3);\n}\n</style>",
+      "tokens": 455,
+      "finish": "stop",
+      "pixels": {
+        "320": "2f2d3aadafb789b7af6183da5d2cd9e2c0d49024e78907e8ba72159e1c856a94",
+        "390": "29f77d5bb4690f29cf6a8d2500211624453d2239281ccb89643e41b62352be85",
+        "1280": "b9cf9a3e307f81b85b90b74b15af626967511b89ab5af37cb5d139a342b4f23f"
+      },
+      "checks": {
+        "320": [
+          "missing 35%",
+          "missing 2700 K",
+          "extra controls",
+          "missing action result"
+        ],
+        "390": [
+          "missing 35%",
+          "missing 2700 K",
+          "extra controls",
+          "missing action result"
+        ],
+        "1280": [
+          "missing 35%",
+          "missing 2700 K",
+          "extra controls",
+          "missing action result"
+        ]
+      },
+      "verdict": {
+        "decision": "hold",
+        "reason": "Functional verification failed",
+        "evidence": [],
+        "defects": [
+          "missing 35%",
+          "missing 2700 K",
+          "extra controls",
+          "missing action result"
+        ],
+        "strengths": [],
+        "corrections": [
+          "missing 35%",
+          "missing 2700 K",
+          "extra controls",
+          "missing action result"
+        ]
+      },
+      "selected": false
+    },
+    {
+      "model": "mlx-community/Qwen3-4B-Instruct-2507-4bit",
+      "revision": "50d427756c6b1b2fe0c0a10f67fbda1fc8e82c1b",
+      "seed": 42,
+      "temperature": 0.35,
+      "maxTokens": 1400,
+      "repetitionPenalty": 1.1,
+      "task": "light",
+      "variant": 3,
+      "pass": "direction3",
+      "system": "Return a complete responsive HTML document with your own CSS. No explanations, scripts, network, placeholder assets or external resources. Use a native closed details with summary for the interaction. Support 320px to desktop. Finish within 900 tokens.\nPrecise industrial instrument. Convey warmth and intensity through light.\nEmphasize the current state and the effect of acting. Explore a different spatial relationship.\nIdentify what needs attention first, then group the remaining facts by meaning. Give each a home. Never concatenate the brief into a line of equally weighted metadata.\nRemove any wrapper, decoration or words whose absence improves recognition. Preserve the subject, identity, labels, units, status and requested art. Avoid unrelated controls.\nUse legible type, high contrast, fluid sizing and a clear 44px action. Check the closed and open layouts. Keep the outcome inside details and the essential facts outside.",
+      "user": "Design a Forma lighting control for the Studio lamp, currently at 35% brightness and 2700 K. Let me preview full brightness. This is a local simulation. Activating “Preview” must reveal “100% brightness”. Let me close it again. Keep these facts visible before activation:\nStudio\n35%\n2700 K",
+      "raw": "<details>\n<summary>Studio Lamp – Current State</summary>\nStudio  \n35%  \n2700 K  \n</details>\n\n<button onclick=\"this.closest('details').open = !this.closest('details').open;\">Preview</button>\n\n<script>\ndocument.querySelector('button').addEventListener('click', function() {\n  const details = this.closest('details');\n  if (details.open) {\n    details.open = false;\n  } else {\n    details.open = true;\n    // Simulate full brightness in preview\n    document.querySelector('summary').innerHTML = 'Studio<br>100%<br>2700 K';\n  }\n});\n</script>\n\n<style>\nbody {\n  font-family: system-ui, sans-serif;\n  margin: 40px auto;\n  max-width: 600px;\n  padding: 0 15px;\n  line-height: 1.6;\n  color: #000;\n  background: #fff;\n  box-sizing: border-box;\n}\n\nbutton {\n  font-size: 28px;\n  margin: 30px 0;\n  padding: 14px 20px;\n  border: 2px solid #f00;\n  background: #ff5a5a;\n  color: white;\n  border-radius: 6px;\n  cursor: pointer;\n  font-weight: bold;\n  text-transform: uppercase;\n  letter-spacing: 1px;\n}\n\ndetails summary {\n  font-size: 44px;\n  margin: 0;\n  padding: 20px 0;\n  color: #000;\n  background: #fff;\n  border-bottom: 1px solid #ddd;\n  line-height: 1.3;\n  text-align: center;\n}\n\ndetails summary::before {\n  content: \"•\";\n  font-size: 48px;\n  margin-right: 12px;\n  color: #f00;\n}\n</style>",
+      "tokens": 415,
+      "finish": "stop",
+      "pixels": {
+        "320": "9e5c0268502824d41cc80eba3621b9de64f518c5f1991d5d50ff980bf43e31e0",
+        "390": "70b3996ad7162d5f08aab02f1d071fa4367ced3d7196b2b4966d54a282955ba3",
+        "1280": "30d3e5c761f2790cf41d00dd239464d68eb7bedd4d9549a877834c3cbbeecbfa"
+      },
+      "checks": {
+        "320": [
+          "missing 35%",
+          "missing 2700 K",
+          "extra controls",
+          "missing action result"
+        ],
+        "390": [
+          "missing 35%",
+          "missing 2700 K",
+          "extra controls",
+          "missing action result"
+        ],
+        "1280": [
+          "missing 35%",
+          "missing 2700 K",
+          "extra controls",
+          "missing action result"
+        ]
+      },
+      "verdict": {
+        "decision": "hold",
+        "reason": "Functional verification failed",
+        "evidence": [],
+        "defects": [
+          "missing 35%",
+          "missing 2700 K",
+          "extra controls",
+          "missing action result"
+        ],
+        "strengths": [],
+        "corrections": [
+          "missing 35%",
+          "missing 2700 K",
+          "extra controls",
+          "missing action result"
+        ]
+      },
+      "selected": false
+    },
+    {
+      "model": "mlx-community/Qwen3-4B-Instruct-2507-4bit",
+      "revision": "50d427756c6b1b2fe0c0a10f67fbda1fc8e82c1b",
+      "seed": 42,
+      "temperature": 0.35,
+      "maxTokens": 1400,
+      "repetitionPenalty": 1.1,
+      "task": "light",
+      "variant": 4,
+      "pass": "repair1",
+      "system": "Return a complete responsive HTML document with your own CSS. No explanations, scripts, network, placeholder assets or external resources. Use a native closed details with summary for the interaction. Support 320px to desktop. Finish within 900 tokens.\nPrecise industrial instrument. Convey warmth and intensity through light.\nUse the most recognizable feature of the object to establish hierarchy.\nIdentify what needs attention first, then group the remaining facts by meaning. Give each a home. Never concatenate the brief into a line of equally weighted metadata.\nRemove any wrapper, decoration or words whose absence improves recognition. Preserve the subject, identity, labels, units, status and requested art. Avoid unrelated controls.\nUse legible type, high contrast, fluid sizing and a clear 44px action. Check the closed and open layouts. Keep the outcome inside details and the essential facts outside.",
+      "user": "Design a Forma lighting control for the Studio lamp, currently at 35% brightness and 2700 K. Let me preview full brightness. This is a local simulation. Activating “Preview” must reveal “100% brightness”. Let me close it again. Keep these facts visible before activation:\nStudio\n35%\n2700 K",
+      "repair": 1,
+      "direction": 1,
+      "parent": "direction1",
+      "previousDraft": "<details>\n <summary>Studio Lamp</summary>\n <div style=\"font-family: sans-serif; font-size: 18px; line-height: 1.6; color: #000; background: #fff; padding: 16px; border: 1px solid #333; border-radius: 4px;\">\n   <strong>Studio</strong><br>\n   35%<br>\n   2700 K\n </div>\n <button style=\"font-size: 44px; padding: 12px 20px; margin-top: 8px; background: #ff4d4d; color: white; border: none; border-radius: 6px; cursor: pointer; font-weight: bold;\">Preview</button>\n <div style=\"margin-top: 12px; font-size: 18px; color: #000; padding: 8px 0;\">\n   <strong>Preview:</strong> 100% brightness\n </div>\n</details>",
+      "feedback": "Correct your previous HTML. The rendered screen failed these checks: repeated action, missing reversible action.\nKeep these facts in the initial view, outside the disclosure: Studio · 35% · 2700 K.\nThe only control is summary, at least 44px tall. Its exact label is “Preview”.\nPut only the result “100% brightness” after summary inside a closed details element. No button, script, onclick, link or second action.\nPreserve what already works. Give the main object the strongest emphasis.\nReturn only a complete document. Use compact CSS, no comments or filler.",
+      "raw": "<details open>\n <summary style=\"font-size: 44px; font-weight: bold; color: #fff; background: #ff3b3b; padding: 12px 16px; border-radius: 8px;\">Preview</summary>\n <div style=\"font-family: sans-serif; font-size: 20px; line-height: 1.5; color: #000; margin: 12px 0;\">\n   100% brightness\n </div>\n</details>\n\nStudio  \n35%  \n2700 K",
+      "tokens": 124,
+      "finish": "stop",
+      "pixels": {
+        "320": "77f64bb892bca7b3a2b0a2c72a544381df4d9487be4eb9c023fc3269ce51de6a",
+        "390": "681170d0738a9cca049dce4b7b3e19232c3f7433476c7fe282b35f18edd34152",
+        "1280": "2ff310feabd855bbbe477d96a9ca1927f43c3b25fc58379a5b62e2b0db586d24"
+      },
+      "checks": {
+        "320": [
+          "result already visible"
+        ],
+        "390": [
+          "result already visible"
+        ],
+        "1280": [
+          "result already visible"
+        ]
+      },
+      "verdict": {
+        "decision": "hold",
+        "reason": "Functional verification failed",
+        "evidence": [],
+        "defects": [
+          "result already visible"
+        ],
+        "strengths": [],
+        "corrections": [
+          "result already visible"
+        ]
+      },
+      "selected": false
+    },
+    {
+      "model": "mlx-community/Qwen3-4B-Instruct-2507-4bit",
+      "revision": "50d427756c6b1b2fe0c0a10f67fbda1fc8e82c1b",
+      "seed": 42,
+      "temperature": 0.35,
+      "maxTokens": 1400,
+      "repetitionPenalty": 1.1,
+      "task": "light",
+      "variant": 5,
+      "pass": "repair2",
+      "system": "Return a complete responsive HTML document with your own CSS. No explanations, scripts, network, placeholder assets or external resources. Use a native closed details with summary for the interaction. Support 320px to desktop. Finish within 900 tokens.\nPrecise industrial instrument. Convey warmth and intensity through light.\nUse the most recognizable feature of the object to establish hierarchy.\nIdentify what needs attention first, then group the remaining facts by meaning. Give each a home. Never concatenate the brief into a line of equally weighted metadata.\nRemove any wrapper, decoration or words whose absence improves recognition. Preserve the subject, identity, labels, units, status and requested art. Avoid unrelated controls.\nUse legible type, high contrast, fluid sizing and a clear 44px action. Check the closed and open layouts. Keep the outcome inside details and the essential facts outside.",
+      "user": "Design a Forma lighting control for the Studio lamp, currently at 35% brightness and 2700 K. Let me preview full brightness. This is a local simulation. Activating “Preview” must reveal “100% brightness”. Let me close it again. Keep these facts visible before activation:\nStudio\n35%\n2700 K",
+      "repair": 2,
+      "direction": 1,
+      "parent": "repair1",
+      "previousDraft": "<details open>\n <summary style=\"font-size: 44px; font-weight: bold; color: #fff; background: #ff3b3b; padding: 12px 16px; border-radius: 8px;\">Preview</summary>\n <div style=\"font-family: sans-serif; font-size: 20px; line-height: 1.5; color: #000; margin: 12px 0;\">\n   100% brightness\n </div>\n</details>\n\nStudio  \n35%  \n2700 K",
+      "feedback": "Correct your previous HTML. The rendered screen failed these checks: result already visible.\nKeep these facts in the initial view, outside the disclosure: Studio · 35% · 2700 K.\nUse readable 16px action text with 14px vertical padding for a touch target. Never set the font size to 44px.\nUse one details element with NO open attribute. Its first child is summary. Its exact label is “Preview”.\nRemove the open attribute. The initial screenshot must never contain the result. Leave the identifying facts visible as ordinary page content.\nPut only the result “100% brightness” after summary inside a closed details element. No button, script, onclick, link or second action.\nPreserve what already works. Give the main object the strongest emphasis.\nReturn only a complete document. Use compact CSS, no comments or filler.",
+      "raw": "<details>\n <summary>Preview</summary>\n 100% brightness\n</details>\n\nStudio  \n35%  \n2700 K",
+      "tokens": 31,
+      "finish": "stop",
+      "pixels": {
+        "320": "d02c547642981359b7841d36afa70b411f4eb38383af7c9f015667d5bed02fcf",
+        "390": "23660a9aca0c5ca303a284058c6eb3015ae715ba254975623b11bc0c01e6d95f",
+        "1280": "4140c603d675fe415d4a13cd5222d3305de61eb19161da6e1f8ce51cd7c6c023"
+      },
+      "openPixels": {
+        "320": "08d8b1f20ee054ca009391e85ebdd1832daac2ebff33bc47100a7b49a7ddceae",
+        "390": "f333fe7df332f2df990f9f308c989a3046ba0326f7abca295012cfe8cb25524a",
+        "1280": "ff6df2aed066033d14a4c6b873bce6f0912a9fc8a51d5db541b382e69f027ece"
+      },
+      "checks": {
+        "320": [
+          "small action",
+          "overlapping text",
+          "flat type hierarchy"
+        ],
+        "390": [
+          "small action",
+          "overlapping text",
+          "flat type hierarchy"
+        ],
+        "1280": [
+          "small action",
+          "overlapping text",
+          "flat type hierarchy"
+        ]
+      },
+      "verdict": {
+        "decision": "hold",
+        "reason": "Functional verification failed",
+        "evidence": [],
+        "defects": [
+          "small action",
+          "overlapping text",
+          "flat type hierarchy"
+        ],
+        "strengths": [],
+        "corrections": [
+          "small action",
+          "overlapping text",
+          "flat type hierarchy"
+        ]
+      },
+      "selected": false
+    },
     {
       "model": "mlx-community/Qwen3.5-0.8B-4bit",
       "revision": "da28692b5f139cb0ec58a356b437486b7dac7462",
@@ -182,6 +1234,16 @@
           "missing image",
           "weak artwork",
           "missing reversible action"
+        ],
+        "strengths": [],
+        "corrections": [
+          "missing €240",
+          "small action",
+          "repeated Loop",
+          "repeated in stock",
+          "missing image",
+          "weak artwork",
+          "missing reversible action"
         ]
       },
       "selected": false
@@ -237,6 +1299,15 @@
         "reason": "Functional verification failed",
         "evidence": [],
         "defects": [
+          "small action",
+          "repeated Loop",
+          "repeated Alder",
+          "repeated in stock",
+          "weak artwork",
+          "missing reversible action"
+        ],
+        "strengths": [],
+        "corrections": [
           "small action",
           "repeated Loop",
           "repeated Alder",
@@ -308,6 +1379,16 @@
           "repeated in stock",
           "weak artwork",
           "missing reversible action"
+        ],
+        "strengths": [],
+        "corrections": [
+          "small action",
+          "repeated Loop",
+          "repeated Alder",
+          "repeated €240",
+          "repeated in stock",
+          "weak artwork",
+          "missing reversible action"
         ]
       },
       "selected": false
@@ -366,6 +1447,15 @@
         "reason": "Functional verification failed",
         "evidence": [],
         "defects": [
+          "small action",
+          "repeated Loop",
+          "repeated Alder",
+          "repeated in stock",
+          "weak artwork",
+          "missing reversible action"
+        ],
+        "strengths": [],
+        "corrections": [
           "small action",
           "repeated Loop",
           "repeated Alder",
@@ -499,6 +1589,18 @@
           "extra controls",
           "low contrast",
           "missing reversible action"
+        ],
+        "strengths": [],
+        "corrections": [
+          "small action",
+          "repeated 1048",
+          "repeated €860",
+          "repeated 12 June",
+          "repeated 4421",
+          "repeated action",
+          "extra controls",
+          "low contrast",
+          "missing reversible action"
         ]
       },
       "selected": false
@@ -557,6 +1659,16 @@
         "reason": "Functional verification failed",
         "evidence": [],
         "defects": [
+          "missing 12 June",
+          "missing action",
+          "repeated North Studio",
+          "repeated 1048",
+          "repeated €860",
+          "repeated 4421",
+          "missing reversible action"
+        ],
+        "strengths": [],
+        "corrections": [
           "missing 12 June",
           "missing action",
           "repeated North Studio",
@@ -631,6 +1743,17 @@
           "clipped text",
           "token limit",
           "missing reversible action"
+        ],
+        "strengths": [],
+        "corrections": [
+          "missing North Studio",
+          "missing 4421",
+          "missing action",
+          "horizontal overflow",
+          "low contrast",
+          "clipped text",
+          "token limit",
+          "missing reversible action"
         ]
       },
       "selected": false
@@ -692,6 +1815,16 @@
         "reason": "Functional verification failed",
         "evidence": [],
         "defects": [
+          "missing 12 June",
+          "missing action",
+          "repeated North Studio",
+          "repeated 1048",
+          "repeated €860",
+          "repeated 4421",
+          "missing reversible action"
+        ],
+        "strengths": [],
+        "corrections": [
           "missing 12 June",
           "missing action",
           "repeated North Studio",
@@ -817,6 +1950,15 @@
           "repeated 10 June",
           "repeated Sea room",
           "missing reversible action"
+        ],
+        "strengths": [],
+        "corrections": [
+          "missing action",
+          "repeated Havn",
+          "repeated Bergen",
+          "repeated 10 June",
+          "repeated Sea room",
+          "missing reversible action"
         ]
       },
       "selected": false
@@ -875,6 +2017,17 @@
         "reason": "Functional verification failed",
         "evidence": [],
         "defects": [
+          "missing action",
+          "repeated Havn",
+          "repeated Bergen",
+          "overlapping text",
+          "clipped text",
+          "low contrast",
+          "missing reversible action",
+          "potentially obscured text"
+        ],
+        "strengths": [],
+        "corrections": [
           "missing action",
           "repeated Havn",
           "repeated Bergen",
@@ -952,6 +2105,17 @@
           "repeated €480",
           "repeated 2 guests",
           "missing reversible action"
+        ],
+        "strengths": [],
+        "corrections": [
+          "missing action",
+          "repeated Havn",
+          "repeated Bergen",
+          "repeated 10 June",
+          "repeated Sea room",
+          "repeated €480",
+          "repeated 2 guests",
+          "missing reversible action"
         ]
       },
       "selected": false
@@ -1010,6 +2174,15 @@
         "reason": "Functional verification failed",
         "evidence": [],
         "defects": [
+          "missing action",
+          "repeated Havn",
+          "repeated Bergen",
+          "repeated 10 June",
+          "repeated Sea room",
+          "missing reversible action"
+        ],
+        "strengths": [],
+        "corrections": [
           "missing action",
           "repeated Havn",
           "repeated Bergen",
@@ -1112,6 +2285,14 @@
           "missing 2700 K",
           "missing action",
           "missing reversible action"
+        ],
+        "strengths": [],
+        "corrections": [
+          "missing Studio",
+          "missing 35%",
+          "missing 2700 K",
+          "missing action",
+          "missing reversible action"
         ]
       },
       "selected": false
@@ -1169,6 +2350,14 @@
           "extra controls",
           "low contrast",
           "missing reversible action"
+        ],
+        "strengths": [],
+        "corrections": [
+          "small action",
+          "repeated 2700 K",
+          "extra controls",
+          "low contrast",
+          "missing reversible action"
         ]
       },
       "selected": false
@@ -1219,6 +2408,16 @@
         "reason": "Functional verification failed",
         "evidence": [],
         "defects": [
+          "missing action",
+          "horizontal overflow",
+          "low contrast",
+          "clipped text",
+          "missing reversible action",
+          "overlapping text",
+          "potentially obscured text"
+        ],
+        "strengths": [],
+        "corrections": [
           "missing action",
           "horizontal overflow",
           "low contrast",
@@ -1286,6 +2485,14 @@
           "missing 2700 K",
           "missing action",
           "missing reversible action"
+        ],
+        "strengths": [],
+        "corrections": [
+          "missing Studio",
+          "missing 35%",
+          "missing 2700 K",
+          "missing action",
+          "missing reversible action"
         ]
       },
       "selected": false
@@ -1306,8 +2513,8 @@
       "tokens": 1400,
       "finish": "length",
       "pixels": {
-        "320": "471e63bd56d88407f0a91003dd8965b5c3c39e09fa1e91d657d8079df1f30826",
-        "390": "c4276b74f770ee02aea1378acaf279ae9e1baedf9cd168e70c3e5a2d70614dc0",
+        "320": "65c7ee84290490dcbf5783abca56be57d8b2116ad7d69ea163d485222c068c09",
+        "390": "2ce7c3f3980707c0bb981c93b61af5a8467f913eca5b1858f296c2ba8fe775c4",
         "1280": "5790ff37a5cee1fcbb00972f17a903c8c6605e3647e6dd9565c38c675815e226"
       },
       "checks": {
@@ -1379,6 +2586,12 @@
           "missing action",
           "low contrast",
           "missing reversible action"
+        ],
+        "strengths": [],
+        "corrections": [
+          "missing action",
+          "low contrast",
+          "missing reversible action"
         ]
       },
       "selected": false
@@ -1436,6 +2649,16 @@
         "reason": "Functional verification failed",
         "evidence": [],
         "defects": [
+          "missing action",
+          "repeated Orbit",
+          "repeated Proof 03",
+          "repeated 19 May",
+          "low contrast",
+          "clipped text",
+          "missing reversible action"
+        ],
+        "strengths": [],
+        "corrections": [
           "missing action",
           "repeated Orbit",
           "repeated Proof 03",
@@ -1514,6 +2737,18 @@
           "low contrast",
           "flat type hierarchy",
           "missing reversible action"
+        ],
+        "strengths": [],
+        "corrections": [
+          "repeated Orbit",
+          "repeated Proof 03",
+          "repeated 19 May",
+          "extra controls",
+          "horizontal overflow",
+          "clipped text",
+          "low contrast",
+          "flat type hierarchy",
+          "missing reversible action"
         ]
       },
       "selected": false
@@ -1537,7 +2772,7 @@
       "tokens": 815,
       "finish": "stop",
       "pixels": {
-        "320": "313e629879210c43e29613ac74f7ff0f4d97ba47c7af7c2328b7e949a58a5acb",
+        "320": "17d0f6bcc870d9eb1ab98130086ca5cecd1719215442d227342fda74d033f378",
         "390": "91137c07f21126eadaec847c378b3381464bc260628c01c82e29bc04ebcf8c4b",
         "1280": "c9b1fc68f96557773a6bc025c2a8bd571591eb87e797f3cef97f90bf1a35d5b3"
       },
@@ -1566,6 +2801,12 @@
           "missing action",
           "low contrast",
           "missing reversible action"
+        ],
+        "strengths": [],
+        "corrections": [
+          "missing action",
+          "low contrast",
+          "missing reversible action"
         ]
       },
       "selected": false
@@ -1587,7 +2828,7 @@
       "finish": "stop",
       "pixels": {
         "320": "9a39003f03087ae19b34b727412a3dd5fa8dc78bf99624ca7adfe5586596ef60",
-        "390": "4cdde3729fc5dcc89a808f5461fca1d40dafc1aa8f8594a6a154de969533517e",
+        "390": "57ed1f5a9de5455d6e5cdf8c22f665daa91d77a79efa79d6cbfc3175cb660d67",
         "1280": "2107dc3de311e0d49e39035c286ac09ed21060e1dd3e38a89fbb19ebf25ca5a6"
       },
       "checks": {
@@ -1665,6 +2906,14 @@
           "missing action",
           "weak artwork",
           "missing action result"
+        ],
+        "strengths": [],
+        "corrections": [
+          "missing 1:24",
+          "missing 4:08",
+          "missing action",
+          "weak artwork",
+          "missing action result"
         ]
       },
       "selected": false
@@ -1687,7 +2936,7 @@
       "pixels": {
         "320": "3f2f53fd44ff98203cc7a80c7b725a264ff9a5631af71bf42c8b4d1711c90d76",
         "390": "88c5c91b29161afb229d15e5fdffa763e0259d098c40b74435fcca78889eb61e",
-        "1280": "e0ebe6a580f7d6254acbd424e12567fe02f5b5433d450fee583b73e40fc98c59"
+        "1280": "1a7a99f9123abb38a9aae27eafffb215efa02d7a98602dc1d15ebed5b8ac0998"
       },
       "checks": {
         "320": [
@@ -1714,6 +2963,13 @@
         "reason": "Functional verification failed",
         "evidence": [],
         "defects": [
+          "missing action",
+          "missing image",
+          "weak artwork",
+          "missing action result"
+        ],
+        "strengths": [],
+        "corrections": [
           "missing action",
           "missing image",
           "weak artwork",
@@ -1770,6 +3026,14 @@
         "reason": "Functional verification failed",
         "evidence": [],
         "defects": [
+          "missing 1:24",
+          "missing 4:08",
+          "missing action",
+          "weak artwork",
+          "missing action result"
+        ],
+        "strengths": [],
+        "corrections": [
           "missing 1:24",
           "missing 4:08",
           "missing action",
@@ -1838,8 +3102,8 @@
       "finish": "stop",
       "pixels": {
         "320": "020805dd1b7a0ec4e8a169939e7281bc7f1fc7f97abdd51b3c8066a290ef6ed0",
-        "390": "6c040107ff14c9be04ff77014c27f85a2d2866f478a44b5abc6e9df419663817",
-        "1280": "590e933c896cbc4f99f6f03232ffe92e4198e6251e91e8cc50312dfd4da6845b"
+        "390": "1ad457cdf6b3471e51780ea2690f68435dfc0d64741b0c6ddf708fc0478bbf31",
+        "1280": "204a200ec5d69ca46c9726cc02bc55d8d53ccf9cf11715c0b5b227523d2fd15a"
       },
       "checks": {
         "320": [
@@ -1875,6 +3139,16 @@
         "reason": "Functional verification failed",
         "evidence": [],
         "defects": [
+          "missing Total solar eclipse",
+          "missing Reykjavík",
+          "missing 12 August 2026",
+          "missing 17:48",
+          "missing action",
+          "weak artwork",
+          "missing action result"
+        ],
+        "strengths": [],
+        "corrections": [
           "missing Total solar eclipse",
           "missing Reykjavík",
           "missing 12 August 2026",
@@ -1939,6 +3213,14 @@
           "missing action",
           "weak artwork",
           "missing action result"
+        ],
+        "strengths": [],
+        "corrections": [
+          "missing 12 August 2026",
+          "missing 17:48",
+          "missing action",
+          "weak artwork",
+          "missing action result"
         ]
       },
       "selected": false
@@ -1959,7 +3241,7 @@
       "tokens": 481,
       "finish": "stop",
       "pixels": {
-        "320": "372e0abb74a3b36b67187079c34e980591a6dd17faf1e0d857327192f66646ee",
+        "320": "3e726ba5cd387588c3967818ea2a0f25ef346974dc74fa03984c2a9cce00b67e",
         "390": "6cb00df34bd0845521a9fde0238c15dbf77c666bb2403544165121cbaba07443",
         "1280": "0de53dccc690e17f3632fc36661db5ed29a5cee7078858366dd2edd637f534e7"
       },
@@ -2000,6 +3282,17 @@
         "reason": "Functional verification failed",
         "evidence": [],
         "defects": [
+          "missing Total solar eclipse",
+          "missing Reykjavík",
+          "missing 12 August 2026",
+          "missing 17:48",
+          "missing action",
+          "missing image",
+          "weak artwork",
+          "missing action result"
+        ],
+        "strengths": [],
+        "corrections": [
           "missing Total solar eclipse",
           "missing Reykjavík",
           "missing 12 August 2026",
@@ -2073,9 +3366,14 @@
       "tokens": 427,
       "finish": "stop",
       "pixels": {
-        "320": "2644736efd2c87c563054dc3314990c6bcb9fe6290e3e6d14b74751462ef5cf7",
-        "390": "d9929e4022be2d9d7cff4b244d9749f4a22f0d55fe89b836611a73eaa90520ec",
+        "320": "4146e258139bb33b4767cf87d77dfe3ad2d9a800a26203fa8644574f913fe6fb",
+        "390": "b94dac44a2910b6ec55899d9731361f7fb359679fc1345dd0e45212a1dc88bcc",
         "1280": "f1c1c4de9ca4faf8017685e655fd4e85a52d898f147f18594b7ce3d6e7d51b3e"
+      },
+      "openPixels": {
+        "320": "21a6f2cac376c584530ac0a516e81954147a04f9647719cd285291b8c26f057c",
+        "390": "49324c4f99bb3684d0730ede35fb3be42ebb9ee2f5b1c6f7aebb8733aa93dfdd",
+        "1280": "2257d50710b45d11c6520a94d1b206d7549f8d2a4844c19a9a3b6501e54763a3"
       },
       "checks": {
         "320": [
@@ -2108,6 +3406,15 @@
         "reason": "Functional verification failed",
         "evidence": [],
         "defects": [
+          "missing 18 May",
+          "missing 08:33",
+          "missing 11:50",
+          "missing Coach 4",
+          "missing Seat 26",
+          "missing action"
+        ],
+        "strengths": [],
+        "corrections": [
           "missing 18 May",
           "missing 08:33",
           "missing 11:50",
@@ -2138,6 +3445,11 @@
         "390": "8fec030e5f60a316a23e3bdbe074357e189807a12defe3b1bef66b0ff8d2961e",
         "1280": "6a04ba5c51faa9581d4928fa9f473ed162e9fbce2cb3e9443110eb91a47227c7"
       },
+      "openPixels": {
+        "320": "e6c9bfefceb817dd063ef5937091dae75f3d3c48f3b1a60d7c03f576d8bd9ead",
+        "390": "6f7ce8ccd0be2d5803bd29105c56cf0d052f14d4619db107ad9d68dab1669f3e",
+        "1280": "2113081d0e2a0c3aa3f4e20e6a556052342251e5717281015d41682f2a5adf34"
+      },
       "checks": {
         "320": [
           "missing 08:33",
@@ -2175,6 +3487,17 @@
         "reason": "Functional verification failed",
         "evidence": [],
         "defects": [
+          "missing 08:33",
+          "missing 11:50",
+          "missing Coach 4",
+          "missing Seat 26",
+          "missing action",
+          "repeated Zürich",
+          "repeated Milan",
+          "repeated 18 May"
+        ],
+        "strengths": [],
+        "corrections": [
           "missing 08:33",
           "missing 11:50",
           "missing Coach 4",
@@ -2238,6 +3561,15 @@
         "reason": "Functional verification failed",
         "evidence": [],
         "defects": [
+          "missing 08:33",
+          "missing 11:50",
+          "missing Coach 4",
+          "missing Seat 26",
+          "missing action",
+          "result already visible"
+        ],
+        "strengths": [],
+        "corrections": [
           "missing 08:33",
           "missing 11:50",
           "missing Coach 4",
@@ -2353,6 +3685,18 @@
           "weak artwork",
           "missing reversible action",
           "potentially obscured text"
+        ],
+        "strengths": [],
+        "corrections": [
+          "small action",
+          "overlapping text",
+          "missing image",
+          "clipped text",
+          "low contrast",
+          "flat type hierarchy",
+          "weak artwork",
+          "missing reversible action",
+          "potentially obscured text"
         ]
       },
       "selected": false
@@ -2384,6 +3728,7 @@
           "missing action",
           "extra controls",
           "missing image",
+          "clipped text",
           "low contrast",
           "weak artwork",
           "missing reversible action"
@@ -2394,6 +3739,7 @@
           "missing action",
           "extra controls",
           "missing image",
+          "clipped text",
           "low contrast",
           "weak artwork",
           "missing reversible action"
@@ -2404,6 +3750,7 @@
           "missing action",
           "extra controls",
           "missing image",
+          "clipped text",
           "low contrast",
           "weak artwork",
           "missing reversible action"
@@ -2419,6 +3766,19 @@
           "missing action",
           "extra controls",
           "missing image",
+          "clipped text",
+          "low contrast",
+          "weak artwork",
+          "missing reversible action"
+        ],
+        "strengths": [],
+        "corrections": [
+          "missing Phase Shift",
+          "missing Noma",
+          "missing action",
+          "extra controls",
+          "missing image",
+          "clipped text",
           "low contrast",
           "weak artwork",
           "missing reversible action"
@@ -2443,7 +3803,7 @@
       "finish": "stop",
       "pixels": {
         "320": "9aabaa852a7bffc30787ebf136850b89d8224443c30e971e537840ee0be26ab1",
-        "390": "e0f2d08a4488d105b77c13e213e5e9ff0e864b620ee794b3ec79b266803855d4",
+        "390": "d8de6645a6ccae970d46eeb484d6080bb19aa3c39a55a95fa9e339a02cd23c9b",
         "1280": "b1bd3a6110f638d553f99be216b65330504526c777c32860ca750d5bccbd8057"
       },
       "checks": {
@@ -2471,6 +3831,14 @@
         "reason": "Functional verification failed",
         "evidence": [],
         "defects": [
+          "clipped text",
+          "low contrast",
+          "weak artwork",
+          "missing reversible action",
+          "small action"
+        ],
+        "strengths": [],
+        "corrections": [
           "clipped text",
           "low contrast",
           "weak artwork",
@@ -2574,6 +3942,13 @@
           "low contrast",
           "weak artwork",
           "missing reversible action"
+        ],
+        "strengths": [],
+        "corrections": [
+          "small action",
+          "low contrast",
+          "weak artwork",
+          "missing reversible action"
         ]
       },
       "selected": false
@@ -2626,6 +4001,14 @@
         "reason": "Functional verification failed",
         "evidence": [],
         "defects": [
+          "small action",
+          "repeated Reykjavík",
+          "low contrast",
+          "weak artwork",
+          "missing reversible action"
+        ],
+        "strengths": [],
+        "corrections": [
           "small action",
           "repeated Reykjavík",
           "low contrast",
@@ -2690,6 +4073,17 @@
         "reason": "Functional verification failed",
         "evidence": [],
         "defects": [
+          "missing 12 August 2026",
+          "small action",
+          "repeated Total solar eclipse",
+          "extra controls",
+          "clipped text",
+          "low contrast",
+          "weak artwork",
+          "missing reversible action"
+        ],
+        "strengths": [],
+        "corrections": [
           "missing 12 August 2026",
           "small action",
           "repeated Total solar eclipse",
@@ -2819,6 +4213,21 @@
           "repeated seat 26",
           "low contrast",
           "missing reversible action"
+        ],
+        "strengths": [],
+        "corrections": [
+          "missing action",
+          "repeated Zürich",
+          "repeated Milan",
+          "repeated 18 May",
+          "repeated 08:33",
+          "repeated 11:50",
+          "repeated Coach 4",
+          "repeated Seat 26",
+          "repeated coach 4",
+          "repeated seat 26",
+          "low contrast",
+          "missing reversible action"
         ]
       },
       "selected": false
@@ -2871,6 +4280,14 @@
         "reason": "Functional verification failed",
         "evidence": [],
         "defects": [
+          "missing Coach 4",
+          "missing Seat 26",
+          "small action",
+          "extra controls",
+          "missing reversible action"
+        ],
+        "strengths": [],
+        "corrections": [
           "missing Coach 4",
           "missing Seat 26",
           "small action",
@@ -2934,6 +4351,16 @@
         "reason": "Functional verification failed",
         "evidence": [],
         "defects": [
+          "missing action",
+          "repeated Zürich",
+          "repeated Milan",
+          "repeated 18 May",
+          "repeated 08:33",
+          "repeated 11:50",
+          "missing reversible action"
+        ],
+        "strengths": [],
+        "corrections": [
           "missing action",
           "repeated Zürich",
           "repeated Milan",
@@ -3058,6 +4485,17 @@
           "weak artwork",
           "token limit",
           "missing reversible action"
+        ],
+        "strengths": [],
+        "corrections": [
+          "missing Phase Shift",
+          "missing Noma",
+          "missing 1:24",
+          "missing 4:08",
+          "missing action",
+          "weak artwork",
+          "token limit",
+          "missing reversible action"
         ]
       },
       "selected": false
@@ -3126,6 +4564,17 @@
           "horizontal overflow",
           "token limit",
           "missing action result"
+        ],
+        "strengths": [],
+        "corrections": [
+          "missing Phase Shift",
+          "missing Noma",
+          "missing 1:24",
+          "missing 4:08",
+          "missing action",
+          "horizontal overflow",
+          "token limit",
+          "missing action result"
         ]
       },
       "selected": false
@@ -3146,14 +4595,15 @@
       "tokens": 1400,
       "finish": "length",
       "pixels": {
-        "320": "d2298a1554044d769ec58591c68313533b3237220e3ae55ca5879b54cb734dec",
+        "320": "0d30c486aae0136aad855b5d68f52f902044d3ad72dc03712c80bdc2c2c5513c",
         "390": "d4f8ac9564e8dc984795558b685425c29ad313ceadd882d89f4860df5618e142",
-        "1280": "45dedaa3d288a6305294f1f0fe975a92c86e82cea61b23e877dc8a2dee8c438c"
+        "1280": "c396d5d52ef04d0aa8f55884764614eb635ced2c5a5210960e284fcb042a2082"
       },
       "checks": {
         "320": [
           "small action",
           "extra controls",
+          "clipped text",
           "tiny type",
           "low contrast",
           "weak artwork",
@@ -3163,6 +4613,7 @@
         "390": [
           "small action",
           "extra controls",
+          "clipped text",
           "tiny type",
           "low contrast",
           "weak artwork",
@@ -3172,6 +4623,7 @@
         "1280": [
           "small action",
           "extra controls",
+          "clipped text",
           "tiny type",
           "low contrast",
           "weak artwork",
@@ -3186,6 +4638,18 @@
         "defects": [
           "small action",
           "extra controls",
+          "clipped text",
+          "tiny type",
+          "low contrast",
+          "weak artwork",
+          "token limit",
+          "missing action result"
+        ],
+        "strengths": [],
+        "corrections": [
+          "small action",
+          "extra controls",
+          "clipped text",
           "tiny type",
           "low contrast",
           "weak artwork",
@@ -3314,6 +4778,17 @@
           "weak artwork",
           "token limit",
           "missing reversible action"
+        ],
+        "strengths": [],
+        "corrections": [
+          "missing Total solar eclipse",
+          "missing Reykjavík",
+          "missing 12 August 2026",
+          "missing 17:48",
+          "missing action",
+          "weak artwork",
+          "token limit",
+          "missing reversible action"
         ]
       },
       "selected": false
@@ -3375,6 +4850,17 @@
         "reason": "Functional verification failed",
         "evidence": [],
         "defects": [
+          "missing Total solar eclipse",
+          "missing Reykjavík",
+          "missing 12 August 2026",
+          "missing 17:48",
+          "missing action",
+          "weak artwork",
+          "token limit",
+          "missing reversible action"
+        ],
+        "strengths": [],
+        "corrections": [
           "missing Total solar eclipse",
           "missing Reykjavík",
           "missing 12 August 2026",
@@ -3452,6 +4938,17 @@
           "weak artwork",
           "token limit",
           "missing reversible action"
+        ],
+        "strengths": [],
+        "corrections": [
+          "missing Total solar eclipse",
+          "missing Reykjavík",
+          "missing 12 August 2026",
+          "missing 17:48",
+          "missing action",
+          "weak artwork",
+          "token limit",
+          "missing reversible action"
         ]
       },
       "selected": false
@@ -3476,6 +4973,11 @@
         "390": "10477a7d0800c2c6f3d9a48d73b3a7fa8e2b34d8479e3ec531d2696e4b778d5d",
         "1280": "c1dbd395300ef4f90e5b618debd8425226233558b66e57877be4ad60d3ddcff7"
       },
+      "openPixels": {
+        "320": "5488b77ba7b4938e0703167558827b80e672abedae4c62614adc3bd8c65eb7fa",
+        "390": "b3475c9cbb1b4b027f18d18712219562d8756d953a55f286f36bf10c962da44e",
+        "1280": "c14ab7446926abc1a17989a868fd4c4562ba0255af9e2f3791215e3e6e923f5e"
+      },
       "checks": {
         "320": [
           "missing Coach 4",
@@ -3483,7 +4985,8 @@
           "small action",
           "repeated Zürich",
           "repeated Milan",
-          "low contrast"
+          "low contrast",
+          "touch did not reveal result"
         ],
         "390": [
           "missing Coach 4",
@@ -3491,7 +4994,8 @@
           "small action",
           "repeated Zürich",
           "repeated Milan",
-          "low contrast"
+          "low contrast",
+          "touch did not reveal result"
         ],
         "1280": [
           "missing Coach 4",
@@ -3556,6 +5060,14 @@
           "tiny type",
           "token limit",
           "missing action result"
+        ],
+        "strengths": [],
+        "corrections": [
+          "repeated Zürich",
+          "repeated Milan",
+          "tiny type",
+          "token limit",
+          "missing action result"
         ]
       },
       "selected": false
@@ -3579,6 +5091,11 @@
         "320": "f8bda90073ac3b455e01a6f975b0d38a2b6ba61bb57c66a01ebda86a1cd46dc3",
         "390": "eed8fd94c4dfd3f659fcb04c41a9cd0f788fdac2869e6beabbe5bce47796276f",
         "1280": "02b85a1068461456f9ee29305fd4441b662f721a17328cf80de6cd0c3c1f96ce"
+      },
+      "openPixels": {
+        "320": "a96fb0b5ae869969e965d40975d4226561df6f4c9828b458aed5c95f12df86a0",
+        "390": "43de825a96cdaa9cc3cca448f8e810da0b4c94ead88a844fdff0c22b6dc64a3c",
+        "1280": "f4ad74125426f4b954358d04e94249b892613c4857c02ce45762212ea5d7c91f"
       },
       "checks": {
         "320": [
@@ -3619,6 +5136,18 @@
         "reason": "Functional verification failed",
         "evidence": [],
         "defects": [
+          "missing Zürich",
+          "missing Milan",
+          "missing 18 May",
+          "missing 08:33",
+          "missing 11:50",
+          "missing Coach 4",
+          "missing Seat 26",
+          "low contrast",
+          "flat type hierarchy"
+        ],
+        "strengths": [],
+        "corrections": [
           "missing Zürich",
           "missing Milan",
           "missing 18 May",
@@ -3677,6 +5206,14 @@
         "reason": "Functional verification failed",
         "evidence": [],
         "defects": [
+          "missing action",
+          "repeated Zürich",
+          "horizontal overflow",
+          "clipped text",
+          "missing reversible action"
+        ],
+        "strengths": [],
+        "corrections": [
           "missing action",
           "repeated Zürich",
           "horizontal overflow",
@@ -3743,25 +5280,34 @@
       "tokens": 566,
       "finish": "stop",
       "pixels": {
-        "320": "9a6ba1a83ca090d391116cd62b19e824b974dcfd190b3f3006f32ecfd3d9d515",
-        "390": "52bd14cac7deaf9eb47c1f75dae447664b57e9e2f9dca3c9f6fcb9d468a942b1",
-        "1280": "9bfc56c064330559db804e25aa88b8c9eb139b80d52efa1731314a44754ed970"
+        "320": "3e5cd47163bb6fa1b4387b18bbfc686d39fd3b4ec817f9152f2e2681ee1227cf",
+        "390": "82e2eb3b4b1934aa0bd18304fd5f672dde2da38204d507ff970509319bb8069f",
+        "1280": "0d47d5cf17986f217d1b00477bd6c6388a5f7e8eb2d63be0f02333f66399fb70"
       },
       "checks": {
         "320": [
-          "overlapping text",
-          "potentially obscured text",
-          "missing reversible action"
+          "missing 1:24",
+          "missing 4:08",
+          "missing action",
+          "flat type hierarchy",
+          "weak artwork",
+          "missing action result"
         ],
         "390": [
-          "overlapping text",
-          "potentially obscured text",
-          "missing reversible action"
+          "missing 1:24",
+          "missing 4:08",
+          "missing action",
+          "flat type hierarchy",
+          "weak artwork",
+          "missing action result"
         ],
         "1280": [
-          "overlapping text",
-          "potentially obscured text",
-          "missing reversible action"
+          "missing 1:24",
+          "missing 4:08",
+          "missing action",
+          "flat type hierarchy",
+          "weak artwork",
+          "missing action result"
         ]
       },
       "verdict": {
@@ -3769,15 +5315,21 @@
         "reason": "Functional verification failed",
         "evidence": [],
         "defects": [
-          "overlapping text",
-          "potentially obscured text",
-          "missing reversible action"
+          "missing 1:24",
+          "missing 4:08",
+          "missing action",
+          "flat type hierarchy",
+          "weak artwork",
+          "missing action result"
         ],
         "strengths": [],
         "corrections": [
-          "overlapping text",
-          "potentially obscured text",
-          "missing reversible action"
+          "missing 1:24",
+          "missing 4:08",
+          "missing action",
+          "flat type hierarchy",
+          "weak artwork",
+          "missing action result"
         ]
       },
       "selected": false
@@ -3798,20 +5350,34 @@
       "tokens": 820,
       "finish": "stop",
       "pixels": {
-        "320": "4787695a8c3c95ea975cf1e34f0c4212fa79a32d3c841b406e4324037f15bdc6",
-        "390": "57b930179e55a45ab8191b86ec0bb879643e1e981ba44208487f8f1d647e8c08",
-        "1280": "bed8610bb47aeb40ebc6bfbf97626c1b793bbd36b29ec09e43e6bf82efa2e847"
+        "320": "3e5cd47163bb6fa1b4387b18bbfc686d39fd3b4ec817f9152f2e2681ee1227cf",
+        "390": "82e2eb3b4b1934aa0bd18304fd5f672dde2da38204d507ff970509319bb8069f",
+        "1280": "0d47d5cf17986f217d1b00477bd6c6388a5f7e8eb2d63be0f02333f66399fb70"
       },
       "checks": {
         "320": [
-          "horizontal overflow",
-          "missing reversible action"
+          "missing 1:24",
+          "missing 4:08",
+          "missing action",
+          "flat type hierarchy",
+          "weak artwork",
+          "missing action result"
         ],
         "390": [
-          "missing reversible action"
+          "missing 1:24",
+          "missing 4:08",
+          "missing action",
+          "flat type hierarchy",
+          "weak artwork",
+          "missing action result"
         ],
         "1280": [
-          "missing reversible action"
+          "missing 1:24",
+          "missing 4:08",
+          "missing action",
+          "flat type hierarchy",
+          "weak artwork",
+          "missing action result"
         ]
       },
       "verdict": {
@@ -3819,13 +5385,21 @@
         "reason": "Functional verification failed",
         "evidence": [],
         "defects": [
-          "horizontal overflow",
-          "missing reversible action"
+          "missing 1:24",
+          "missing 4:08",
+          "missing action",
+          "flat type hierarchy",
+          "weak artwork",
+          "missing action result"
         ],
         "strengths": [],
         "corrections": [
-          "horizontal overflow",
-          "missing reversible action"
+          "missing 1:24",
+          "missing 4:08",
+          "missing action",
+          "flat type hierarchy",
+          "weak artwork",
+          "missing action result"
         ]
       },
       "selected": false
@@ -3846,27 +5420,31 @@
       "tokens": 767,
       "finish": "stop",
       "pixels": {
-        "320": "cfd22215d5ef2b886f84e55f29e47ea1392f4f418d6ed9b61a66ad96a6a53e5b",
-        "390": "eac6f766721e9ecb47c47746af00c9398ec06e658014a6e863fee045757460b6",
-        "1280": "91dca95f707fc151308715e096a2d6729a2a97e1bbcc41695586717f03e861f6"
+        "320": "a8fea624ad67930289a32236d5278a049e94cd7cc3f50e8b73995be16b0497c4",
+        "390": "fa65208233a5c7dc26c3434445a3a5789bda3e8acb23f398ce972e875774f498",
+        "1280": "d19b81de73baddd9ef5706877bb2b78e5edeebd8c0a1f0a719ba1e2c43199d47"
       },
       "checks": {
         "320": [
-          "missing Noma",
-          "potentially obscured text",
-          "horizontal overflow",
-          "missing reversible action"
+          "missing 1:24",
+          "missing 4:08",
+          "missing action",
+          "weak artwork",
+          "missing action result"
         ],
         "390": [
-          "missing Noma",
-          "potentially obscured text",
-          "horizontal overflow",
-          "missing reversible action"
+          "missing 1:24",
+          "missing 4:08",
+          "missing action",
+          "weak artwork",
+          "missing action result"
         ],
         "1280": [
-          "missing Noma",
-          "potentially obscured text",
-          "missing reversible action"
+          "missing 1:24",
+          "missing 4:08",
+          "missing action",
+          "weak artwork",
+          "missing action result"
         ]
       },
       "verdict": {
@@ -3874,17 +5452,19 @@
         "reason": "Functional verification failed",
         "evidence": [],
         "defects": [
-          "missing Noma",
-          "potentially obscured text",
-          "horizontal overflow",
-          "missing reversible action"
+          "missing 1:24",
+          "missing 4:08",
+          "missing action",
+          "weak artwork",
+          "missing action result"
         ],
         "strengths": [],
         "corrections": [
-          "missing Noma",
-          "potentially obscured text",
-          "horizontal overflow",
-          "missing reversible action"
+          "missing 1:24",
+          "missing 4:08",
+          "missing action",
+          "weak artwork",
+          "missing action result"
         ]
       },
       "selected": false
@@ -3905,7 +5485,7 @@
       "tokens": 1178,
       "finish": "stop",
       "pixels": {
-        "320": "33cfceda9898b8921a9b3a3f33c3553a478daec347b90ec191628c6695abb0b9",
+        "320": "1a7f85a6feef7b08a302d2419ba0449a7471b12401c209027090d382868ffefd",
         "390": "5b6f2024878f2f4153970078c172f862005a38aecb6ce33e541d16447465e26b",
         "1280": "db2df408dd7987fce81ba2bce823c20168a1eb34b1fb5ec541d6e5b4a12dd034"
       },
@@ -3955,25 +5535,31 @@
       "tokens": 1103,
       "finish": "stop",
       "pixels": {
-        "320": "6f6bad64d6c93c4efe28b334cd5c44df927ab62f6f7d27bc168d93faf52e7588",
-        "390": "040b014af4bcdbd7b35fa329438e93227fd81ebb1a9b21ad8dbfeafa145bef3e",
-        "1280": "b6c4ad841e65aecfc95637b00ad8ddef7d7a2902d3484161782d4b29a772f01a"
+        "320": "d708768542d322ef5eeaceec31e72df44202e4c44520d66db11cd1bc619d5164",
+        "390": "8f01eeb6366b0ac7d338a827d4d249534c685c8efdad23973e55bd42bd863022",
+        "1280": "468987cac7b2e041a91adc64a4a4075ed5b244cffa774302b083dd89a3af63a4"
       },
       "checks": {
         "320": [
-          "overlapping text",
-          "potentially obscured text",
-          "missing reversible action"
+          "missing 12 August 2026",
+          "missing 17:48",
+          "missing action",
+          "weak artwork",
+          "missing action result"
         ],
         "390": [
-          "overlapping text",
-          "potentially obscured text",
-          "missing reversible action"
+          "missing 12 August 2026",
+          "missing 17:48",
+          "missing action",
+          "weak artwork",
+          "missing action result"
         ],
         "1280": [
-          "overlapping text",
-          "potentially obscured text",
-          "missing reversible action"
+          "missing 12 August 2026",
+          "missing 17:48",
+          "missing action",
+          "weak artwork",
+          "missing action result"
         ]
       },
       "verdict": {
@@ -3981,15 +5567,19 @@
         "reason": "Functional verification failed",
         "evidence": [],
         "defects": [
-          "overlapping text",
-          "potentially obscured text",
-          "missing reversible action"
+          "missing 12 August 2026",
+          "missing 17:48",
+          "missing action",
+          "weak artwork",
+          "missing action result"
         ],
         "strengths": [],
         "corrections": [
-          "overlapping text",
-          "potentially obscured text",
-          "missing reversible action"
+          "missing 12 August 2026",
+          "missing 17:48",
+          "missing action",
+          "weak artwork",
+          "missing action result"
         ]
       },
       "selected": false
@@ -4010,22 +5600,34 @@
       "tokens": 1005,
       "finish": "stop",
       "pixels": {
-        "320": "4a655035cc8db02964d8f7b5b9ad895dce7bfcecd6394cff8e2c0219b73ef623",
-        "390": "a684dff65b7dc03712e9682620514c694cba3edb04db5597e6ce26fff0faf025",
-        "1280": "06f09a413b9b6031aadcf7aa8cecdb88f03f8a3ff9bebab2d526b503f739fff7"
+        "320": "ffbaf3d231bad47d680e558f1fec245769a6a078ead51e30be197d9a8e8e08a4",
+        "390": "f66b64835cff0b46c25bc2855a65337408484a11d7e09fbf965a846af2ec45cd",
+        "1280": "5518f135473fc175d9235a792245114bad357d553bcfbea605a5b2a63203082e"
       },
       "checks": {
         "320": [
-          "potentially obscured text",
-          "missing reversible action"
+          "missing 12 August 2026",
+          "missing 17:48",
+          "missing action",
+          "low contrast",
+          "weak artwork",
+          "missing action result"
         ],
         "390": [
-          "potentially obscured text",
-          "missing reversible action"
+          "missing 12 August 2026",
+          "missing 17:48",
+          "missing action",
+          "low contrast",
+          "weak artwork",
+          "missing action result"
         ],
         "1280": [
-          "potentially obscured text",
-          "missing reversible action"
+          "missing 12 August 2026",
+          "missing 17:48",
+          "missing action",
+          "low contrast",
+          "weak artwork",
+          "missing action result"
         ]
       },
       "verdict": {
@@ -4033,13 +5635,21 @@
         "reason": "Functional verification failed",
         "evidence": [],
         "defects": [
-          "potentially obscured text",
-          "missing reversible action"
+          "missing 12 August 2026",
+          "missing 17:48",
+          "missing action",
+          "low contrast",
+          "weak artwork",
+          "missing action result"
         ],
         "strengths": [],
         "corrections": [
-          "potentially obscured text",
-          "missing reversible action"
+          "missing 12 August 2026",
+          "missing 17:48",
+          "missing action",
+          "low contrast",
+          "weak artwork",
+          "missing action result"
         ]
       },
       "selected": false
@@ -4060,23 +5670,37 @@
       "tokens": 989,
       "finish": "stop",
       "pixels": {
-        "320": "31664f139b9675f6515b09ee2b8f17ad547c8c7093ba9539cb76d917b8e6756d",
-        "390": "5cba9ce46dd1b765e9cad462ffc52131c23637ae479eb0bda649ba91a83c4de0",
-        "1280": "15f40e83f79ad12a06e48a59a20898d260144aac2d4239cbcd45a8b24beb7c50"
+        "320": "0b94f910051ac4337b1ac9f32deb580cf1226101b2fe1e1df962ca3cab98a80a",
+        "390": "acc146cbe6c9da3d84ff3d8c2727c5d8cdc4e248d8c37b0ff826a2c149c29fac",
+        "1280": "d58c8d112f78e4ab91a7fc0e5f5b1524277f75f84eaddf6605fcd744a12462d7"
       },
       "checks": {
         "320": [
-          "missing action",
-          "clipped text",
-          "missing reversible action"
+          "missing Total solar eclipse",
+          "missing Reykjavík",
+          "missing 12 August 2026",
+          "missing 17:48",
+          "low contrast",
+          "weak artwork",
+          "missing action result"
         ],
         "390": [
-          "missing action",
-          "missing reversible action"
+          "missing Total solar eclipse",
+          "missing Reykjavík",
+          "missing 12 August 2026",
+          "missing 17:48",
+          "low contrast",
+          "weak artwork",
+          "missing action result"
         ],
         "1280": [
-          "missing action",
-          "missing reversible action"
+          "missing Total solar eclipse",
+          "missing Reykjavík",
+          "missing 12 August 2026",
+          "missing 17:48",
+          "low contrast",
+          "weak artwork",
+          "missing action result"
         ]
       },
       "verdict": {
@@ -4084,15 +5708,23 @@
         "reason": "Functional verification failed",
         "evidence": [],
         "defects": [
-          "missing action",
-          "clipped text",
-          "missing reversible action"
+          "missing Total solar eclipse",
+          "missing Reykjavík",
+          "missing 12 August 2026",
+          "missing 17:48",
+          "low contrast",
+          "weak artwork",
+          "missing action result"
         ],
         "strengths": [],
         "corrections": [
-          "missing action",
-          "clipped text",
-          "missing reversible action"
+          "missing Total solar eclipse",
+          "missing Reykjavík",
+          "missing 12 August 2026",
+          "missing 17:48",
+          "low contrast",
+          "weak artwork",
+          "missing action result"
         ]
       },
       "selected": false

@@ -1,33 +1,37 @@
 {
   "status": "blocked",
+  "instructions": [
+    2,
+    1
+  ],
   "expected": 240,
-  "completed": 17,
-  "missing": 223,
+  "completed": 20,
+  "missing": 220,
   "approved": 0,
   "unsafe": 0,
   "coverage": 0,
-  "documents": 73,
-  "revisions": 5,
-  "truncated": 14,
+  "documents": 90,
+  "revisions": 10,
+  "truncated": 16,
   "retained": 0,
   "rescued": 0,
-  "unresolved": 17,
-  "failedDocuments": 73,
+  "unresolved": 20,
+  "failedDocuments": 90,
   "unchanged": 0,
   "repairFindings": {
-    "fewer": 0,
-    "sameCount": 5,
-    "more": 0
+    "fewer": 3,
+    "sameCount": 6,
+    "more": 1
   },
   "byModel": {
     "mlx-community/Qwen3-4B-Instruct-2507-4bit": {
-      "trials": 0,
-      "documents": 0,
+      "trials": 3,
+      "documents": 17,
       "approved": 0,
       "retained": 0,
       "rescues": 0,
-      "failed": 0,
-      "truncated": 0
+      "failed": 17,
+      "truncated": 2
     },
     "mlx-community/SmolLM3-3B-4bit": {
       "trials": 0,

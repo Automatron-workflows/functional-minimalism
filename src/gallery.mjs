@@ -16,8 +16,12 @@ export function previewSide(run){
 export function visualGallery(task,current,archive,experiments,modelId,pass='auto'){
  const base=Object.hasOwn(freeformTasks,task)?comparisonGallery(task,current,archive,modelId,pass):
   {runs:[],study:designTasks[task],local:true,freeform:true};
- // Earlier recordings were never independently approved.
- for(const run of base.runs)run.decision='hold';
+ // Legacy technical checks alone never establish visual approval.
+ for(const run of base.runs){
+  const guided=run.conditions.after;
+  const verdict=guided.independent?.verdict;
+  run.decision=run.tested&&verdict?.decision==='approve'&&verdict.evidence.length===2&&guided.independent.functionalDefects?.length===0&&!findingsFor(guided).length?'approve':'hold';
+ }
  const runs=[...base.runs];
  for(const model of experiments.models){
   const replies=experiments.runs.filter(r=>r.task===task&&r.model===model.repository).sort((a,b)=>a.variant-b.variant);

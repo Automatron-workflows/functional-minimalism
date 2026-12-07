@@ -116,3 +116,10 @@ test('the craft heuristic rewards restraint and a clear action',()=>{
  assert.ok(highScore>lowScore+30,`expected a meaningful gap, got ${highScore} vs ${lowScore}`);
  assert.ok(highScore>=90);
 });
+
+test('model fragments preserve semantic elements before the first div',()=>{
+ const fragment='<style>summary{padding:18px}</style><h1>Studio</h1><details><summary>Preview</summary><div>100% brightness</div></details>';
+ assert.ok(sanitizeHTML(fragment).includes(fragment));
+ assert.ok(sanitizeHTML('<details><summary>Open</summary><div>Code</div></details>').includes('<summary>Open</summary>'));
+ assert.ok(!sanitizeHTML('<script>alert(1)</script><div>Content</div>').includes('alert('));
+});

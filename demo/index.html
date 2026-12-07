@@ -43,7 +43,6 @@
   <div class="stage-tools" hidden>
     <button id="overview" class="quiet">All four models</button>
     <button id="settings" class="quiet" data-open="experiment" hidden>Free composition</button>
-    <select id="revision" class="quiet" aria-label="Guided result" hidden></select>
     <button id="blind" class="quiet" hidden>Blind test</button>
     <button id="review" class="quiet" aria-pressed="false" aria-controls="review-note">Reviewed</button>
     <button id="reference" class="quiet" aria-haspopup="dialog" hidden>Reference</button>
@@ -89,6 +88,7 @@
   <p>Each model drafted the same fictional invoice, then revised it with Functional Minimalism and the Atelier design system. No money moves.</p>
   <dl class="key"><dt>Before</dt><dd>First draft</dd><dt>After</dt><dd>Raw second pass</dd><dt>Reviewed</dt><dd>Accepted edits and notes</dd><dt>Reference</dt><dd>New Atelier design study, separate from the model runs</dd></dl>
   <p>One recording per model, made before v1.0. These examples do not measure usability.</p>
+  <label id="versions" hidden>Guided draft <select id="revision" aria-label="Guided draft" hidden></select></label>
   <button type="button" class="quiet" id="open-library">Design studies</button>
   <button type="button" class="quiet" id="calibrate" hidden>Calibrate</button>
   <details id="taste"><summary>My choices</summary><p>Saved on this device. Optional preferences apply to this product only.</p><div id="votes"></div><button type="button" class="quiet" id="export-votes" hidden>Export choices</button></details>

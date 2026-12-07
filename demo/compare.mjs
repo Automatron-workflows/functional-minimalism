@@ -193,8 +193,20 @@ function initFreeformInfo(){
   evidence.replaceChildren();
   if(run.tested){
    const p=document.createElement('p');
-   p.textContent=run.decision==='approve'?'Independent visual and functional checks passed.':(run.conditions.after.verdict?.reason??'This recording has no independent visual approval.')+' The action is simulated.';
+   const verdict=run.conditions.after.independent?.verdict??run.conditions.after.verdict;
+   const blocked=run.conditions.after.independent?.functionalDefects;
+   p.textContent=blocked?.length?'Interaction check failed. '+blocked.join(' · '):run.decision==='approve'?'Independent visual and functional checks passed.':(verdict?.reason??'This recording has no independent visual approval.')+' The action is simulated.';
    evidence.append(p);
+   if(verdict?.evidence?.length){
+    const details=document.createElement('details'),summary=document.createElement('summary');
+    summary.textContent='Visual review';details.append(summary);
+    for(const item of verdict.evidence){
+     const note=document.createElement('p');
+     note.textContent=item.reviewer+' · Guided screen '+item.slot+' · '+item.result.reason;
+     details.append(note);
+    }
+    evidence.append(details);
+   }
   }else if(run.conditions.repair){
    const p=document.createElement('p');
    p.textContent='Earlier recording. Checks cover layout and content only.';
@@ -363,8 +375,7 @@ function renderStage(){
  $('#settings').hidden=$('#blind').hidden=!data.experiment||stage.hidden;
  if(data.freeform){
   $('#blind').hidden=stage.hidden;
-  $('#revision').disabled=state.side==='before';
-  $('#revision').hidden=stage.hidden||!activeRun()?.conditions.first;
+  $('#versions').hidden=$('#revision').hidden=stage.hidden||!activeRun()?.conditions.first;
   const options=[new Option('First pass','first')];
   if(activeRun()?.conditions.repair)options.push(new Option('Revision 1','1'));
   if(activeRun()?.conditions.final)options.push(new Option('Revision 2','2'));

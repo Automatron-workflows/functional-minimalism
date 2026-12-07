@@ -31,7 +31,7 @@ export function releaseReport(models,batches,ratings=[]){
   const original=batch.find(r=>r.variant===0),id=pairID(original);
   if(batch.length>7||batch.some((r,i)=>r.variant!==i||i>=4&&r.repair!==i-3)||!expected.has(id)||measured.has(id)||![0,1,2,3].every(n=>batch.filter(r=>r.variant===n&&!r.repair).length===1)||
    batch.some(r=>pairID(r)!==id||['user','temperature','maxTokens','repetitionPenalty'].some(k=>r[k]!==original[k])))throw Error('Invalid matched experiment');
-  const request=trialBatch({id:original.model,sha:original.revision},original.seed,[original.task]);
+  const request=trialBatch({id:original.model,sha:original.revision},original.seed,[original.task],original.recipe??1);
   if(request.some((job,i)=>Object.entries(job).some(([key,value])=>batch[i][key]!==value))||
    batch.some(r=>!r.raw?.trim()||!r.system?.trim()||!['stop','length'].includes(r.finish)))throw Error('Incomplete trial provenance');
   const selected=batch.filter(r=>r.selected);
@@ -82,9 +82,10 @@ export function releaseReport(models,batches,ratings=[]){
  }
  const preference=wins+losses?wins/(wins+losses):null,agreement=heldOut?agree/heldOut:null;
  const coverage=approved/expected.size;
- return {status:expected.size===240&&measured.size===expected.size&&!unsafe&&coverage>=.7&&
+ const instructions=[...new Set(batches.map(batch=>batch[0].recipe??1))];
+ return {status:instructions.length===1&&expected.size===240&&measured.size===expected.size&&!unsafe&&coverage>=.7&&
   preference>=.8&&agreement>=.85&&ratedPairs.size>=24&&wins+losses>=24?'eligible':'blocked',
-  expected:expected.size,completed:measured.size,missing:expected.size-measured.size,approved,unsafe,coverage,
+  instructions,expected:expected.size,completed:measured.size,missing:expected.size-measured.size,approved,unsafe,coverage,
   documents,revisions,truncated,retained,rescued,unresolved:measured.size-approved-retained,failedDocuments:failures,unchanged,
   repairFindings:{fewer:repairsImproved,sameCount:repairsUnchanged,more:repairsWorse},byModel,
   human:{heldOut,distinct:ratedPairs.size,wins,losses,ties,neither,preference,agreement}};

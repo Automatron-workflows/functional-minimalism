@@ -565,7 +565,7 @@ main { flex: none; padding: 0; }
 .header-actions { gap: 24px; }
 .header-link { color: var(--ink); }
 .compare-bar { margin: 12px 0 16px; flex-direction: row; align-items: center; gap: 8px; }
-#model { width: auto; max-width: 54%; padding: 0 4px 0 0; min-height: 44px; font: 500 15px var(--font-body); color: var(--ink); background: var(--canvas); border: 0; border-radius: 0; }
+#model,#product-picker { width: auto; max-width: 54%; padding: 0 4px 0 0; min-height: 44px; font: 500 15px var(--font-body); color: var(--ink); background: var(--canvas); border: 0; border-radius: 0; }
 .all-switch { width: auto; background: var(--surface); border: 0; border-radius: 24px; padding: 3px; }
 .all-switch button { min-height: 40px; padding: 0 22px; border-radius: 24px; font-size: 13px; text-transform: none; letter-spacing: 0; }
 .all-switch button + button { border: 0; }
@@ -713,9 +713,13 @@ dialog.viewer[open] {
  #rating select { padding:0 4px }
 }
 @media(max-width:640px){
- #products { overflow-x:auto; scrollbar-width:none; gap:20px }
- #products a { flex:none }
- #products:after { content:""; min-width:1px }
+ #products { display:none }
+ #product-picker { max-width:42%; font-size:14px }
+ .provenance:has(#model:not([hidden])) .recorded-note { display:none }
+ .provenance #model { max-width:calc(100% - 50px) }
+ .lab:has(#product-picker:not([hidden])) #stage { height:clamp(430px,calc(100svh - 232px),810px) }
+ .compare-bar:has(#single:not([hidden])) #product-picker { order:-1; flex-basis:100%; margin-right:50% }
+ .compare-bar:has(#product-picker:not([hidden])) { justify-content:space-between }
  .stage-tools:has(#settings:not([hidden])) { gap:8px; width:100%; justify-content:space-between }
  .stage-tools:has(#settings:not([hidden])) .quiet { white-space:nowrap }
  .foot:has(#settings:not([hidden])) #overview { font-size:0; margin-right:0 }

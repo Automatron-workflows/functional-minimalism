@@ -14,6 +14,19 @@ export async function runBrowserTests(){
    assert(!findings.some(f=>f.code==='duplicate-copy'&&/Cancel subscription|Save changes|Choose a film|Open orders/.test(f.message)),'Compared protected or unrelated text');
   }finally{fixture.remove();}
  });
+ check('A reused action ID cannot authorize a new feature or an invisible replacement',()=>{
+  api.changeFlow('invoice');
+  const action=document.querySelector('#scene [data-action="review-payment"]');
+  const clone=action.cloneNode(true);
+  clone.removeAttribute('data-primary');clone.textContent='Compare plans';
+  action.after(clone);
+  try{
+   assert(api.audit().findings.some(f=>f.code==='duplicate-control'),'A reused ID bypassed review');
+   clone.remove();
+   action.style.opacity='0';
+   assert(api.audit().findings.some(f=>f.code==='missing-task-control'),'Invisible action counted as present');
+  }finally{clone.remove();action.style.removeProperty('opacity');}
+ });
  check('Strict review catches added UI even without feature annotations',()=>{
   api.changeFlow('invoice');
   const fixture=document.createElement('div');

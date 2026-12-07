@@ -98,7 +98,7 @@ button:disabled{opacity:.4;cursor:default}
 `;
 
 export function productHTML(id,mode,raw,asset=''){
- if(!Object.hasOwn(productData,id)||![...trialModes,'original'].includes(mode))throw Error('Unknown product or mode');
+ if(!Object.hasOwn(productData,id)||![...trialModes,'original','scoped'].includes(mode))throw Error('Unknown product or mode');
  const plan=mode==='free'?subtractPlan(raw).plan:decodePlan(mode,raw);
  const p=products[id],d=productData[id],timer=id==='timer';
  if(!timer&&!/^data:image\/webp;base64,[a-zA-Z0-9+/=]+$/.test(asset))throw Error('Missing product photography');
@@ -189,10 +189,10 @@ export function productReference(id,asset){
 export function experimentRuns(id,records,seed,mode,asset){
  const study={...products[id],prompt:products[id].goal};
  const runs=records.models.map(model=>{
-  const raw=key=>records.runs.find(r=>r.product===id&&r.seed===seed&&r.mode===key&&r.model===model.id)?.raw;
+  const raw=key=>(key==='scoped'?records.scoped:records.runs).find(r=>r.product===id&&r.seed===seed&&r.mode===key&&r.model===model.id)?.raw;
   const free=raw('free');
   const standard=productHTML(id,'standard',raw('standard'),asset);
-  const after=productHTML(id,mode,mode==='controlled'?raw('controlled'):free,asset);
+  const after=productHTML(id,mode,mode==='controlled'||mode==='scoped'?raw(mode):free,asset);
   return {model,seed,mode,brand:study.brand,createdAt:records.createdAt,composed:true,interactive:true,
    edits:subtractPlan(free).edits,conditions:{before:{html:standard},after:{html:after}}};
  });

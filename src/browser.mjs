@@ -6,7 +6,11 @@ export function collectSnapshot(root, {screen,state='ready'}={}) {
     if(modal && !modal.contains(el))return false;
     if(el.closest('[hidden],[inert],[aria-hidden="true"]'))return false;
     const r=el.getBoundingClientRect(); const style=win.getComputedStyle(el);
-    return !!(r.width&&r.height) && style.visibility!=='hidden' && style.display!=='none';
+    if(!r.width||!r.height||style.visibility==='hidden'||style.display==='none')return false;
+    // A native radio or checkbox may be painted by its visible label.
+    if(style.opacity==='0'&&el.matches('input[type="radio"],input[type="checkbox"]'))return [...el.labels].some(visible);
+    for(let node=el;node;node=node.parentElement)if(win.getComputedStyle(node).opacity==='0')return false;
+    return true;
   };
   const name=el=>{
     const labelled=el.getAttribute('aria-labelledby');
@@ -23,7 +27,7 @@ export function collectSnapshot(root, {screen,state='ready'}={}) {
       // clip them; containers inside the dialog still can.
       if(parent.matches(':modal'))break;
     }
-    return {tag:el.tagName.toLowerCase(),id:el.dataset.control??el.dataset.action??el.getAttribute("name")??null,name:name(el),width:r.width,height:r.height,clipped};
+    return {tag:el.tagName.toLowerCase(),id:el.dataset.control??el.dataset.action??el.getAttribute("name")??null,name:name(el),primary:el.hasAttribute("data-primary"),itemId:el.closest("[data-item-id]")?.dataset.itemId??null,width:r.width,height:r.height,clipped};
   });
   const words={content:0,control:0,explanation:0,consequence:0,feedback:0,unclassified:0};
   const walker=doc.createTreeWalker(root,win.NodeFilter.SHOW_TEXT);

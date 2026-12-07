@@ -103,6 +103,16 @@ export function validateContract(contract) {
       const ids=policy.actions[state];
       invariant(strings(ids)&&unique(ids)&&ids.every(id=>/^[a-zA-Z][\w.-]*(?::[\w.-]+|:\*)?$/.test(id)),'Expected scoped action IDs for '+state);
     }
+    if(policy.instances!==undefined){
+      invariant(object(policy.instances),'Expected repeated action rules by state');
+      for(const [state,exceptions] of Object.entries(policy.instances)){
+        invariant(contract.states.includes(state)&&object(exceptions),'Unknown repeated action state');
+        for(const [id,rule] of Object.entries(exceptions)){
+          invariant(policy.actions[state].includes(id)&&!id.endsWith(':*'),'Unknown repeated action');
+          invariant(rule==='rows'||(strings(rule)&&rule.length>0&&unique(rule)),'Provide distinct approved names or row identities');
+        }
+      }
+    }
     for(const key of ['nested','navigation'])if(policy[key]!==undefined)invariant(Number.isInteger(policy[key])&&policy[key]>=0,'Invalid '+key+' allowance');
     if(policy.introduction!==undefined)invariant(typeof policy.introduction==='boolean','Invalid introduction allowance');
     if(policy.nested||policy.navigation||policy.introduction)invariant(text(policy.reason),'Explain why the exception serves the task');
@@ -219,7 +229,7 @@ export const designProcess=[
   'Express this brand through its type, density, imagery and motion. Check the narrowest layout with real values. The object, action and outcome should be clear without introductory copy.'
 ].join(' ');
 
-export const reductionRule='Start with the smallest usable version. Keep the brief private. Never print its headings or reasoning. For each extra region, name the task that would fail without it. Remove the entire region if nothing fails. Restore necessary labels, context, accessibility and recovery. Stop once the task works.';
+export const reductionRule='Start with the smallest usable version. Keep the brief private. Begin with the object, the facts needed to decide and the direct action. Default every extra to absent. Add it only if its removal breaks the task, understanding, access, recovery or a specific approved brand requirement. Give each purpose one home. Subtract repeated copy and its wrapper. Preserve meaningful content, labels, units, consequences and state. Stop once the task works.';
 
 function designContext(pack,contract){
   const references=Array.isArray(pack.source.references)?pack.source.references:[];
@@ -234,6 +244,7 @@ function designContext(pack,contract){
   return [
     contract.outcome?`Visible outcome: ${contract.outcome}`:'Define a visible success state before building.',
     reductionRule,
+    ...(contract.restraint?.instances?['One control per exact action ID. Repeated controls require the listed names or a unique data-item-id per row. Mark the primary control itself. Exceptions by state: '+JSON.stringify(contract.restraint.instances)]:[]),
     ...(contract.restraint?['Strict review. Mark the main object data-object. Bind every visible control via data-action or data-control. Bind metrics to approved data-fact or data-essential IDs. Required action IDs per state (* is a row ID): '+JSON.stringify(contract.restraint.actions)+'. No extra actions, navigation, nested frames or introductory copy.'+(contract.restraint.reason?' Approved exceptions: '+JSON.stringify(contract.restraint):'')]:[]),
     ...(pack.choices?['Use only these layout options. Bind values and controls in the application. '+JSON.stringify(pack.choices)]:[]),
     designProcess,
@@ -301,7 +312,7 @@ export function auditRestraint(snapshot,contract={}){
     const phrase=normalize(item.text);
     if(item.role==='heading'&&['object','decision facts','primary action','action','visible outcome','outcome','screen contract','essential information','design judgment'].includes(phrase))labels.add(phrase);
     if(['heading','explanation','lead'].includes(item.role)&&
-       /^(?:work privately understand the task|select only features that serve it|compose the reading order|keep the brief private|never print its headings)/.test(phrase))privateInstruction=true;
+       /^(?:work privately understand the task|select only features that serve it|compose the reading order|keep the brief private|never print its headings|default every extra to absent|give each purpose one home|subtract repeated copy and its wrapper)/.test(phrase))privateInstruction=true;
   }
   if(privateInstruction||labels.size>=3||labels.has('decision facts')&&labels.size>=2){
     findings.push({severity:'error',code:'visible-brief',message:'The screen displays planning instructions. Remove the scaffolding and keep the actual task, values and controls.'});
@@ -395,6 +406,24 @@ export function auditSnapshot(pack, contract, snapshot) {
     const matches=(key,id)=>key.endsWith(':*')?typeof id==='string'&&id.startsWith(key.slice(0,-1))&&id.length>=key.length:key===id;
     for(const control of snapshot.controls)if(!ids.some(key=>matches(key,control.id)))add('error','unplanned-control','Unexpected control in '+snapshot.state+': '+(control.id||control.name));
     for(const key of ids)if(!snapshot.controls.some(c=>matches(key,c.id)))add('error','missing-task-control','Restore '+key);
+    if(policy.instances){
+      const exceptions=policy.instances[snapshot.state]??{};
+      const seen=new Set();
+      for(const control of snapshot.controls){
+        const id=control.id;
+        const rule=Object.hasOwn(exceptions,id)?exceptions[id]:null;
+        const key=rule==='rows'?control.itemId:Array.isArray(rule)?control.name:null;
+        if(rule==='rows'&&!text(key))add('error','missing-row-identity','Bind '+id+' to its task item.');
+        if(Array.isArray(rule)&&!rule.includes(key))add('error','unapproved-choice','Unexpected choice for '+id);
+        const identity=JSON.stringify([id,key]);
+        if(seen.has(identity))add('error','duplicate-control','Keep one instance of '+id+' per purpose.');
+        seen.add(identity);
+      }
+      for(const [id,names] of Object.entries(exceptions))if(Array.isArray(names)){
+        for(const name of names)if(!seen.has(JSON.stringify([id,name])))add('error','missing-choice','Restore '+name+' in '+id);
+      }
+      if(snapshot.controls.filter(c=>c.primary===true).length!==snapshot.primaryActions)add('error','unbound-primary','Place data-primary on the working control.');
+    }
   }
   if(snapshot.scrollWidth>snapshot.width+2) add('error','horizontal-overflow',`Content overflows ${snapshot.width}px viewport by ${snapshot.scrollWidth-snapshot.width}px`);
   if(snapshot.primaryActions>contract.maxPrimaryActions) add('warning','competing-actions',`${snapshot.primaryActions} equally primary actions; expected at most ${contract.maxPrimaryActions}`);
@@ -504,7 +533,13 @@ export function starterRestraint(template){
   project:{ready:['new-task','task-filter','toggle-task'],empty:['new-task'],editing:['close-dialog','taskName','add-task'],error:['retry'],loading:[]}
  };
  invariant(Object.hasOwn(plans,template),'Unknown starter');
- return {actions:plans[template]};
+ const mood=['For you','Slow','Adventure'];
+ const instances={
+  invoice:{confirmation:{'close-dialog':['Close dialog','Cancel']}},
+  discovery:{ready:{mood},empty:{mood},error:{mood},loading:{mood}},
+  project:{ready:{'task-filter':['All tasks','Open','Done'],'toggle-task':'rows'}}
+ };
+ return {actions:plans[template],instances:instances[template]};
 }
 
 // Conservative comparisons only. Numbers, negation and additional qualifiers
@@ -519,7 +554,7 @@ export function reviewSignals(signals,policy={}){
  const seen=new Set(),commands=new Set();
  for(const line of signals.lines){
   const words=normalize(line);
-  if(/^(?:keep the brief private|work privately|never print its headings|compose the reading order|start with the smallest usable version|remove the entire region if nothing fails|stop once the task works|decision facts|screen contract|essential information|design judgment|primary action|visible outcome)(?: |$)/.test(words))
+  if(/^(?:keep the brief private|work privately|never print its headings|compose the reading order|start with the smallest usable version|default every extra to absent|give each purpose one home|subtract repeated copy and its wrapper|remove the entire region if nothing fails|stop once the task works|decision facts|screen contract|essential information|design judgment|primary action|visible outcome)(?: |$)/.test(words))
    report('visible-brief','Keep planning and review instructions outside the interface.');
   const command=instruction(line);
   if(/^choose [a-z]+(?: [a-z]+){0,3}$/.test(command)){
@@ -560,4 +595,25 @@ export async function verifyDesign({pack,contract,memory,compose,render,exercise
   candidate=await repair({brief,candidate,audit,failures,pass:pass+1});
  }
  return {status:'blocked',history};
+}
+
+// Give providers only the decisions the host has left open. A provider with
+// no constrained decoder still has to pass the same local boundary.
+export function compositionScope(fields,allowed){
+ invariant(object(fields)&&object(allowed)&&Object.keys(fields).length>0,'Missing composition fields');
+ invariant(Object.keys(allowed).every(key=>Object.hasOwn(fields,key)),'Unknown composition field');
+ const open=[],fixed=[];
+ for(const [key,values] of Object.entries(fields)){
+  const choices=Object.hasOwn(allowed,key)?allowed[key]:values;
+  invariant(keyPattern.test(key)&&strings(values)&&unique(values)&&strings(choices)&&choices.length&&unique(choices)&&choices.every(v=>values.includes(v)),'Invalid choices for '+key);
+  if(choices.length===1)fixed.push([key,choices[0]]);
+  else open.push([key,Object.freeze([...choices])]);
+ }
+ const options=Object.freeze(Object.fromEntries(open));
+ function bind(raw){
+  const reply=JSON.parse(raw);
+  invariant(object(reply)&&Object.keys(reply).length===open.length&&open.every(([key,list])=>Object.hasOwn(reply,key)&&list.includes(reply[key])),'Unsupported composition');
+  return {...reply,...Object.fromEntries(fixed)};
+ }
+ return {fields:options,bind};
 }

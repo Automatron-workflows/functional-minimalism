@@ -11,7 +11,7 @@ import {subtractPlan} from '../src/experiment.mjs';
 
 const chrome=process.env.CHROME_BIN||(process.platform==='darwin'?'/Applications/Google Chrome.app/Contents/MacOS/Google Chrome':'/usr/bin/google-chrome');
 const dir=await mkdtemp(path.join(tmpdir(),'fm-trials-'));
-const {runs}=JSON.parse(await readFile('demo/experiment.json','utf8'));
+const {runs,scoped}=JSON.parse(await readFile('demo/experiment.json','utf8'));
 const photos={};
 for(const [id,file] of [['shop','alder'],['stay','havn']])photos[id]='data:image/webp;base64,'+(await readFile('demo/assets/'+file+'.webp')).toString('base64');
 
@@ -67,7 +67,7 @@ async function inspect(){
 }
 
 const report=[];
-const samples=[...runs,...Object.keys(productData).map(product=>({product,mode:'reference',model:'author'}))];
+const samples=[...runs,...scoped,...runs.filter(r=>r.mode==='free').map(r=>({...r,mode:'original'})),...Object.keys(productData).map(product=>({product,mode:'reference',model:'author'}))];
 try{
  for(const width of [320,390,760,761,1024,1440]){
   const height=width===320?430:width===390?560:width===1440?760:610;
@@ -82,7 +82,7 @@ try{
   if(result.length!==samples.length)throw Error('Incomplete evidence');
   result.forEach((r,i)=>{
    const {raw,finish,...run}=samples[i];
-   if(run.mode!=='standard')r.errors.push(...reviewSignals(r.signals).map(f=>f.code));
+   if(!['standard','original'].includes(run.mode))r.errors.push(...reviewSignals(r.signals).map(f=>f.code));
    delete r.signals;
    report.push({...run,width,...r,edits:run.mode==='free'?subtractPlan(raw).edits.map(e=>e.id):[]});
   });
@@ -92,7 +92,7 @@ try{
  const failed=report.filter(r=>r.errors.length);
  console.log(report.length+' checks, '+failed.length+' failures');
  // Standard drafts are evidence. Keep their reach failures measurable.
- const regressions=failed.filter(r=>r.mode!=='standard'||r.errors.some(e=>e!=='action reach'));
- console.log(failed.length-regressions.length+' standard drafts require scrolling. '+regressions.length+' regressions.');
+ const regressions=failed.filter(r=>!['standard','original'].includes(r.mode)||r.errors.some(e=>e!=='action reach'));
+ console.log(failed.filter(r=>r.mode==='standard').length+' standard and '+failed.filter(r=>r.mode==='original').length+' guided drafts need scrolling. '+regressions.length+' regressions.');
  if(regressions.length){console.table(regressions.slice(0,12));process.exitCode=1;}
 }finally{await rm(dir,{recursive:true,force:true});}

@@ -1,28 +1,57 @@
 # What did the model add?
 
-In the [demo](https://automatron-workflows.github.io/functional-minimalism/demo/), try the same task on **Before** and **After**. Open **Free composition** to see the original guided reply before subtraction, change the run, or inspect the controlled alternative.
+Open the [demo](https://automatron-workflows.github.io/functional-minimalism/demo/) and switch between Before and After. The default After lets the model arrange the essentials. Open **Free composition** to change the recording or compare other approaches. The information button opens an independent authored reference.
 
-## 7 December 2026
+## 7 December 2026 · paired rerun
 
-Three local 4-bit models composed a kitchen timer (Minute), a chair configurator (Still) and a cabin booking preview (Havn). Each model ran each task with three seeds in three conditions. All 81 replies finished. The [recordings](../demo/experiment.json) preserve every response, finish reason and checkpoint revision.
+We reran all 81 combinations of three 4-bit checkpoints, three tasks, three seeds and three conditions. All 27 standard and 27 controlled results matched their [earlier replies](evidence/first-compositions.json) exactly. The revised guidance changed 21 of the 27 guided replies. It barely changed the amount of unnecessary copy.
 
-| Model | Standard drafts needing edits / 9 | Guided drafts needing edits / 9 | Redundant text blocks, standard → guided |
-| --- | ---: | ---: | ---: |
-| Qwen3 1.7B | 8 | 3 | 24 → 9 |
-| Llama 3.2 1B | 9 | 9 | 20 → 23 |
-| Qwen2.5 Coder 1.5B | 2 | 1 | 2 → 1 |
-| Total | 19 | 13 | 46 → 33 |
+| Model | Standard text blocks | Earlier guided | Revised guided | Revised drafts needing edits / 9 |
+| --- | ---: | ---: | ---: | ---: |
+| Qwen3 1.7B | 24 | 9 | 9 | 3 |
+| Llama 3.2 1B | 20 | 23 | 21 | 9 |
+| Qwen2.5 Coder 1.5B | 2 | 1 | 1 | 1 |
+| Total | 46 | 33 | 31 | 13 |
 
-The extra instruction helped unevenly. Llama added more copy. The guided renderer removed 33 optional text blocks and three enclosing cards. It retained each model's position, proportion, alignment, size, spacing and reading order. A removed heading here repeats an existing product name. A heading needed to navigate a long document should stay.
+A block here means a redundant heading, subtitle or instruction from a predefined vocabulary. The revised guided responses also selected two unnecessary enclosing cards and four instances of competing emphasis. The previous guided responses selected three cards and no competing emphasis. Both rounds required edits in 13 of 27 guided drafts. The standard condition needed edits in 19 of 27.
 
-At 320 × 430, 15 standard drafts put the primary action below the frame. All 27 edited compositions and all 27 controlled layouts kept it in view across six widths on the test Mac. The standard results remain visible. Scrolling alone does not establish that a design is poor.
+## A fourth condition
 
-## What the experiment isolates
+We generated another 27 responses. The host already supplies the product name, state, controls and action for these tasks. It withheld optional text, enclosing cards and competing emphasis before generation. The model could independently arrange position, share, alignment, title scale, spacing, reading order and divider. All 27 returned valid compositions with no subsequent edits. The shared vocabulary prevents the excluded additions by construction. This does not establish that a model learned restraint.
 
-- **Standard** and **Free composition** use identical components and a constrained JSON vocabulary. The model chooses eleven layout and presentation values separately. Free adds guidance, followed by deterministic subtraction. **Before subtraction** shows the same guided reply without edits. Standard is an independent generation, so switching Before to After may also change layout.
-- **Controlled** limits the model to three complete compositions. The system supplies typography ranges, responsive behavior, factual data, AI-generated photographs and interactive controls in every condition. The timer runs in the page. Neither review can place an order or book a room.
-- **Blind test** randomly selects a model and run for the current product, preferring pairs with different markup. A and B have randomized order. Compare clarity, hierarchy and brand fit, or choose Equal. Save replaces the previous vote for the same pair on this device. Undo restores it. No vote changes the design rules.
-- This is a small constrained experiment with three local checkpoints, two from the same family. It cannot establish general aesthetic preference, performance on arbitrary HTML, or accessibility. The earlier [open HTML studies](PRODUCT-STUDIES.md) and [Atelier audit](MODEL-AUDIT.md) remain separate.
+The 27 replies contained 14 distinct combinations. Qwen3 repeated one layout across all nine trials. Llama produced eight and Qwen2.5 Coder six, with overlap across models. The products retain different typography, materials and behavior. See the [108 raw responses and exact prompts](../demo/experiment.json).
+
+| View | What changes |
+| --- | --- |
+| Before | Standard prompt, eleven presentation choices |
+| Free composition | Separate run with seven open layout choices, the default After |
+| Guided draft | Revised prompt with all eleven choices |
+| After subtraction | Same guided reply with redundant elements removed |
+| Controlled layout | The model selects one of three complete presets |
+| Reference | Authored example independent of the model |
+
+The application supplies the same facts, responsive rules, AI-generated photography and working controls within each product. The timer runs locally. Neither review can place an order or reserve a cabin. Blind comparisons randomize standard and free designs, preferring pairs with different markup. Votes remain on this device and use a separate key from the previous experiment. They never change a rule automatically.
+
+## Rendered evidence
+
+We checked 138 screens at six widths. This covers 108 model replies, 27 additional renderings after subtraction and three independent references. At 320 × 430, 15 standard drafts and 10 unedited guided drafts required scrolling to reach the main action. These remain available for comparison. Every default, edited, controlled and reference rendering passed the functional layout checks. The keyboard run passed all 828 cases, including raw drafts. These are repeated checks of a small constrained vocabulary on three local models, two from one family. They establish neither aesthetic preference nor general reliability on unrestricted HTML.
+
+## Bound a composition before asking a model
+
+```js
+const scope = compositionScope({
+  alignment: ['start', 'center'],
+  frame: ['none', 'rule', 'card'],
+  introduction: ['omit', 'show']
+}, {
+  frame: ['none', 'rule'],
+  introduction: ['omit']
+})
+const reply = await model.compose(scope.fields)
+const plan = scope.bind(reply)
+```
+
+Import `compositionScope` from the core module. In this example only alignment and frame reach the provider. The application binds the introduction. Reject missing, additional and out-of-range properties, even from a provider without constrained generation. Select allowed values per task and state. Preserve required instructions and approved brand elements. When no choices remain, bind `'{}'` locally. Run [rendered review](RENDERED-REVIEW.md) on the result.
 
 ## Reuse the check
 
@@ -47,6 +76,6 @@ For rendered enforcement, add `regionsByState: {ready}` to an existing contract'
 
 ## Reproduce
 
-Run `npm test` and `npm run audit:experiment` with Chrome. The audit exercises all 81 recordings at 320, 390, 760, 761, 1024 and 1440 pixels, including both choices, price changes, review and return, or timer adjustment, countdown and reset. It writes `artifacts/experiment-audit.json`. Standard reach failures are reported separately. Other failures block publication.
+Run `npm test` and `npm run audit:experiment` with Chrome. Widths are 320, 390, 760, 761, 1024 and 1440 pixels. The audit writes `artifacts/experiment-audit.json`. Only reach findings on unedited drafts are advisory. For actual keyboard input, run `npm run audit:keyboard` with Playwright available locally or set `PLAYWRIGHT_PATH` to its installed module directory. This optional release check uses Chrome, saves `artifacts/keyboard.json` and requires no application dependency.
 
-For fresh runs use Apple silicon, Python with `mlx-lm==0.32.2` and the three recorded model snapshots in folders named for their repository basenames. Run `npm run trials:experiment -- /path/to/weights`. Set `PYTHON` to select the interpreter. The runner uses seeds 11, 37 and 83, rotates condition order, disables thinking and samples at temperature 0.75. Verify the weight revisions locally. The script writes new timestamped artifacts without overwriting the demo. Inspect those files before replacing the recordings. Hardware and runtime differences can change samples.
+For inference, use Apple silicon, Python with `mlx-lm==0.32.2` and the three recorded snapshots in folders named for their repository basenames. Verify the recorded revisions before running. Set `PYTHON` to the interpreter. Run `npm run trials:experiment -- /path/to/weights` and then `npm run trials:experiment -- /path/to/weights --scoped`. Seeds are 11, 37 and 83, with thinking disabled and temperature 0.75. The first command rotates the three conditions. The fourth condition runs separately. Both save new timestamped artifacts without overwriting the demo. For a reviewed replacement use the first file, append the second file's prompts to `prompts` and store its runs as `scoped`. Hardware and runtime differences may change samples.

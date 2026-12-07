@@ -35,7 +35,8 @@
     "package:source": "node scripts/package.mjs",
     "measure:context": "node scripts/measure-context.mjs",
     "audit:experiment": "node scripts/audit-experiment.mjs",
-    "trials:experiment": "node scripts/experiment.mjs"
+    "trials:experiment": "node scripts/experiment.mjs",
+    "audit:keyboard": "node scripts/keyboard-experiment.mjs"
   },
   "files": [
     "bin",

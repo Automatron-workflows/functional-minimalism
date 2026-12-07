@@ -1,8 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import {validateContract,auditRestraint,reduceSurface} from '../src/core.mjs';
-import {trialRequest,trialSeeds,trialModes,decodePlan,products,subtractPlan} from '../src/experiment.mjs';
+import {compositionScope,validateContract,auditRestraint,reduceSurface} from '../src/core.mjs';
+import {scopedRequest,trialRequest,trialSeeds,trialModes,decodePlan,products,subtractPlan} from '../src/experiment.mjs';
 import {productHTML,experimentRuns} from '../src/product-views.mjs';
 
 const read=path=>JSON.parse(readFileSync(path,'utf8'));
@@ -77,4 +77,38 @@ test('an optional summary can make a smaller earlier region redundant',()=>{
   {kind:'optional',id:'choice',serves:['date','cost']}
  ],['date','cost']);
  assert.deepEqual(result.keep,['choice']);
+});
+
+test('the provider cannot send back withheld fields or invent a layout decision',()=>{
+ const original={size:['small','large'],intro:['show','omit']};
+ const scope=compositionScope(original,{intro:['omit']});
+ assert.deepEqual(scope.fields,{size:['small','large']});
+ original.size.push('huge');
+ assert.deepEqual(scope.bind('{"size":"large"}'),{size:'large',intro:'omit'});
+ for(const raw of ['{}','null','{"size":"huge"}','{"size":"small","intro":"omit"}','{"size":"small","intro":"show"}']){
+  assert.throws(()=>scope.bind(raw));
+ }
+ assert.throws(()=>compositionScope(original,{madeup:['a']}));
+ assert.throws(()=>compositionScope(original,{size:[]}));
+ assert.throws(()=>compositionScope(original,{size:['injected']}));
+});
+
+test('all 27 independent scoped outputs bind to essentials without post-generation edits',()=>{
+ assert.equal(records.scoped.length,27);
+ for(const product of Object.keys(products)){
+  for(const mode of [...trialModes,'scoped']){
+   const {user,system}=mode==='scoped'?scopedRequest(product):trialRequest(product,mode);
+   assert.deepEqual(records.prompts.find(p=>p.product===product&&p.mode===mode),{product,mode,user,system});
+  }
+  for(const seed of trialSeeds)for(const model of records.models){
+   const matches=records.scoped.filter(r=>r.product===product&&r.model===model.id&&r.seed===seed);
+   assert.equal(matches.length,1);
+   const [r]=matches;
+   assert.equal(r.mode,'scoped');
+   assert.equal(r.finish,'stop');
+   const layout=decodePlan(r.mode,r.raw);
+   assert.equal(Object.keys(JSON.parse(r.raw)).length,7);
+   assert.deepEqual(subtractPlan(JSON.stringify(layout)).edits,[]);
+  }
+ }
 });

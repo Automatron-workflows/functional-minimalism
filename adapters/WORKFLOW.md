@@ -4,6 +4,10 @@ Apply this workflow to UI work. Keep planning and implementation commentary out 
 
 Use functional minimalism: reduce interpretation and repeated explanation while preserving the information needed to act. Read `references/functional-minimalism.md` for the Dieter Rams reference and practical review criteria.
 
+Judge the rendered composition at thumbnail size, then at the narrowest supported width. Can you point to the object first and the action next? Compare their scale, grouping and negative space against the approved reference. Keep a strong solution. When exploring alternatives, hold facts and behavior fixed and try a different relationship between object and action. A new tint alone is the same layout. Reject any variant that makes the task harder. Never combine all the alternatives into one screen.
+
+Use external portfolios such as Dribbble or Awwwards only when project permissions allow. Record the source and the principle privately. Keep assets, copy and identity within the project’s rights and approved design system.
+
 Read the adjacent `DESIGN_RULES.md` when installed in `.design-harness/`; in the harness source, read the root `DESIGN_RULES.md`. It contains Matthias's accepted visual-first guidance. For explanatory demos, also read `references/hardwire.md`. Keep Hardwire's exact colors, layout, and pacing scoped to that reference.
 
 1. Treat `START_HERE.md` as a snapshot. If it differs from the current contract or accepted decisions, use the current sources and flag the discrepancy. Read the pinned pack and the screen's contract. Reuse actual components and semantic tokens. If a project already has a design system, capture that system rather than importing the reference aesthetic.

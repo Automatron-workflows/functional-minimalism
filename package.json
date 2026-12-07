@@ -34,7 +34,9 @@
     "benchmark:lab": "node scripts/benchmark-lab.mjs",
     "package:source": "node scripts/package.mjs",
     "measure:context": "node scripts/measure-context.mjs",
-    "audit:experiment": "node scripts/audit-experiment.mjs",
+    "audit:experiment": "node scripts/audit-experiment.mjs && node scripts/audit-experiment.mjs --pairs",
+    "trials:paired": "node scripts/paired-trials.mjs",
+    "trials:directions": "node scripts/explore.mjs",
     "trials:experiment": "node scripts/experiment.mjs",
     "audit:keyboard": "node scripts/keyboard-experiment.mjs"
   },

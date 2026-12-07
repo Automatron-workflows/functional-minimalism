@@ -1,12 +1,10 @@
 # Prompt lab
 
-The lab opens on the Still chair. **Shop**, **Stay** and **Timer** compare a standard draft with a free composition limited to task essentials. **Free composition** opens the run and layout choices. **Blind test** saves ratings locally. Open the information button for the independent authored reference. See the [trial design and results](SUBTRACTION.md).
-
-Choose Journal, Lighting, Tasks or Invoice to compare three local models in four systems. **Before** shows the recorded HTML with scripts and external resources blocked. **After** renders the model’s choice of components with application-owned content and interactions. **Reference** shows a separately selected composition using the same system. The invoice also includes a freeform **HTML pass**. See the [product audit](PRODUCT-STUDIES.md) for retries and [invoice audit](MODEL-AUDIT.md) for the earlier work.
+The lab opens on the Still chair. Switch **Before** and **After** to see recordings with and without harness instructions. Choose **Run 1** for another seed or for **Prompt only** on Shop, Stay and Timer. Their default **Art direction** also restricts the available layouts. The other products always use **Prompt only**. Open the information button for the actual prompts, raw replies, reference and earlier studies. **Blind test** saves ratings locally. See [the matched comparison](PAIRED.md).
 
 Use `?product=light&layout=all` to see the three lighting designs. Valid product IDs are `shop`, `stay`, `timer`, `journal`, `light`, `tasks` and `invoice`. Existing invoice bookmarks still work. **About** links to the workshop, gallery and November archive (`?series=archive`). Select a card or **Full size** to open the viewer. Escape returns focus.
 
-**Try it** starts with the current example. Shop, Stay and Timer request two independent JSON compositions. The second uses the seven approved layout choices. Responses with extra fields are rejected. Older presets request a draft followed by a layout choice. Edited prompts produce static previews with a structural check for redundant controls and copy. They use task-neutral guidance and a freeform revision of the sanitized draft. The optional hosted provider path reports invalid replies and does not run the local MLX retries. Cancel keeps completed pairs.
+**Try it** sends the selected task twice independently. The current presets use the same layout vocabulary on both sides and add the harness instructions to the second prompt. Live calls do not enforce the recorded seeds or exclude past layouts. Edited prompts request standalone HTML twice and check the guided preview for redundant controls and copy. The earlier studies retain their own protocols. Invalid replies fail individually. Cancel keeps completed pairs.
 
 ## Approved gallery
 

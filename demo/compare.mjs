@@ -1,3 +1,5 @@
+import {matchedRequest} from '../src/directions.mjs';
+import {pairedRuns,renderPair} from '../src/pairs.mjs';
 import {designSignals} from '../src/browser.mjs';
 import {products,trialRequest,trialSeeds,scopedRequest} from '../src/experiment.mjs';
 import {experimentRuns,mountProduct,productHTML} from '../src/product-views.mjs';
@@ -5,8 +7,8 @@ import {setupPreference} from './preferences.mjs';
 import {studies,studyDraft,studySelection} from '../src/studies.mjs';
 import {renderStudy,recordedStudy} from '../src/study-views.mjs';
 import {buildCompositionMessages,renderAtelier,materializeTrials} from '../src/atelier.mjs';
-import {presetContext,PROVIDERS,buildBaselineMessages,buildHarnessMessages,extractHTML,sanitizeHTML,requestProvider,listProviderModels} from '../src/lab.mjs?v=2026-12-05-2';
-import {reviewSignals,designProcess,composeBrief,validatePack,validateContract} from '../src/core.mjs?v=2026-12-05-2';
+import {presetContext,PROVIDERS,buildBaselineMessages,extractHTML,sanitizeHTML,requestProvider,listProviderModels} from '../src/lab.mjs?v=2026-12-05-2';
+import {reviewSignals,designProcess,reductionRule,visualJudgment,composeBrief,validatePack,validateContract} from '../src/core.mjs?v=2026-12-05-2';
 
 const $=(selector,root=document)=>root.querySelector(selector);
 const $$=(selector,root=document)=>[...root.querySelectorAll(selector)];
@@ -37,6 +39,17 @@ async function fetchJSON(url){const response=await fetch(url,{cache:'no-store'})
 async function loadRecordings(playground){
  const archive=params.get('series')==='archive'||params.get('view')==='reviewed'||['beam-free','claude-haiku-5-5','longcat-2.5-free','qwen3.8-flash'].includes(selected);
  if(!archive){
+  if(!previous){
+   const [records,asset,resources]=await Promise.all([globalThis.__labData?.pairs??fetchJSON('./pairs.json'),
+    Object.hasOwn(products,product)?photo(product):'',playground]);
+   const item=resources?.presets.presets[0];
+   const context={asset,prompt:item?.prompt,reference:item?.referenceHTML,fixture:resources?.fixtures[item?.id]};
+   if(product==='invoice'&&!item){
+    const [preset,fixture,reference]=await Promise.all([fetchJSON('./presets.json'),fetchJSON('./fixtures/invoice.json'),fetch('./fixtures/atelier.html')]);
+    Object.assign(context,{prompt:preset.presets[0].prompt,fixture,reference:await reference.text()});
+   }
+   return pairedRuns(product,records,seed,comparison,context);
+  }
   if(Object.hasOwn(products,product)){
    const [records,asset]=await Promise.all([globalThis.__labData?.experiment??fetchJSON('./experiment.json'),photo(product)]);
    return experimentRuns(product,records,seed,composition,asset);
@@ -128,6 +141,8 @@ const params=new URLSearchParams(location.search);
 // Old invoice bookmarks (including the reference) keep their original target.
 const product=Object.hasOwn(products,params.get('product'))||Object.hasOwn(studies,params.get('product'))?params.get('product'):params.has('product')?'invoice':(['view','model','series','layout'].some(key=>params.has(key))?'invoice':'shop');
 const seed=trialSeeds.find(n=>n===Number(params.get('seed')))??trialSeeds[0];
+const previous=params.get('series')==='previous'||['free','scoped','controlled','original'].includes(params.get('mode'))||params.get('view')==='html';
+const comparison=params.get('mode')==='prompt'?'prompt':'explore';
 const composition=['free','original','controlled'].includes(params.get('mode'))?params.get('mode'):'scoped';
 const modeNames={scoped:'Free composition',free:'After subtraction',original:'Guided draft',controlled:'Controlled layout'};
 async function photo(id){
@@ -142,6 +157,49 @@ async function photo(id){
   reader.onerror=reject;
   reader.readAsDataURL(blob.slice(0,blob.size,'image/webp'));
  });
+}
+function initPairs(){
+ const mode=$('#composition'),trial=$('#trial');
+ const explore=Object.hasOwn(products,product);
+ mode.replaceChildren(new Option('Prompt only','prompt'));
+ if(explore)mode.prepend(new Option('Art direction','explore'));
+ mode.value=explore?comparison:'prompt';
+ mode.closest('label').hidden=!explore;
+ trial.value=String(seed);
+ function describe(){
+  $('#reductions').textContent=mode.value==='explore'?'The harness limits layouts to this product’s shortlist and skips earlier choices.':'Only the design instructions change.';
+ }
+ $('#settings').addEventListener('click',describe);mode.onchange=describe;
+ $('#trial-settings').onsubmit=event=>{
+  event.preventDefault();
+  const u=new URL(location.href);
+  u.search=new URLSearchParams({product,model:selected,view:'after',mode:mode.value,seed:trial.value});
+  location.assign(u.href);
+ };
+ setupPreference(()=>{
+  const r=activeRun();
+  return {product,model:r.model.id,seed:r.seed,mode:r.mode,standard:r.conditions.before.html,free:r.conditions.after.html};
+ });
+ const about=$('#about');
+ $('#study-title').firstChild.textContent=data.study.brand+' ';
+ $('#study iframe').title=data.study.brand+' authored reference';
+ $('#experiment-links').hidden=false;
+ $('#experiment-links').append($('#reference'));
+ $('#about-title').textContent='Model comparison';
+ $('#about p').textContent='Both runs use the same model, seed, task and components. The model chooses the layout. The app supplies the content, artwork and controls.';
+ $('#about .key').innerHTML='<dt>Before</dt><dd>No harness instructions</dd><dt>After</dt><dd></dd>';
+ const detail=document.createElement('details'),summary=document.createElement('summary'),pre=document.createElement('pre');
+ summary.textContent='Prompts and raw replies';detail.className='evidence';detail.append(summary,pre);
+ $('#experiment-links').before(detail);
+ $('[data-open="about"]').addEventListener('click',()=>{
+  const r=activeRun(),{before,after}=r.conditions;
+  $('dd:last-child',about).textContent=r.mode==='explore'?'Design rules and a list of unused layouts approved for this product':'Design rules only';
+  $('#about .key + p').textContent=r.model.label+' · Seed '+seed+' · MLX · '+fmtDate(r.createdAt)+(r.same?' · Identical result':'');
+  detail.open=false;
+  pre.textContent=['Before',before.system,before.user,before.raw,'After',after.system,after.user,after.raw].join('\n\n');
+ });
+ const earlier=document.createElement('a');earlier.href='?series=previous&product='+product;earlier.textContent='Earlier studies';
+ $('#series').before(earlier);
 }
 function initExperiment(){
  const mode=$('#composition'),trial=$('#trial');
@@ -186,7 +244,9 @@ function productLinks(){
   const target=new URL(link.href).searchParams.get('product');
   if(target===product)link.setAttribute('aria-current','page');
   const query=new URLSearchParams({product:target,model:selected,view:state.side==='before'?'before':'after'});
-  if(Object.hasOwn(products,target)){query.set('seed',seed);query.set('mode',composition);}
+  query.set('seed',seed);
+  if(data.paired)query.set('mode',comparison);
+  else if(data.local){query.set('series','previous');if(Object.hasOwn(products,target))query.set('mode',composition);}
   if(all)query.set('layout','all');
   link.href='?'+query;
  }
@@ -213,7 +273,7 @@ function renderStage(){
  overview.textContent=data.runs.length===4?'All four models':data.runs.length===3?'All three models':'All models';
  grid.classList.toggle('local-grid',!!data.local&&!live);
  $('#settings').hidden=$('#blind').hidden=!data.experiment||stage.hidden;
- $('#settings').textContent=modeNames[composition];
+ $('#settings').textContent=data.paired?'Run '+(trialSeeds.indexOf(seed)+1)+(activeRun()?.same?' · Same':''):modeNames[composition];
  for(const child of stage.children)child.contentDocument?.dispatchEvent(new Event('productvisibility'));
  if(!live){
   let note=RECORDED_NOTE;
@@ -224,6 +284,7 @@ function renderStage(){
    note='7 Dec 2026 · MLX · '+source;
   }
   if(data.experiment)note=data.study.brand+' · Run '+(trialSeeds.indexOf(seed)+1);
+  if(data.paired)note=data.study.brand+' · '+(state.side==='before'?'Without harness':activeRun()?.mode==='explore'?'With art direction':'With design rules');
   setProvenance(note);
  }
  $('[data-all-side="after"]').title=(!live&&data.local)?'Model composition with '+(data.study?.brand??'Atelier')+' components':'Harness output';
@@ -362,7 +423,7 @@ function liveCard(target){
  view.addEventListener('click',()=>{
   const result=state.results.get(target.id);
   if(!result)return;
-  const run={live:true,interactive:result.interactive,composed:result.composed,brand:result.brand,createdAt:result.createdAt,conditions:{before:{html:result.beforeHTML},after:{html:result.afterHTML}}};
+  const run={live:true,paired:result.paired,interactive:result.interactive,composed:result.composed,brand:result.brand,createdAt:result.createdAt,conditions:{before:{html:result.beforeHTML},after:{html:result.afterHTML}}};
   openViewer({run,model:{label:target.label??target.id}});
  });
  const status=document.createElement('p');status.className='card-status';status.textContent='Queued';
@@ -423,7 +484,7 @@ function renderViewer(){
  if(!state.viewer)return;
  const {run,model}=state.viewer,side=state.side,condition=conditionFor(run,side);
  viewerTitle.textContent=model.label;
- const name={before:run.incomplete?'Incomplete draft':'First draft',after:run.composed?(run.brand??'Atelier')+' components':'Static preview',reviewed:'Reviewed',html:'HTML pass'}[side];
+ const name=run.paired?(side==='before'?'Without harness':'With harness'):{before:run.incomplete?'Incomplete draft':'First draft',after:run.composed?(run.brand??'Atelier')+' components':'Static preview',reviewed:'Reviewed',html:'HTML pass'}[side];
  viewerMeta.textContent=`${run.live?'Live · ':''}${name} · ${fmtDate(side==='reviewed'?run.review.reviewedAt:run.createdAt)}`;
  const note=$('.viewer-note');
  note.hidden=!!run.live||!!run.composed;
@@ -431,7 +492,7 @@ function renderViewer(){
  viewerFrame.title=`${model.label} ${name}`;
  if(viewerFrame.srcdoc!==condition.html){
   // Only the renderer's own markup can participate in parent keyboard handling.
-  viewerFrame.setAttribute('sandbox',run.interactive||run.composed&&side==='after'?'allow-same-origin':'');
+  viewerFrame.setAttribute('sandbox',run.interactive||run.paired||run.composed&&side==='after'?'allow-same-origin':'');
   viewerFrame.srcdoc=condition.html;
  }
 }
@@ -446,9 +507,9 @@ function briefFor(promptText){
  }
  return genericBrief();
 }
-function guidanceFor(promptText){
- const item=preset();
- return item&&promptText.trim()===item.prompt.trim()?item.guidance??[]:[];
+function guidedHTML(request){
+ const base=buildBaselineMessages(request);
+ return {...base,system:[base.system,reductionRule,designProcess,visualJudgment].join('\n')};
 }
 function requestForPrompt(promptText){
  const item=preset(),fixture=data?.fixtures?.[item?.id];
@@ -513,7 +574,7 @@ async function runComparison(){
  state.results=new Map();state.targets=targets;
  renderLiveCards(targets);
  setBusy(true);
- runStatus.textContent=`Generating ${targets.length} designs. Each model drafts the screen, then applies the same harness.`;
+ runStatus.textContent=`Generating ${targets.length} designs. Comparing runs with and without design guidance.`;
  const controller=new AbortController();state.abort=controller;
  try{
   let completed=0;
@@ -534,30 +595,33 @@ async function runComparison(){
       :requestProvider(connection.provider,{key:connection.key,model:target.id,messages,maxTokens,temperature:0.3,reasoningEffort,signal:local.signal});
     try{
      const exact=data.study&&promptText===data.study.prompt;
-     const experiment=exact&&data.experiment;
+     const paired=exact&&data.paired;
+     const experiment=exact&&data.experiment&&!paired;
+     const matched=side=>{const {system,user}=matchedRequest(product,seed,side,data.context.prompt);return {system,user};};
+     const pairedHTML=text=>{
+      try{return renderPair(product,text.trim().replace(/^```(?:json)?\s*|\s*```$/gi,''),data.context);}
+      catch{throw new Error('Invalid layout response');}
+     };
      const messages=mode=>{const {system,user}=mode==='scoped'?scopedRequest(product):trialRequest(product,mode);return {system,user};};
      function draw(mode,raw){
       try{return productHTML(product,mode,raw.trim().replace(/^```(?:json)?\s*|\s*```$/gi,''),data.asset);}
       catch{throw new Error('Invalid layout response');}
      }
-     const baseline=await call(experiment?messages('standard'):exact?studyDraft(data.study):buildBaselineMessages(request));
-     const beforeHTML=experiment?draw('standard',baseline.text):sanitizeHTML(extractHTML(baseline.text));
+     const baseline=await call(paired?matched('before'):experiment?messages('standard'):exact?studyDraft(data.study):buildBaselineMessages(request));
+     const beforeHTML=paired?pairedHTML(baseline.text):experiment?draw('standard',baseline.text):sanitizeHTML(extractHTML(baseline.text));
      markLiveCard(target,'Harness');
      const context=presetContext(promptText,preset(),data.gallery);
-     const composed=!!(exact||context.preset?.referenceHTML);
-     const harness=await call(experiment?messages('scoped'):exact?studySelection(data.study,baseline.text):composed?buildCompositionMessages(promptText,baseline.text):buildHarnessMessages({
-      prompt:request,beforeHTML,
-      brief:briefFor(promptText),guidance:guidanceFor(promptText),...context
-     }));
+     const composed=!!(exact||!data.paired&&context.preset?.referenceHTML);
+     const harness=await call(paired?matched('after'):experiment?messages('scoped'):exact?studySelection(data.study,baseline.text):composed?buildCompositionMessages(promptText,baseline.text):guidedHTML(request));
      let afterHTML;
      try{
-      afterHTML=experiment?draw('scoped',harness.text):exact?renderStudy(product,harness.text):composed?renderAtelier(harness.text,data.fixtures[context.preset.id],context.preset.referenceHTML):sanitizeHTML(extractHTML(harness.text));
+      afterHTML=paired?pairedHTML(harness.text):experiment?draw('scoped',harness.text):exact?renderStudy(product,harness.text):composed?renderAtelier(harness.text,data.fixtures[context.preset.id],context.preset.referenceHTML):sanitizeHTML(extractHTML(harness.text));
      }catch{throw new Error('Invalid layout response');}
      if(!composed){
       const defects=previewDefects(afterHTML,promptText);
       if(defects.length)throw new Error('Review: '+defects[0].code);
      }
-     const result={target,interactive:!!experiment,beforeHTML,afterHTML,composed,brand:exact?data.study.brand:undefined,createdAt:new Date().toISOString()};
+     const result={target,paired:!!paired,interactive:!!experiment||!!paired&&Object.hasOwn(products,product),beforeHTML,afterHTML,composed,brand:exact?data.study.brand:undefined,createdAt:new Date().toISOString()};
      state.results.set(target.id,result);
      updateLiveCard(target,result);
      completed+=1;
@@ -674,7 +738,7 @@ async function runSelfTest(){
   const viewBefore=document.querySelector('[data-viewer-side="before"]'),viewAfter=document.querySelector('[data-viewer-side="after"]');
   if(viewBefore&&viewAfter){
    viewBefore.click();
-   check('viewer switch stays in sync',/First draft/.test(viewerMeta.textContent)&&cards.every(card=>card.dataset.side==='before'));
+   check('viewer switch stays in sync',/First draft|Without harness/.test(viewerMeta.textContent)&&cards.every(card=>card.dataset.side==='before'));
    viewAfter.click();
   }
   viewer.querySelector('[data-close]').click();
@@ -754,7 +818,7 @@ async function boot(){
   $('#about .key').innerHTML='<dt>Before</dt><dd>First draft</dd><dt>HTML pass</dt><dd>The model rewrites the page freely.</dd><dt>After</dt><dd>The model selects a layout. Atelier renders the components and invoice data.</dd><dt>Reference</dt><dd>The authored design study</dd>';
   $('#about .key + p').textContent='One 4-bit MLX run per model on 5 December 2026. Generated HTML is sandboxed.';
  }
- if(data.experiment){
+ if(data.paired){initPairs();}else if(data.experiment){
   initExperiment();
   $('#study-title').firstChild.textContent=data.study.brand+' ';
   $('#study iframe').title=data.study.brand+' authored reference';
@@ -778,6 +842,12 @@ async function boot(){
   ].filter(Boolean).join(' ');
   $('#study-title').firstChild.textContent=data.study.brand+' ';
   $('#study iframe').title=data.study.brand+' reference';
+ }
+ if(!data.paired){
+  $('#about-title').textContent='Earlier study';
+  $('#about p').prepend('These drafts and revisions use different instructions or formats. ');
+  $('[data-all-side="before"]').textContent='Draft';
+  $('[data-all-side="after"]').textContent='Revision';
  }
  const switchSeries=$('#series');
  switchSeries.textContent=data.local?'November archive':'Latest runs';

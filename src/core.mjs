@@ -229,6 +229,8 @@ export const designProcess=[
   'Express this brand through its type, density, imagery and motion. Check the narrowest layout with real values. The object, action and outcome should be clear without introductory copy.'
 ].join(' ');
 
+export const visualJudgment='Judge the silhouette at a glance. Choose a relationship between the object and the action that expresses this specific product. Check the narrow view. Use the fewest competing edges that preserve the grouping.';
+
 export const reductionRule='Start with the smallest usable version. Keep the brief private. Begin with the object, the facts needed to decide and the direct action. Default every extra to absent. Add it only if its removal breaks the task, understanding, access, recovery or a specific approved brand requirement. Give each purpose one home. Subtract repeated copy and its wrapper. Preserve meaningful content, labels, units, consequences and state. Stop once the task works.';
 
 function designContext(pack,contract){
@@ -247,7 +249,7 @@ function designContext(pack,contract){
     ...(contract.restraint?.instances?['One control per exact action ID. Repeated controls require the listed names or a unique data-item-id per row. Mark the primary control itself. Exceptions by state: '+JSON.stringify(contract.restraint.instances)]:[]),
     ...(contract.restraint?['Strict review. Mark the main object data-object. Bind every visible control via data-action or data-control. Bind metrics to approved data-fact or data-essential IDs. Required action IDs per state (* is a row ID): '+JSON.stringify(contract.restraint.actions)+'. No extra actions, navigation, nested frames or introductory copy.'+(contract.restraint.reason?' Approved exceptions: '+JSON.stringify(contract.restraint):'')]:[]),
     ...(pack.choices?['Use only these layout options. Bind values and controls in the application. '+JSON.stringify(pack.choices)]:[]),
-    designProcess,
+    designProcess,visualJudgment,
     ...(contract.information??[]).map(i=>`${i.priority} ${i.id} (${i.placement}): ${i.purpose}${i.repeat?' (repeat when useful)':''}`),
     ...(references.length?[`Check local references for approval: ${references.join(', ')}`]:[]),
     `Use ${pack.id} tokens from the pinned pack. ${names.map(key=>key+'='+resolved[key]).join(', ')}`
@@ -616,4 +618,11 @@ export function compositionScope(fields,allowed){
   return {...reply,...Object.fromEntries(fixed)};
  }
  return {fields:options,bind};
+}
+
+// Explore the project's own composition families without adding features.
+// Never recycle a direction when the approved set has been exhausted.
+export function remainingDirections(approved,used=[]){
+ invariant(strings(approved)&&unique(approved)&&approved.length&&strings(used)&&unique(used)&&used.every(id=>approved.includes(id)),'Invalid art direction history');
+ return approved.filter(id=>!used.includes(id));
 }

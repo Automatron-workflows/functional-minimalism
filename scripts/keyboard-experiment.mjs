@@ -5,7 +5,10 @@ import assert from 'node:assert/strict';
 import {productHTML,productReference,productData,mountProduct} from '../src/product-views.mjs';
 const {chromium}=createRequire(import.meta.url)(process.env.PLAYWRIGHT_PATH||'playwright');
 const {runs,scoped}=JSON.parse(await readFile('demo/experiment.json','utf8'));
-const samples=[...runs,...scoped,...runs.filter(r=>r.mode==='free').map(r=>({...r,mode:'original'})),
+const paired=process.argv.includes('--pairs');
+const records=paired?JSON.parse(await readFile('demo/pairs.json','utf8')):null;
+const samples=paired?[...records.runs,...records.explore].filter(r=>Object.hasOwn(productData,r.product))
+ .map(({product,raw,seed,model,mode})=>({product,raw,seed,model,condition:mode,mode:'paired'})):[...runs,...scoped,...runs.filter(r=>r.mode==='free').map(r=>({...r,mode:'original'})),
  ...Object.keys(productData).map(product=>({product,mode:'reference'}))];
 const photos={};
 for(const [id,file] of [['shop','alder'],['stay','havn']])photos[id]='data:image/webp;base64,'+(await readFile('demo/assets/'+file+'.webp')).toString('base64');
@@ -18,9 +21,9 @@ try{
  const press=key=>page.keyboard.press(key);
  for(const width of [320,390,760,761,1024,1440]){
   await page.setViewportSize({width,height:width===320?430:width===390?560:width===1440?760:610});
-  for(const {product,raw,mode,seed,model} of samples){
+  for(const {product,raw,mode,seed,model,condition} of samples){
    const html=mode==='reference'?productReference(product,photos[product]):productHTML(product,mode,raw,photos[product]);
-   const result={product,mode,model,seed,width};
+   const result={product,mode,model,seed,width,condition};
    try{
     await page.evaluate(html=>new Promise(resolve=>{
      const f=document.querySelector('iframe');
@@ -58,7 +61,7 @@ try{
 }finally{
  await browser.close();
  await mkdir('artifacts',{recursive:true});
- await writeFile('artifacts/keyboard.json',JSON.stringify(report,null,2)+'\n');
+ await writeFile(paired?'artifacts/paired-keyboard.json':'artifacts/keyboard.json',JSON.stringify(report,null,2)+'\n');
 }
 const failures=report.filter(r=>r.error);
 if(failures.length){console.table(failures.slice(0,3));process.exitCode=1;}

@@ -1,3 +1,4 @@
+import {artDirection,directionCSS} from './directions.mjs';
 import {products,decodePlan,subtractPlan,trialModes} from './experiment.mjs';
 
 export const productData={
@@ -98,8 +99,8 @@ button:disabled{opacity:.4;cursor:default}
 `;
 
 export function productHTML(id,mode,raw,asset=''){
- if(!Object.hasOwn(productData,id)||![...trialModes,'original','scoped'].includes(mode))throw Error('Unknown product or mode');
- const plan=mode==='free'?subtractPlan(raw).plan:decodePlan(mode,raw);
+ if(!Object.hasOwn(productData,id)||![...trialModes,'original','scoped','paired'].includes(mode))throw Error('Unknown product or mode');
+ const plan=mode==='paired'?artDirection(id,raw):mode==='free'?subtractPlan(raw).plan:decodePlan(mode,raw);
  const p=products[id],d=productData[id],timer=id==='timer';
  if(!timer&&!/^data:image\/webp;base64,[a-zA-Z0-9+/=]+$/.test(asset))throw Error('Missing product photography');
  const figure=timer?'<div class="dial"><i></i><output aria-live="off">05:00</output><small>min : sec</small></div>':`<img src="${asset}" alt="${d.alt}">`;
@@ -111,8 +112,8 @@ export function productHTML(id,mode,raw,asset=''){
  };
  const body=plan.order.split(' ').map(k=>(k==='options'&&plan.subtitle==='show'?`<p>${p.repeat}</p>`:'')+parts[k]).join('');
  const scale={small:'3.7vw',medium:'4.4vw',large:'5.2vw'}[plan.size];
- return `<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${d.name}</title><style>${productCSS}</style><body class="${id}">
- <main class="${plan.position} ${plan.align} ${plan.border} ${plan.emphasis}" style="--gap:${plan.gap}px;--share:${plan.share}%;--scale:${scale}">
+ return `<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${d.name}</title><style>${productCSS}${mode==='paired'?directionCSS:''}</style><body class="${id}">
+ <main class="${plan.className?'directed '+plan.className+' ':''}${plan.position} ${plan.align} ${plan.border} ${plan.emphasis}" style="--gap:${plan.gap}px;--share:${plan.share}%;--scale:${scale}">
  <figure${id==='shop'?` style="--photo:url('${asset}')"`:''}>${id==='shop'?'<div class="fill"></div>':''}${figure}</figure><article><section>
  ${plan.heading==='show'?`<h2>${p.title}</h2>`:''}${body}
  ${plan.instructions==='show'?`<p>${p.guide}</p>`:''}

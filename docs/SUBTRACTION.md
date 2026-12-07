@@ -1,6 +1,6 @@
 # What did the model add?
 
-Open the [demo](https://automatron-workflows.github.io/functional-minimalism/demo/) and switch between Before and After. The default After lets the model arrange the essentials. Open **Free composition** to change the recording or compare other approaches. The information button opens an independent authored reference.
+Open the [earlier demo](https://automatron-workflows.github.io/functional-minimalism/demo/?series=previous&product=shop) and switch between Draft and Revision. The default revision lets the model arrange the essentials. Open **Free composition** to change the recording or compare other approaches. The information button opens an independent authored reference.
 
 ## 7 December 2026 · paired rerun
 

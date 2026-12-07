@@ -728,3 +728,9 @@ dialog.viewer[open] {
  #rating .apply { min-height:44px }
  #preference .viewer-head { padding:5px 12px }
 }
+.evidence{margin:16px 0;color:var(--muted);font-size:14px}
+.evidence summary{cursor:pointer;color:var(--ink);padding:12px 0}
+.evidence pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:12px;line-height:1.6;max-height:36vh;overflow:auto}
+@media(max-width:840px){
+ #criteria:not([hidden]){display:grid;grid-template-columns:1fr 1fr;gap:8px 16px}
+}

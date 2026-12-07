@@ -40,8 +40,16 @@ class Composition:
         return mask
 
 
+used = {}
 with open(sys.argv[2], 'x') as out:
     for job in jobs:
+        key = job.get('excludePrevious')
+        if key:
+            history = used.setdefault(job['product'], [])
+            job['fields'][key] = [v for v in job['fields'][key] if v not in history]
+            if not job['fields'][key]:
+                raise ValueError('All directions already used')
+            job['user'] += '\n' + json.dumps(job['fields'], separators=(',', ':'))
         mx.random.seed(job['seed'])
         messages = [{'role': role, 'content': job[role]} for role in ('system', 'user')]
         tokens = tokenizer.apply_chat_template(messages, tokenize=True,
@@ -50,7 +58,12 @@ with open(sys.argv[2], 'x') as out:
             sampler=make_sampler(temp=0.75),
             logits_processors=[Composition(job['fields'])]))
         raw = ''.join(part.text for part in response)
-        print(json.dumps(dict(raw=raw, finish=response[-1].finish_reason)), file=out, flush=True)
+        reply = dict(raw=raw, finish=response[-1].finish_reason)
+        if key:
+            reply['user'] = job['user']
+        print(json.dumps(reply), file=out, flush=True)
+        if key:
+            history.append(json.loads(raw)[key])
         print(folder.name, job['product'], job['seed'], job['mode'], raw, flush=True)
         if response[-1].finish_reason != 'stop':
             sys.exit('Incomplete output preserved in trial log')

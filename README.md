@@ -4,6 +4,8 @@
 
 Functional Minimalism gives coding agents a portable screen brief, the project’s own design system and a way to check the rendered result.
 
+New setups include [rendered review](docs/RENDERED-REVIEW.md). Each state declares which controls belong. Unresolved designs stay out of the delivery result.
+
 ## Why
 
 A person should be able to recognize the object, action and outcome without reading an introduction. The harness asks an agent to establish that hierarchy before adding words or features.
@@ -154,6 +156,6 @@ Checks cover missing essential information, unnamed/clipped controls, overflow, 
 
 `check --css path.css` is lexical CSS analysis, not a full parser. Source checks validate paths and recognizable exports, not actual runtime component identity. DOM accessible names use a heuristic, not the full accessible-name algorithm. Caller-supplied evidence is not authenticated. These checks do not certify accessibility, aesthetics or usability.
 
-Pack drift requires review and explicit `pin`. Memory is inspectable JSON, not model training. There is no autonomous repair engine or cross-model study.
+Pack drift requires review and explicit `pin`. Memory is inspectable JSON, not model training. Optional host callbacks can request up to three repairs. See the [cross-model trials](docs/SUBTRACTION.md).
 
 Read [workflow](adapters/WORKFLOW.md), [rules](DESIGN_RULES.md), [brand](docs/BRAND.md), [audit](docs/AUDIT-v0.3.md), [commands](docs/CLI.txt), [status](docs/STATUS.md) and [Hardwire reference](references/hardwire.md). The legacy `design-harness.mjs` entry point remains compatible. MIT license.

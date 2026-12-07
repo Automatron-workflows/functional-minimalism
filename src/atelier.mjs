@@ -1,4 +1,4 @@
-import {parseLayoutChoices} from './core.mjs';
+import {reductionRule,parseLayoutChoices} from './core.mjs';
 // The local invoice experiment. The model chooses a composition. The pack
 // supplies all values, typography and controls, including the recovery path.
 import {contentOnlyHTML,sanitizeHTML} from './lab.mjs';
@@ -16,6 +16,7 @@ export function buildCompositionMessages(prompt,draft){
     key+' = '+Object.entries(values).map(([value,description])=>value+' ('+description+')').join(' or '));
   return {
     system:[
+      reductionRule,
       'Act as a product designer. Compose an invoice using the Atelier component system.',
       'Choose the clearest layout for the person’s task. Keep the amount, due date and accounts near one review action. Avoid repeating the heading. The renderer supplies the complete document and real controls.',
       'Return only a JSON object. Choose one exact value for each key below. No prose, markup or nested objects.',

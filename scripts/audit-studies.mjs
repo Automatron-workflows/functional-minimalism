@@ -5,8 +5,8 @@ import {mkdtemp,readFile,writeFile,rm,mkdir} from 'node:fs/promises';
 import {tmpdir} from 'node:os';
 import path from 'node:path';
 import {pathToFileURL} from 'node:url';
-import {collectSnapshot} from '../src/browser.mjs';
-import {auditRestraint,layoutCandidates} from '../src/core.mjs';
+import {designSignals,collectSnapshot} from '../src/browser.mjs';
+import {reviewSignals,auditRestraint,layoutCandidates} from '../src/core.mjs';
 import {studies} from '../src/studies.mjs';
 import {renderStudy,recordedStudy} from '../src/study-views.mjs';
 
@@ -80,8 +80,8 @@ function inspect(collect){
    }
    check(!overflow()&&doc.body.innerText.replace(/\s+/g,' ').trim()===text,'restore');
   }
-  const {copy,sections}=collect(doc.body,{screen:product});
-  rows.push({product,side,model,width,failures,copy,sections});
+  const {copy,sections,signals}=collect(doc.body,{screen:product});
+  rows.push({product,side,model,width,failures,copy,sections,signals});
  }
  document.body.textContent=encodeURIComponent(JSON.stringify(rows));
 }
@@ -94,12 +94,12 @@ try{
    return `<iframe width="${width}" height="${width===320?470:620}" data-product="${product}" data-model="${model}" data-side="${side}" sandbox="allow-same-origin" srcdoc="${safe}"></iframe>`;
   });
   const file=path.join(folder,'audit.html');
-  await writeFile(file,`<!doctype html><meta charset="utf-8"><body>${frames.join('')}<script>window.onload=()=>{(${inspect.toString()})(${collectSnapshot.toString()})}</script>`);
+  await writeFile(file,`<!doctype html><meta charset="utf-8"><body>${frames.join('')}<script>${designSignals.toString()};window.onload=()=>{(${inspect.toString()})(${collectSnapshot.toString()})}</script>`);
   const {stdout}=await promisify(execFile)(chrome,['--headless=new','--disable-gpu','--no-first-run','--disable-background-networking','--hide-scrollbars',`--user-data-dir=${folder}/chrome`,'--virtual-time-budget=8000','--dump-dom',pathToFileURL(file).href],{timeout:90000,maxBuffer:10e6});
   const results=JSON.parse(decodeURIComponent(stdout.match(/<body>([^<]+)<\/body>/)?.[1]??''));
   if(results.length!==samples.length)throw Error('Incomplete evidence');
-  for(const {copy,sections,...row} of results){
-   row.failures.push(...auditRestraint({copy,sections}).map(f=>f.code));
+  for(const {copy,sections,signals,...row} of results){
+   row.failures.push(...new Set([...auditRestraint({copy,sections}),...reviewSignals(signals)].map(f=>f.code)));
    rows.push(row);
   }
  }

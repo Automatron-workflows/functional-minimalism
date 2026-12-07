@@ -1,3 +1,5 @@
+import {collectSnapshot,designSignals} from '../src/browser.mjs';
+import {reviewSignals} from '../src/core.mjs';
 // Replay the shipped HTML with networking and model scripts disabled.
 import {execFile} from 'node:child_process';
 import {promisify} from 'node:util';
@@ -53,7 +55,7 @@ function measure(){
     const action=controls[0],button=action?.getBoundingClientRect();
     const amount=doc.querySelector('.amount');
     const amountSize=amount?parseFloat(doc.defaultView.getComputedStyle(amount).fontSize):0;
-    return {amountOverflow:amount?amount.scrollWidth-amount.clientWidth:0,actionCount:controls.length,actionHeight:button?.height??0,amountSize,width:doc.documentElement.clientWidth,overflow:doc.documentElement.scrollWidth-frame.clientWidth,
+    return {signals:collectSnapshot(doc.body,{screen:'invoice'}).signals,amountOverflow:amount?amount.scrollWidth-amount.clientWidth:0,actionCount:controls.length,actionHeight:button?.height??0,amountSize,width:doc.documentElement.clientWidth,overflow:doc.documentElement.scrollWidth-frame.clientWidth,
       actionBottom:action?Math.round(action.getBoundingClientRect().bottom):null,text:doc.body.innerText};
   });
   document.body.replaceChildren();
@@ -67,16 +69,17 @@ try{
       return `<iframe width="${width}" height="${width===1280?800:844}" sandbox="allow-same-origin" srcdoc="${safe}"></iframe>`;
     });
     const file=path.join(folder,'check.html');
-    await writeFile(file,`<!doctype html><meta charset="utf-8"><body>${frames.join('')}<script>window.onload=${measure.toString()}</script>`);
+    await writeFile(file,`<!doctype html><meta charset="utf-8"><body>${frames.join('')}<script>${designSignals.toString()};${collectSnapshot.toString()};window.onload=${measure.toString()}</script>`);
     const {stdout}=await promisify(execFile)(chrome,['--headless=new','--disable-gpu','--no-first-run','--disable-background-networking','--hide-scrollbars',`--user-data-dir=${folder}/chrome`,'--virtual-time-budget=5000','--dump-dom',pathToFileURL(file).href],{timeout:60000,maxBuffer:5e6});
     const evidence=JSON.parse(decodeURIComponent(stdout.match(/<body>([^<]+)<\/body>/)?.[1]??''));
     if(evidence.length!==samples.length)throw new Error('Incomplete browser evidence');
-    evidence.forEach(({text,...metrics},i)=>{
+    evidence.forEach(({text,signals,...metrics},i)=>{
       if(metrics.width!==width||!text.trim())throw new Error('Missing viewport evidence');
       const {model,side}=samples[i];
       const data=side==='long'?long.fixture:fixture;
       const flat=text.replace(/\s+/g,' ');
       const findings=side==='long'?[data.due,data.total].filter((value,i)=>flat.split(value).length!==i+2):draftFindings(text,preset).map(f=>f.id+'='+f.count);
+      findings.push(...reviewSignals(signals).map(f=>f.code));
       rows.push({model,side,...metrics,findings:findings.join(', ')});
       if(['reference','composed','long'].includes(side)){
         const required=[data.supplier.name,data.supplier.email,data.customer.name,data.payFrom,data.destination,data.consequence,...data.lineItems.map(item=>item.description)];

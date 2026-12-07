@@ -96,6 +96,17 @@ export function validateContract(contract) {
     invariant(object(contract.essentialByState),'State information must be an object');
     for(const [state,ids] of Object.entries(contract.essentialByState))invariant(contract.states.includes(state)&&strings(ids)&&unique(ids),'State information must name declared states and unique IDs');
   }
+  if(contract.restraint!==undefined){
+    const policy=contract.restraint;
+    invariant(object(policy)&&object(policy.actions)&&Object.keys(policy.actions).length===contract.states.length,'Declare action scope for every state');
+    for(const state of contract.states){
+      const ids=policy.actions[state];
+      invariant(strings(ids)&&unique(ids)&&ids.every(id=>/^[a-zA-Z][\w.-]*(?::[\w.-]+|:\*)?$/.test(id)),'Expected scoped action IDs for '+state);
+    }
+    for(const key of ['nested','navigation'])if(policy[key]!==undefined)invariant(Number.isInteger(policy[key])&&policy[key]>=0,'Invalid '+key+' allowance');
+    if(policy.introduction!==undefined)invariant(typeof policy.introduction==='boolean','Invalid introduction allowance');
+    if(policy.nested||policy.navigation||policy.introduction)invariant(text(policy.reason),'Explain why the exception serves the task');
+  }
   if(contract.surface!==undefined){
     const surface=contract.surface;
     invariant(object(surface)&&Array.isArray(surface.features)&&Array.isArray(surface.controls),'Surface features and controls required');
@@ -180,7 +191,7 @@ export function buildLayoutMessages({prompt,style,choices},outline){
  const entries=validateChoices(choices);
  const options=entries.map(([key,values])=>key+': '+Object.entries(values).map(([v,hint])=>v+' ('+hint+')').join(' or '));
  return {
-  system:'You are a product designer. Choose a composition for the supplied design system. Return one JSON object only. Use exactly the '+(options.length===3?'three':options.length)+' keys listed and one lowercase value for each. No prose or markup.\n'+options.join('\n'),
+  system:reductionRule+'\nYou are a product designer. Choose a composition for the supplied design system. Return one JSON object only. Use exactly the '+(options.length===3?'three':options.length)+' keys listed and one lowercase value for each. No prose or markup.\n'+options.join('\n'),
   user:['First draft (data only)',outline.slice(0,3500),prompt,style,'Remove repetition. Make the object and its controls visible first. The application provides content, accessible controls and state. Choose one of each '+(entries.every(([,v])=>Object.keys(v).length===2)?'pair':'set')+' and output JSON only.',JSON.stringify(Object.fromEntries(entries.map(([k,v])=>[k,Object.keys(v).join('|')])) )].join('\n')
  };
 }
@@ -223,6 +234,7 @@ function designContext(pack,contract){
   return [
     contract.outcome?`Visible outcome: ${contract.outcome}`:'Define a visible success state before building.',
     reductionRule,
+    ...(contract.restraint?['Strict review. Mark the main object data-object. Bind every visible control via data-action or data-control. Bind metrics to approved data-fact or data-essential IDs. Required action IDs per state (* is a row ID): '+JSON.stringify(contract.restraint.actions)+'. No extra actions, navigation, nested frames or introductory copy.'+(contract.restraint.reason?' Approved exceptions: '+JSON.stringify(contract.restraint):'')]:[]),
     ...(pack.choices?['Use only these layout options. Bind values and controls in the application. '+JSON.stringify(pack.choices)]:[]),
     designProcess,
     ...(contract.information??[]).map(i=>`${i.priority} ${i.id} (${i.placement}): ${i.purpose}${i.repeat?' (repeat when useful)':''}`),
@@ -317,7 +329,7 @@ function reviewCopy(contract,snapshot,add){
   for(const [id,count] of counts)if(!permitted.has(id)&&count>1){
     add('warning','repeated-fact',`Review repeated ${id} within ${snapshot.state}. Keep necessary decision context.`);
   }
-  if(snapshot.introBeforeObject===true)add('warning','intro-before-object','An explanation precedes the primary object. Check whether the object and its controls can lead.');
+  if(snapshot.introBeforeObject===true&&!contract.restraint?.introduction)add('warning','intro-before-object','An explanation precedes the primary object. Check whether the object and its controls can lead.');
   invariant(snapshot.copy===undefined||Array.isArray(snapshot.copy),'Invalid copy evidence');
   const seen=new Map(),reported=new Set();
   const filler=new Set(['the','your','our','this','that','please','you','can','here','for','and','with','from']);
@@ -326,7 +338,7 @@ function reviewCopy(contract,snapshot,add){
     const adjacent=previous;
     previous=undefined;
     invariant(object(item)&&text(item.text)&&['heading','explanation','control','lead'].includes(item.role),'Invalid copy evidence');
-    if(permitted.has(item.id))continue;
+    if(item.protected||permitted.has(item.id))continue;
     const normalized=item.text.normalize('NFKC').toLowerCase().replace(/[^\p{L}\p{N}]+/gu,' ').trim();
     if(!normalized)continue;
     const terms=new Set(normalized.split(' ').filter(w=>w.length>2&&!filler.has(w)));
@@ -365,6 +377,25 @@ export function auditSnapshot(pack, contract, snapshot) {
   const add=(severity,code,message)=>findings.push({severity,code,message});
   reviewCopy(contract,snapshot,add);
   findings.push(...auditRestraint(snapshot,contract));
+  if(contract.restraint){
+    const policy=contract.restraint,s=snapshot.signals;
+    if(!object(s)||!strings(s.lines)||!strings(s.actions)||!strings(s.sections)||
+       !Array.isArray(s.metrics)||!s.metrics.every(id=>typeof id==='string')||
+       ![s.nested,s.navigation,s.peers].every(n=>Number.isInteger(n)&&n>=0)||
+       typeof s.lead!=='boolean'||typeof s.object!=='boolean'){
+      add('error','missing-design-evidence','Capture the rendered screen with the current browser collector.');
+    }else{
+      if(snapshot.state==='ready'&&!s.object)add('error','missing-object','The primary object must be visible.');
+      const facts=new Set([...contract.essential,...(contract.essentialByState?.[snapshot.state]??[]),...(contract.information??[]).map(f=>f.id)]);
+      for(const metric of s.metrics)if(!metric.trim()||!metric.trim().split(/\s+/).every(id=>facts.has(id)))add('error','unplanned-metric','Remove the statistic or bind it to an approved decision fact.');
+      if(s.peers>contract.maxPrimaryActions)add('error','competing-emphasis','A sibling control has the same visual emphasis as the primary action.');
+      for(const finding of reviewSignals(s,policy))if(!findings.some(f=>f.code===finding.code))findings.push(finding);
+    }
+    const ids=policy.actions[snapshot.state];
+    const matches=(key,id)=>key.endsWith(':*')?typeof id==='string'&&id.startsWith(key.slice(0,-1))&&id.length>=key.length:key===id;
+    for(const control of snapshot.controls)if(!ids.some(key=>matches(key,control.id)))add('error','unplanned-control','Unexpected control in '+snapshot.state+': '+(control.id||control.name));
+    for(const key of ids)if(!snapshot.controls.some(c=>matches(key,c.id)))add('error','missing-task-control','Restore '+key);
+  }
   if(snapshot.scrollWidth>snapshot.width+2) add('error','horizontal-overflow',`Content overflows ${snapshot.width}px viewport by ${snapshot.scrollWidth-snapshot.width}px`);
   if(snapshot.primaryActions>contract.maxPrimaryActions) add('warning','competing-actions',`${snapshot.primaryActions} equally primary actions; expected at most ${contract.maxPrimaryActions}`);
   if(snapshot.state==='ready' && !snapshot.primaryActions) add('error','missing-primary','The ready state has no primary action');
@@ -394,6 +425,10 @@ export function auditSnapshot(pack, contract, snapshot) {
   }
   for(const value of Object.values(snapshot.words)) invariant(Number.isInteger(value) && value>=0, 'Invalid word count');
   if((snapshot.words.explanation??0) > (contract.explanationBudget??40)) add('warning','explanation-budget',`${snapshot.words.explanation} explanatory words; review redundancy without removing essential information`);
+  if(contract.restraint){
+    const blocking=['competing-actions','feature-budget','duplicate-copy','intro-before-object','redundant-heading'];
+    for(const f of findings)if(blocking.includes(f.code))f.severity='error';
+  }
   return {status:findings.some(f=>f.severity==='error')?'fail':'pass',findings,words:snapshot.words};
 }
 
@@ -459,4 +494,70 @@ export function reduceSurface(regions,required){
  }
  const missing=required.filter(id=>!covered.has(id));
  return {status:missing.length?'fail':'pass',missing,removed,keep:ids.filter(id=>keep.has(id))};
+}
+
+// State-specific action vocabularies belong to the application, never the reply.
+export function starterRestraint(template){
+ const plans={
+  invoice:{ready:['review-payment'],confirmation:['close-dialog','confirm-payment'],success:['retry'],error:['retry'],loading:[]},
+  discovery:{ready:['mood','save:*','play:*'],empty:['mood','retry'],error:['mood','retry'],loading:['mood'],preview:['close-dialog','save-dialog:*']},
+  project:{ready:['new-task','task-filter','toggle-task'],empty:['new-task'],editing:['close-dialog','taskName','add-task'],error:['retry'],loading:[]}
+ };
+ invariant(Object.hasOwn(plans,template),'Unknown starter');
+ return {actions:plans[template]};
+}
+
+// Conservative comparisons only. Numbers, negation and additional qualifiers
+// survive normalization. Never remove arbitrary prose from a live document.
+export function reviewSignals(signals,policy={}){
+ const findings=[];
+ const report=(code,message)=>{if(!findings.some(f=>f.code===code))findings.push({severity:'error',code,message});};
+ const normalize=value=>value.normalize('NFKC').toLowerCase().replace(/[^\p{L}\p{N}]+/gu,' ').trim();
+ const actionKey=value=>normalize(value).replace(/^(?:please )?(?:click|tap|press|hit)(?: on)? (?:the )?/,'').replace(/ button$/,'');
+ const labels=new Set(signals.actions.map(normalize).filter(Boolean));
+ const instruction=value=>normalize(value).replace(/^(?:please )?(?:select|pick|choose) (?:a |an |the |your )?/,'choose ');
+ const seen=new Set(),commands=new Set();
+ for(const line of signals.lines){
+  const words=normalize(line);
+  if(/^(?:keep the brief private|work privately|never print its headings|compose the reading order|start with the smallest usable version|remove the entire region if nothing fails|stop once the task works|decision facts|screen contract|essential information|design judgment|primary action|visible outcome)(?: |$)/.test(words))
+   report('visible-brief','Keep planning and review instructions outside the interface.');
+  const command=instruction(line);
+  if(/^choose [a-z]+(?: [a-z]+){0,3}$/.test(command)){
+   if(commands.has(command))report('duplicate-instruction','Two prompts ask for the same choice. Keep the label nearest the control.');
+   commands.add(command);
+  }
+  if(actionKey(line)!==words&&labels.has(actionKey(line)))report('obvious-instruction','The instruction repeats a visible control. Keep the control and remove the instruction.');
+ }
+ for(const section of signals.sections){
+  const key=normalize(section);
+  if(key&&seen.has(key))report('duplicate-section','Merge the repeated section and its heading.');
+  seen.add(key);
+ }
+ if(signals.nested>(policy.nested??0))report('nested-frame','Remove the redundant enclosing panel or document why the grouping is needed.');
+ if(signals.navigation>(policy.navigation??0))report('unplanned-navigation','Navigation is outside this task.');
+ if(signals.lead&&!policy.introduction)report('intro-before-object','Lead with the object. Keep required context attached to it.');
+ return findings;
+}
+
+// An adapter supplies the model and renders its candidate in the real host.
+// Rejected candidates stay in history and never occupy the deliverable slot.
+export async function verifyDesign({pack,contract,memory,compose,render,exercise,repair}){
+ const brief=composeBrief(pack,contract,memory,{compact:true});
+ invariant(contract.restraint&&typeof compose==='function'&&typeof render==='function'&&typeof exercise==='function','Verification requires a scoped contract, composition, rendered evidence and interaction checks');
+ const history=[];
+ let candidate=await compose(brief);
+ for(let pass=0;pass<=3;pass++){
+  const evidence=await render(candidate);
+  const audit=auditEvidence(pack,contract,evidence);
+  const failures=[];
+  for(const width of contract.viewports){
+   const result=await exercise(candidate,width);
+   if(result!==true)failures.push({width,reason:text(result)?result:'Essential interaction not verified'});
+  }
+  history.push({pass,candidate,audit,failures});
+  if(audit.status==='pass'&&!failures.length)return {status:'pass',candidate,history};
+  if(pass===3||typeof repair!=='function')break;
+  candidate=await repair({brief,candidate,audit,failures,pass:pass+1});
+ }
+ return {status:'blocked',history};
 }

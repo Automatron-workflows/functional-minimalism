@@ -14,6 +14,20 @@ export async function runBrowserTests(){
    assert(!findings.some(f=>f.code==='duplicate-copy'&&/Cancel subscription|Save changes|Choose a film|Open orders/.test(f.message)),'Compared protected or unrelated text');
   }finally{fixture.remove();}
  });
+ check('Strict review catches added UI even without feature annotations',()=>{
+  api.changeFlow('invoice');
+  const fixture=document.createElement('div');
+  fixture.innerHTML=`<nav><a href="#other">Analytics</a></nav><aside><strong>84%</strong></aside>
+   <div style="border:1px solid red"><section style="border:1px solid red">
+    <h2>Choose your size</h2><p>Select a size</p><p>Tap the Save button.</p>
+    <button data-primary style="background:red">Save</button><button style="background:red">Share</button>
+   </section></div>`;
+  document.querySelector('#scene').append(fixture);
+  try{
+   const codes=api.audit().findings.map(f=>f.code);
+   for(const code of ['unplanned-metric','unplanned-control','unplanned-navigation','nested-frame','duplicate-instruction','obvious-instruction','competing-emphasis'])assert(codes.includes(code),'Missed '+code);
+  }finally{fixture.remove();}
+ });
  check('Film availability is shared without repeated captions',()=>{
   api.changeFlow('discovery');
   assert(document.querySelectorAll('#scene [data-essential="availability"]').length===1,'Expected one shared cinema');

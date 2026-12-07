@@ -1,11 +1,11 @@
 import { composeStarterBrief } from './starter.mjs';
 import { Button, IconButton, SegmentedControl, Poster, Field, Dialog, Status, TaskRow, Receipt, PaymentSummary, EmptyState, escape, icon, artworkURL } from './components.mjs';
 import { collectSnapshot } from '../src/browser.mjs';
-import { auditSnapshot, composeBrief, validateMemory } from '../src/core.mjs';
+import { starterRestraint, auditSnapshot, composeBrief, validateMemory } from '../src/core.mjs';
 
 const read=async url=>{const r=await fetch(url);if(!r.ok)throw new Error(`Cannot load ${url}`);return r.json();};
 const [pack,...screens]=await Promise.all([read('../packs/studio/pack.json'),...['discovery','invoice','project'].map(id=>read(`../examples/${id}.screen.json`))]);
-const contracts=Object.fromEntries(screens.map(s=>[s.id,s]));
+const contracts=Object.fromEntries(screens.map(s=>[s.id,{...s,restraint:starterRestraint(s.id)}]));
 const memoryKey='functional-minimalism.workshop.memory.v1';
 let demoMemory={schema:'design-harness.memory/1',decisions:[]};
 try{const stored=localStorage.getItem(memoryKey);if(stored)demoMemory=validateMemory(JSON.parse(stored));}catch{/* Storage may be unavailable in offline previews. */}

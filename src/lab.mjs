@@ -1,3 +1,4 @@
+import {reductionRule} from './core.mjs';
 // Provider-neutral prompt lab support. No credentials are stored here.
 // The harness itself makes no model calls; the demonstration calls the
 // provider a visitor connects, or renders recorded runs generated offline.
@@ -125,6 +126,7 @@ export function presetContext(prompt,preset,gallery){
 export function buildHarnessMessages({ prompt, beforeHTML, brief, rules, pack, guidance, style, gallery, outline, preset }) {
   const parts = [
     'You are applying Functional Minimalism, a design harness for AI-built interfaces, to a model-generated screen.',
+    ...(brief?.includes(reductionRule)?[]:[reductionRule]),
     'Preserve the requested facts, useful labels, values, permissions, consequences and recovery. Remove invented features and redundant explanations. Never invent data.',
     style?.length?'Use the supplied visual system for this task.':'Keep the requested brand. Use the draft’s palette and typography as a reference where consistent with the request. Reconsider its layout and visual hierarchy.',
     'Return one complete, self-contained HTML document with inline CSS, system fonts, CSS shapes only, no external requests and no scripts. Target 1280 by 800 and make the layout work at 390px.',

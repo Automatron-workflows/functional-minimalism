@@ -40,3 +40,17 @@ test('refresh follows accepted decisions, preserves edits and restores missing s
   assert.equal(await readFile(file,'utf8'),current);
   assert.deepEqual(await codes(),[]);
 });
+
+test('setup installs portable rendered checks for either client',async()=>{
+ const project=await mkdtemp(path.join(os.tmpdir(),'fm-portable-'));
+ try{
+  await setupProject(project,root,{template:'invoice'});
+  const contract=await readScreen(project);
+  const {verifyDesign,starterRestraint}=await import(path.join(project,'.design-harness/src/core.mjs'));
+  const {collectSnapshot}=await import(path.join(project,'.design-harness/src/browser.mjs'));
+  assert.equal(typeof verifyDesign,'function');
+  assert.equal(typeof collectSnapshot,'function');
+  assert.deepEqual(contract.restraint,starterRestraint('invoice'));
+  for(const name of ['CLAUDE.md','AGENTS.md'])assert.match(await readFile(path.join(project,name),'utf8'),/Withhold unresolved designs/);
+ }finally{await rm(project,{recursive:true,force:true});}
+});

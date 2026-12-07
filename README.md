@@ -6,6 +6,8 @@ Functional Minimalism gives coding agents a portable screen brief, the projectâ€
 
 New setups include [rendered review](docs/RENDERED-REVIEW.md). Each state declares which controls belong. Unresolved designs stay out of the delivery result.
 
+[Compare real model runs](docs/PAIRED.md) across seven products. Design instructions alone changed 19 of 63 pairs. With product-specific layout constraints, 25 of 27 additional runs differed from baseline. The demo keeps ties visible.
+
 ## Why
 
 A person should be able to recognize the object, action and outcome without reading an introduction. The harness asks an agent to establish that hierarchy before adding words or features.

@@ -67,7 +67,10 @@ async function inspect(){
 }
 
 const report=[];
-const samples=[...runs,...scoped,...runs.filter(r=>r.mode==='free').map(r=>({...r,mode:'original'})),...Object.keys(productData).map(product=>({product,mode:'reference',model:'author'}))];
+const paired=process.argv.includes('--pairs');
+const records=paired?JSON.parse(await readFile('demo/pairs.json','utf8')):null;
+const samples=paired?[...records.runs,...records.explore].filter(r=>Object.hasOwn(productData,r.product))
+ .map(({product,raw,seed,model,mode})=>({product,raw,seed,model,condition:mode,mode:'paired'})):[...runs,...scoped,...runs.filter(r=>r.mode==='free').map(r=>({...r,mode:'original'})),...Object.keys(productData).map(product=>({product,mode:'reference',model:'author'}))];
 try{
  for(const width of [320,390,760,761,1024,1440]){
   const height=width===320?430:width===390?560:width===1440?760:610;
@@ -88,7 +91,7 @@ try{
   });
  }
  await mkdir('artifacts',{recursive:true});
- await writeFile('artifacts/experiment-audit.json',JSON.stringify(report,null,2)+'\n');
+ await writeFile(paired?'artifacts/paired-experiment-audit.json':'artifacts/experiment-audit.json',JSON.stringify(report,null,2)+'\n');
  const failed=report.filter(r=>r.errors.length);
  console.log(report.length+' checks, '+failed.length+' failures');
  // Standard drafts are evidence. Keep their reach failures measurable.

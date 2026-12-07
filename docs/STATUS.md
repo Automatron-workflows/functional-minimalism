@@ -1,6 +1,8 @@
 # Functional Minimalism v1.0 implementation status
 
-The [paired experiment](SUBTRACTION.md) adds 81 fresh replies and a fourth condition with 27 more. Across 828 rendered cases, 15 standard drafts and 10 guided drafts needed scrolling at 320 pixels. Default, edited, controlled and reference screens passed. Real keyboard input passed in all 828 cases. [Rendered review](RENDERED-REVIEW.md) now checks repeated action identities and transparent controls in new setups.
+[Compare real model runs](PAIRED.md) across seven products. Design instructions alone changed 19 of 63 pairs. With product-specific layout constraints, 25 of 27 additional runs differed from baseline. The demo keeps ties visible.
+
+The earlier [paired experiment](SUBTRACTION.md) adds 81 fresh replies and a fourth condition with 27 more. Across 828 rendered cases, 15 standard drafts and 10 guided drafts needed scrolling at 320 pixels. Default, edited, controlled and reference screens passed. Real keyboard input passed in all 828 cases. [Rendered review](RENDERED-REVIEW.md) now checks repeated action identities and transparent controls in new setups.
 
 The [product studies](PRODUCT-STUDIES.md) add three synthetic design packs and interactive comparisons for reading, lighting and production tasks. The original product plan remains a proposal. This file tracks the implemented slice.
 

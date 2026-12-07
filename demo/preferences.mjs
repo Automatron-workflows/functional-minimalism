@@ -5,7 +5,7 @@ export function setupPreference(getPair){
  const form=dialog.querySelector('form'),button=form.querySelector('[type=submit]'),output=form.querySelector('output');
  const undo=form.querySelector('#undo-vote'),fields=form.querySelector('#criteria');
  const switches=[...dialog.querySelectorAll('.all-switch button')];
- const criteria=['Clarity','Hierarchy','Brand fit'];
+ const criteria=['Clarity','Hierarchy','Brand fit','Visual appeal'];
  fields.innerHTML=criteria.map((name,i)=>`<label>${name}<select required name="${i}"><option value="">Choose</option><option>A</option><option>B</option><option>Equal</option></select></label>`).join('');
  let pair,order,seen,key,previous;
  function show(i){
@@ -27,7 +27,7 @@ export function setupPreference(getPair){
  }
  document.querySelector('#blind').onclick=()=>{
   pair=getPair();
-  key='fm.vote.scoped.v2.'+[pair.product,pair.model,pair.seed].join('.');
+  key=(pair.mode?'fm.vote.paired.'+pair.mode+'.':'fm.vote.scoped.v2.')+[pair.product,pair.model,pair.seed].join('.');
   order=crypto.getRandomValues(new Uint8Array(1))[0]%2?['standard','free']:['free','standard'];
   seen=new Set();reset();dialog.showModal();show(0);
  };
@@ -45,7 +45,8 @@ export function setupPreference(getPair){
    saved=true;
   }catch{}
   fields.hidden=button.hidden=true;output.hidden=false;undo.hidden=!saved;
-  output.textContent=`A · ${order[0]}     B · ${order[1]}     ${saved?'Saved on this device.':'Storage unavailable. Choice not saved.'}`;
+  const label=side=>pair.mode?(side==='standard'?'without harness':'with harness'):side;
+  output.textContent=`A · ${label(order[0])}     B · ${label(order[1])}     ${saved?'Saved on this device.':'Storage unavailable. Choice not saved.'}`;
  };
  undo.onclick=()=>{
   try{if(previous===null)localStorage.removeItem(key);else localStorage.setItem(key,previous);}

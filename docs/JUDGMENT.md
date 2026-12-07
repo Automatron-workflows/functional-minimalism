@@ -2,9 +2,9 @@
 
 Use the comparison to answer one question. Would you keep this change?
 
-The gallery shows actual model replies, including failures. **Before** is an independent generation with the same user brief, checkpoint, seed and sampling settings. **After** shows the selected guided draft, or an unapproved example for diagnosis when none passed. Select a direction or revision to inspect a different attempt. The information panel contains the prompts and original replies. The renderer isolates generated markup and blocks scripts and external resources. The product UI comes from the model.
+The gallery shows actual model replies, including failures. **Before** is an independent generation with the same user brief, checkpoint, seed and sampling settings. **After** shows the selected guided draft, or an unapproved example for diagnosis when none passed. Select a direction or revision to inspect a different attempt. When neither version qualifies, Needs review is shown. The original opens first unless only the guided version cleared all available technical checks. The information panel contains the prompts and original replies. The renderer isolates generated markup and blocks scripts and external resources. The product UI comes from the model.
 
-A held recording is available for study only. The live two-request experiment and earlier recordings do not receive a new approval by association. See [the measured pilot](benchmark-v3.json).
+A held recording is available for study only. The live two-request experiment uses a single guided direction. It and earlier recordings do not receive a new approval by association. See [the measured pilot](benchmark-v3.json).
 
 ## Applying the standard
 
@@ -13,10 +13,10 @@ Start with the person's decision, the object they need to recognize and the cons
 Use the package's judgment entry point for strict delivery. Supply the following to `runJudgment`.
 
 - `contract` includes the project, goal, viewport widths and state names. Supply the brand and any explicitly accepted, scoped preferences and references.
-- `generate(direction)` creates an independent draft for each of three directions. `inspect(draft)` returns the candidate, model identifier, functional result, defects and frames. Each frame includes width, state and a local image data URL. Verify all required content, actions, keyboard and touch behavior, recovery and responsive states in the host.
+- `generate(direction)` creates an independent draft for each of three directions. Its second argument supplies the intent, scoped context and prior attempts to avoid repeating. `inspect(draft)` returns the candidate, model identifier, functional result, defects and frames. Each frame includes width, state and a local image data URL. Verify all required content, actions, keyboard and touch behavior, recovery and responsive states in the host.
 - `original` uses the same evidence format. Only mark it approved when a prior judgment applies to that exact screen. An unverified baseline cannot be delivered as a fallback.
-- `reviewer` provides an independent id and review callback. Use the vision entry point's `visionReviewer` for a compatible chat completions endpoint. An alias can conceal a shared model, so confirm reviewer independence at configuration time.
-- `repair` receives the draft, observed defects, strengths to keep and attempt number. Each direction gets at most three revisions. An optional `rescue` from another generator is reported separately.
+- `reviewer` provides an independent id and review callback. An approval requires at least one higher score in each order. Use the vision entry point's `visionReviewer` for a compatible chat completions endpoint. An alias can conceal a shared model, so confirm reviewer independence at configuration time.
+- `repair` receives the draft, observed defects, strengths to keep and attempt number. Each direction gets at most three revisions. Repeated drafts or a plateau in measured quality stop refinement early. An optional `rescue` from another generator is reported separately.
 
 Both anonymous presentation orders must favor the proposed design. Each review must give it at least 4 out of 5 for clarity, hierarchy, composition, restraint, character and function, with no critical issue or regression. Identical images, missing evidence, malformed scores or reviewer outages cannot approve a change. A retained original requires previous approval and fresh functional checks. A hold supplies no deliverable.
 
@@ -34,9 +34,19 @@ npm run review:v3 -- artifacts/v3 --gallery
 npm run report:v3 -- artifacts/v3
 ```
 
-Omit the task and seed filters during generation to run all eight tasks at all three seeds. Repeat for each checkpoint. Repair one seed at a time. The benchmark revises the guided attempt with the fewest findings and stops on a plateau, a clean result or three revisions. The gallery uses the three shared tasks at seed 42. Retain the other raw batches and local screenshots with the experiment. Do not commit private evidence.
+Omit the task and seed filters during generation to run all eight tasks at all three seeds. Repeat for each checkpoint. Repair one seed at a time. The benchmark revises the guided attempt with the fewest findings and stops on a plateau, a clean result or three revisions. The gallery includes all eight tasks at seed 42. Each product offers only the checkpoints with real, matched recordings. Retain the other raw batches and local screenshots with the experiment. Do not commit private evidence.
 
 Set VISION_ENDPOINT to the full chat completions URL and VISION_MODEL to the reviewer identifier. VISION_KEY is optional. Local review is the default boundary. Remote use requires HTTPS and an explicit --share-screenshots flag. Sharing sends the task, brand, accepted context and images to that endpoint. Never send confidential content without permission. An offline run can verify behavior and layout, but cannot approve aesthetics. Use --refresh to rerender cached checks after changing the evaluator.
+
+## Local vision review
+
+Set VISION_MLX to a pinned local vision checkpoint directory and install mlx-vlm in the Python environment. This option takes precedence over the connected endpoint. Each order uses a fresh local process. Only embedded images are accepted. Checkpoint validation runs before inference. A second model name for the same weights is unsuitable as an independent judge.
+
+To inspect an earlier recording in isolation, run the following command. It rerenders the original and selected revision at all three widths, tests the disclosure, and saves local evidence under the ignored artifacts directory. Without a reviewer configured this only collects evidence. Earlier rechecks stay outside the 240-trial release report.
+
+```sh
+VISION_MLX="$REVIEWER" node scripts/review-recording.mjs eclipse qwen3-4b
+```
 
 ## Personal taste and release evidence
 

@@ -779,7 +779,7 @@ dialog.viewer[open] {
 #about #collection { display:inline-flex; align-items:center; text-decoration:underline; text-underline-offset:4px }
 @media(max-width:640px){
  /* Let the page scroll on short phones, keeping the preview tall enough to read. */
- #stage.model-document { min-height:660px }
+ .lab:has(#product-picker:not([hidden])) #stage.model-document { min-height:598px; height:calc(100svh - 248px) }
 }
 @media(max-width:640px){
  .wrap:has(#stage.model-document) .provenance:has(#model:not([hidden])) .recorded-note {

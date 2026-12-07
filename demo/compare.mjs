@@ -1,12 +1,13 @@
 import {setupStudies} from './studies.mjs';
-import {comparisonGallery,trialMessages,findingsFor} from '../src/self-review.mjs';
+import {designTasks,designMessages} from '../src/benchmark.mjs';
+import {findingsFor} from '../src/self-review.mjs';
 import {freeformTasks,freeformRuns,freeformMessages} from '../src/freeform.mjs';
 import {matchedRequest} from '../src/directions.mjs';
 import {pairedRuns,renderPair} from '../src/pairs.mjs';
 import {designSignals} from '../src/browser.mjs';
 import {products,trialRequest,trialSeeds,scopedRequest} from '../src/experiment.mjs';
 import {experimentRuns,mountProduct,productHTML} from '../src/product-views.mjs';
-import {visualGallery,comparisonDeck} from '../src/gallery.mjs';
+import {visualGallery,comparisonDeck,previewSide} from '../src/gallery.mjs';
 import {setupPreference,applyPreferences} from './preferences.mjs';
 import {studies,studyDraft,studySelection} from '../src/studies.mjs';
 import {renderStudy,recordedStudy} from '../src/study-views.mjs';
@@ -150,7 +151,7 @@ const params=new URLSearchParams(location.search);
 // Old invoice bookmarks (including the reference) keep their original target.
 const freeform=params.get('series')==='freeform'||Object.hasOwn(freeformTasks,params.get('product'))||
  !['product','series','model','view','mode','layout','selftest'].some(key=>params.has(key));
-const product=freeform?(Object.hasOwn(freeformTasks,params.get('product'))?params.get('product'):'eclipse'):Object.hasOwn(products,params.get('product'))||Object.hasOwn(studies,params.get('product'))?params.get('product'):params.has('product')?'invoice':(['view','model','series','layout'].some(key=>params.has(key))?'invoice':'shop');
+const product=freeform?(Object.hasOwn(designTasks,params.get('product'))?params.get('product'):'eclipse'):Object.hasOwn(products,params.get('product'))||Object.hasOwn(studies,params.get('product'))?params.get('product'):params.has('product')?'invoice':(['view','model','series','layout'].some(key=>params.has(key))?'invoice':'shop');
 const seed=trialSeeds.find(n=>n===Number(params.get('seed')))??trialSeeds[0];
 const previous=params.get('series')==='previous'||['free','scoped','controlled','original'].includes(params.get('mode'))||params.get('view')==='html';
 const comparison=params.get('mode')==='prompt'?'prompt':'explore';
@@ -221,7 +222,7 @@ function initFreeformInfo(){
    const detail=document.createElement('details'),summary=document.createElement('summary'),pre=document.createElement('pre');
    summary.textContent=title+' · Prompt and reply'+(row.finish==='stop'?'':' · Token limit');
    const checks=Object.entries(row.checks).map(([width,issues])=>width+' px · '+(issues.join(', ')||'No findings')).join('\n');
-   pre.textContent=[checks,row.model+' @ '+row.revision,'Temperature '+row.temperature+' · Token limit '+row.maxTokens+' · Repetition penalty '+(row.repetitionPenalty??1),row.system,row.user,row.raw].join('\n\n');
+   pre.textContent=[checks,row.model+' @ '+row.revision,'Temperature '+row.temperature+' · Token limit '+row.maxTokens+' · Repetition penalty '+(row.repetitionPenalty??1),row.system,row.user,...(row.feedback?[row.previousDraft,row.feedback]:[]),row.raw].join('\n\n');
    detail.append(summary,pre);evidence.append(detail);
   }
   if(params.get('series')!=='original'){
@@ -307,16 +308,17 @@ function positionPickers(){
   if(mobile)target.prepend(picker);
   else $('#single').after(picker);
  }
- $('#product-picker').hidden=!mobile;
+ $('#product-picker').hidden=!(mobile||data.freeform&&!live);
 }
 function productLinks(){
  const nav=$('#products');
- nav.hidden=live||!data.local;
+ nav.hidden=live||!data.local||!!data.freeform;
  for(const link of $$('a',nav)){
   const target=new URL(link.href).searchParams.get('product');
   if(target===product)link.setAttribute('aria-current','page');
   const query=new URLSearchParams({product:target,model:selected,view:state.side==='before'?'before':'after'});
-  if(!data.freeform)query.set('seed',seed);
+  if(data.freeform)query.delete('view');
+  else query.set('seed',seed);
   if(data.freeform&&params.get('series')==='original')query.set('series','original');
   else if(data.freeform)query.set('series','freeform');
   else if(data.paired)query.set('mode',comparison);
@@ -337,12 +339,12 @@ let selected=params.get('model')??(freeform?'qwen3-4b':params.get('series')==='a
 const activeRun=()=>data.runs.find(run=>run.model.id===selected);
 function recordingStatus(run,side){
  const row=run.conditions[side];
+ if(side==='before'&&run.decision==='hold')return 'Needs review';
  if(row.finish!=='stop')return 'Incomplete';
- if(side==='before'&&run.decision==='hold')return 'Under review';
  if(!run.tested)return 'Earlier recording';
  if(side==='after'&&run.decision==='approve')return 'Approved';
  if(side==='before'&&run.decision==='retain')return 'Original retained';
- if(side==='after'&&run.decision==='hold'&&!row.issues?.length)return 'Review pending';
+ if(side==='after'&&run.decision==='hold'&&!findingsFor(row).length)return 'Needs review';
  if(side==='after'&&run.comparison==='Checks passed')return 'Visual review pending';
  if(side==='before')return findingsFor(row).length?'Needs review':'Original';
  return run.comparison;
@@ -435,6 +437,7 @@ function syncURL(){
   const url=new URL(location.href);
   if(data.local)url.searchParams.set('product',product);
   if(data.freeform){
+   if(!Object.hasOwn(freeformTasks,product))url.searchParams.set('series','freeform');
    if(activeRun()?.conditions.first&&$('#revision').value!==String(activeRun().recommended))url.searchParams.set('pass',$('#revision').value);
    else url.searchParams.delete('pass');
   }
@@ -479,6 +482,7 @@ function renderRecordedCards(){
  picker.replaceChildren();
  for(const run of data.runs)picker.add(new Option(run.model.label,run.model.id));
  if(!activeRun())selected=data.runs[0]?.model.id;
+ picker.disabled=data.runs.length===1;
  picker.value=selected;
  runStatus.textContent='';
  $('#reload').hidden=data.runs.length===data.index.models.length;
@@ -529,7 +533,7 @@ function renderRecordedCards(){
   grid.append(card);
  }
  const view=new URLSearchParams(location.search).get('view');
- const preferred=activeRun()?.decision==='retain'||activeRun()?.decision==='hold'?'before':'after';
+ const preferred=previewSide(activeRun());
  setAllSides(view?(['reviewed','html'].includes(view)?view:startSide()):preferred,{sync:false});
  if(!count){const empty=document.createElement('p');empty.className='rail-empty';empty.textContent='No recorded designs loaded.';grid.append(empty);}
 }
@@ -723,12 +727,12 @@ async function runComparison(){
       catch{throw new Error('Invalid layout response');}
      }
      const nativeTask=data.freeform&&promptText===data.study.prompt;
-     const baseline=await call(nativeTask?trialMessages(product,'before'):paired?matched('before'):experiment?messages('standard'):exact?studyDraft(data.study):buildBaselineMessages(request));
+     const baseline=await call(nativeTask?designMessages(product,0):paired?matched('before'):experiment?messages('standard'):exact?studyDraft(data.study):buildBaselineMessages(request));
      const beforeHTML=paired?pairedHTML(baseline.text):experiment?draw('standard',baseline.text):sanitizeHTML(extractHTML(baseline.text));
      markLiveCard(target,'Harness');
      const context=presetContext(promptText,preset(),data.gallery);
      const composed=!!(exact||!data.paired&&!data.freeform&&context.preset?.referenceHTML);
-     const harness=await call(nativeTask?applyPreferences(trialMessages(product,'brief'),product):paired?matched('after'):experiment?messages('scoped'):exact?studySelection(data.study,baseline.text):composed?buildCompositionMessages(promptText,baseline.text):guidedHTML(request));
+     const harness=await call(nativeTask?applyPreferences(designMessages(product,activeRun()?.conditions.after.direction??(activeRun()?.conditions.after.variant||1)),product):paired?matched('after'):experiment?messages('scoped'):exact?studySelection(data.study,baseline.text):composed?buildCompositionMessages(promptText,baseline.text):guidedHTML(request));
      let afterHTML;
      try{
       afterHTML=paired?pairedHTML(harness.text):experiment?draw('scoped',harness.text):exact?renderStudy(product,harness.text):composed?renderAtelier(harness.text,data.fixtures[context.preset.id],context.preset.referenceHTML):sanitizeHTML(extractHTML(harness.text));
@@ -809,7 +813,7 @@ async function runSelfTest(){
  check('playground has a keyless workshop link',!!$('#playground .workshop-link')?.href);
  if(data.local&&matchMedia('(max-width:640px)').matches){
   const menu=$('#product-picker');
-  check('phone product menu has all choices',!menu.hidden&&menu.options.length===(data.freeform?3:7)&&menu.value===product);
+  check('phone product menu has all choices',!menu.hidden&&menu.options.length===(data.freeform?(data.available?.length??3):7)&&menu.value===product);
  }
  check('recorded cards',cards.length===data.index.models.length,`${cards.length} cards`);
  check('each card has before and after',cards.every(card=>data.local?!!card.querySelector('.card-live'):card.querySelectorAll('img.card-shot').length===2));
@@ -918,7 +922,7 @@ function wire(){
  window.addEventListener('resize',()=>{scaleCardFrames();});
  picker.addEventListener('change',()=>{selected=picker.value;all=false;
   const decision=activeRun()?.decision;
-  setAllSides(decision==='retain'||decision==='hold'?'before':decision==='approve'?'after':state.side);});
+  setAllSides(decision?previewSide(activeRun()):state.side);});
  overview.addEventListener('click',()=>{all=true;setAllSides(state.side);$('#single').focus();});
  $('#single').addEventListener('click',()=>{all=false;setAllSides(state.side);picker.focus();});
  review.addEventListener('click',()=>setAllSides(['reviewed','html'].includes(state.side)?'after':data.local?'html':'reviewed'));
@@ -947,7 +951,8 @@ async function boot(){
  switcher.textContent=data.freeform?'Earlier component studies':'Back to model comparisons';
  if(data.freeform){
   const nav=$('#products');
-  nav.replaceChildren(...Object.entries(freeformTasks).map(([id,task])=>{
+  nav.replaceChildren(...(data.available??Object.keys(freeformTasks)).map(id=>{
+   const task=designTasks[id];
    const link=document.createElement('a');link.href='?product='+id;link.textContent=task.label;return link;
   }));
  }

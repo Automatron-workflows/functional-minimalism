@@ -100,6 +100,7 @@ export async function renderChecks(runs,dir,specs){
      const opened=await frame.evaluate(`(${freeformSnapshot.toString()})(document)`);
      const image=await page.screenshot({animations:'disabled'});
      await writeFile(dir+'/'+file+'-open.png',image);
+     (row.openPixels??={})[width]=createHash('sha256').update(image).digest('hex');
      (row.frames??=[]).push({width,state:'ready',image:'data:image/png;base64,'+png.toString('base64')},
       {width,state:'open',image:'data:image/png;base64,'+image.toString('base64')});
      const defects=reviewFreeform(opened,checks);

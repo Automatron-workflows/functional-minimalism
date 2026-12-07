@@ -1,9 +1,23 @@
+import {designTasks} from './benchmark.mjs';
+import {freeformTasks} from './freeform.mjs';
 import {comparisonGallery,findingsFor,compareOriginal} from './self-review.mjs';
 import {sanitizeHTML} from './lab.mjs';
 import {calibrationPairs} from './preferences.mjs';
 
+// A held pair has no deliverable. Preview the complete side if only one is usable.
+export function previewSide(run){
+ if(!run?.decision||run.decision==='approve')return 'after';
+ if(run.decision==='retain')return 'before';
+ const {before,after}=run.conditions;
+ const clean=row=>row.finish==='stop'&&!findingsFor(row).length;
+ return run.tested&&clean(after)&&!clean(before)?'after':'before';
+}
+
 export function visualGallery(task,current,archive,experiments,modelId,pass='auto'){
- const base=comparisonGallery(task,current,archive,modelId,pass);
+ const base=Object.hasOwn(freeformTasks,task)?comparisonGallery(task,current,archive,modelId,pass):
+  {runs:[],study:designTasks[task],local:true,freeform:true};
+ // Earlier recordings were never independently approved.
+ for(const run of base.runs)run.decision='hold';
  const runs=[...base.runs];
  for(const model of experiments.models){
   const replies=experiments.runs.filter(r=>r.task===task&&r.model===model.repository).sort((a,b)=>a.variant-b.variant);
@@ -21,7 +35,8 @@ export function visualGallery(task,current,archive,experiments,modelId,pass='aut
   const index=runs.findIndex(run=>run.model.repository===model.repository);
   if(index<0)runs.push(item);else runs[index]=item;
  }
- return {...base,index:{models:runs.map(r=>r.model)},runs};
+ const available=Object.keys(designTasks).filter(id=>Object.hasOwn(freeformTasks,id)||experiments.runs.some(r=>r.task===id));
+ return {...base,available,index:{models:runs.map(r=>r.model)},runs};
 }
 
 export function comparisonDeck(current,archive,experiments){

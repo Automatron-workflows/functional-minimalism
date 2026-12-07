@@ -26,13 +26,31 @@ const collections=[
  ['Communication','inbox','#f2f4f8','#1a2638','#244b88','Use the sender and subject as the reading path. Place the reply where the message ends.','Repeated unread badges and summary panels split attention.',[
  'Ada Chen|Contract draft · Today|Reply','Design team|2 mentions|Read next','Voicemail|00:42 · From Ana|Play','Draft|To North Studio|Continue writing','Invitation|Review · 11:00|Respond','Newsletter|Monthly digest|Manage','Outbox|1 message pending|Retry','Release notes|Version 3 · Today|Read','Archive|12 conversations|Search','Quiet hours|Until tomorrow 08:00|Resume alerts']]
 ];
+// Art direction stays attached to its source study. Models receive principles only.
+const craft={
+ rail:['Tabular figures beneath a left-aligned route','a second route heading','the narrow signal-red track'],
+ record:['Square artwork above two distinct type sizes','a second playback toolbar','the sleeve’s graphic rhythm'],
+ eclipse:['Centered orbital form with clear space around its rim','a caption explaining the picture','the thin corona against midnight'],
+ shop:['Quiet serif title close to material and price','discount badges','the warm catalogue paper'],
+ invoice:['Aligned figures with more space before commitment','a duplicate total','the rhythm of a printed ledger'],
+ hotel:['Serif place name and a compact group of stay details','destination marketing','the coastal palette'],
+ light:['A pool of light above a centered reading','decorative sliders','the changing warmth of the light'],
+ project:['A shared left edge with the handoff below a fine rule','an unrelated project feed','the proof-sheet alignment'],
+ reading:['Short lines with a generous outer margin','a second progress indicator','the editorial type scale'],
+ photo:['A wide image field followed by a quiet caption','a second thumbnail of the same image','the crop and tonal contrast'],
+ time:['Stable centered figures larger than their label','a duplicate countdown','the steady width of the numerals'],
+ inbox:['A clear sender line with the decision beneath it','a separate unread badge','the correspondence-like spacing']
+};
 export const referenceStudies=collections.flatMap(([category,brand,paper,ink,accent,principle,counterexample,items])=>
  items.map((item,i)=>{
   const [object,fact,action]=item.split('|');
-  return {id:brand+'-'+(i+1),category,brand,object,fact,action,principle,counterexample,paper,ink,accent,
+  const [typography,omitted,character]=craft[brand];
+  const focus=brand==='time'?fact:object;
+  const relationship='Keep “'+fact+'” close enough to inform “'+action+'” without repeating the label.';
+  return {focus,typography,omitted,character,relationship,id:brand+'-'+(i+1),category,brand,object,fact,action,principle,counterexample,paper,ink,accent,
    task:action+' for '+object,source:'Original Functional Minimalism study',approved:false};
  }));
 export function selectedStudies(brand,scope,accepted){
  return referenceStudies.filter(s=>s.brand===brand&&accepted.some(a=>a.id===s.id&&a.scope===scope&&a.brand===brand&&a.accepted===true))
-  .map(s=>({...s,scope,approved:true,principle:s.principle+' Avoid this failure: '+s.counterexample}));
+  .map(s=>({...s,scope,approved:true,principle:[s.principle,s.typography+'.','Preserve '+s.character+'.','Omit '+s.omitted+'.'].join(' ')}));
 }

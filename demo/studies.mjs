@@ -21,6 +21,7 @@ export function setupStudies(brand){
   for(const name of ['ink','accent','paper'])panel.style.setProperty('--'+name,s[name]);
   panel.style.setProperty('--angle',(position*29+24)+'deg');
   for(const name of ['object','fact','action','principle','counterexample'])dialog.querySelector('[data-field='+name+']').textContent=s[name];
+  dialog.querySelector('[data-field=detail]').textContent=s.typography+'. '+s.relationship;
   const selected=selectedStudies(s.brand,'demo',acceptedStudies()).some(item=>item.id===s.id);
   toggle.setAttribute('aria-pressed',String(selected));toggle.textContent=selected?'Remove reference':'Use as reference';
  }

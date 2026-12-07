@@ -4,7 +4,7 @@ import {readFileSync} from 'node:fs';
 import {reviewDesign,visualDimensions,runJudgment} from '../src/judgment.mjs';
 import {visionReviewer} from '../src/vision.mjs';
 import {designTasks,trialBatch} from '../src/benchmark.mjs';
-import {comparisonDeck,visualGallery} from '../src/gallery.mjs';
+import {comparisonDeck,visualGallery,previewSide} from '../src/gallery.mjs';
 import {preferenceRules} from '../src/preferences.mjs';
 import {releaseReport} from '../src/release.mjs';
 import {referenceStudies,selectedStudies} from '../src/reference-studies.mjs';
@@ -41,7 +41,7 @@ test('strict review reverses presentation without leaking authorship and require
 test('three directions, bounded repairs and separately identified rescue',async()=>{
  const result=await runJudgment({contract,reviewer,generate:i=>'broken'+i,inspect:async value=>value==='new'?{...entry(value),model:'rescuer'}:{...entry(value),functional:false,defects:['missing title']},
  repair:({draft})=>draft+'!',rescue:()=> 'new'});
- assert.equal(result.history.length,12);assert.equal(result.decision,'hold');
+ assert.equal(result.history.length,6);assert.equal(result.decision,'hold');
  assert.equal(result.rescue.verdict.decision,'approve');assert.ok(!result.candidate);
 });
 test('no external pictures without opt-in and no silent reviewer substitution',async()=>{
@@ -99,7 +99,8 @@ test('repair uses the least defective guided draft, preserves settings and stops
  const rows=trialBatch({id:m.repository,sha:m.revision},42,['rail']).map((r,i)=>({...r,raw:'draft '+i,verdict:{defects:Array(i===2?1:3).fill('small action'),evidence:[]}}));
  const next=repairJob(rows);
  assert.equal(next.parent,'direction2');assert.equal(next.user,rows[0].user);
- assert.match(next.system,/draft 2/);assert.match(next.system,/small action/);
+ assert.equal(next.previousDraft,'draft 2');assert.match(next.feedback,/small action/);
+ assert.match(next.feedback,/Open code/);assert.match(next.feedback,/ZM 426/);
  assert.equal(repairJob([...rows,{...next,verdict:rows[2].verdict}]),null);
  assert.equal(repairJob([...rows,{...next,selected:true}]),null);
 });
@@ -120,4 +121,68 @@ test('held-out votes are distinct from preferences and cannot inflate coverage',
 test('a second name for the same model is not independent',async()=>{
  const result=await reviewDesign({...settings,reviewer:{...reviewer,id:'mlx-community/Generator-4bit'}});
  assert.equal(result.decision,'retain');
+});
+
+test('a preference cannot override a flat scorecard, a generic critique or missing evidence',async()=>{
+ for(const score of [()=>rating(5),()=>({...rating(5),observation:'Make it more modern.'})]){
+  const r=await reviewDesign({...settings,reviewer:{...reviewer,review:input=>({...reviewer.review(input),A:score(),B:score()})}});
+  assert.equal(r.decision,'retain');assert.ok(Array.isArray(r.corrections));
+ }
+ assert.equal((await reviewDesign({...settings,candidate:{...candidate,defects:['missing route']}})).decision,'retain');
+});
+
+test('one gallery offers every recorded category and respects the decision',()=>{
+ const args=['reviewed','freeform','explorations'].map(file=>read('demo/'+file+'.json'));
+ const rail=visualGallery('rail',...args);
+ assert.equal(rail.available.length,8);
+ for(const task of rail.available){
+  const list=visualGallery(task,...args);
+  assert.ok(list.runs.length);
+  for(const run of list.runs){
+   assert.equal(previewSide({...run,decision:'retain'}),'before');
+   assert.equal(previewSide({...run,decision:'approve'}),'after');
+   assert.equal(run.conditions.before.task,task);
+   assert.equal(run.conditions.after.task,task);
+  }
+ }
+});
+
+test('generation receives approved context scoped to this project and brand',async()=>{
+ const seen=[];
+ await runJudgment({contract,brand:'rail',references:[
+  {approved:true,scope:'example',brand:'rail',principle:'Align the two departure times'},
+  {approved:true,scope:'other',brand:'rail',principle:'Other client'}
+ ],preferences:[
+  {accepted:true,scope:'example',brand:'rail',rule:'Quiet colors'},
+  {accepted:true,scope:'example',brand:'hotel',rule:'Other brand'}
+ ],generate:(n,ctx)=>{seen.push(ctx);return 'draft'+n;},inspect:name=>entry(name)});
+ assert.equal(new Set(seen.map(v=>v.intent)).size,3);
+ assert.deepEqual(seen.map(v=>v.avoidRepeating.length),[0,1,2]);
+ assert.ok(seen.every(v=>v.references.length===1&&v.preferences.length===1&&!JSON.stringify(v).includes('Other')));
+});
+
+test('release check rejects even one unsafe selection in an otherwise complete synthetic matrix',()=>{
+ const models=read('examples/benchmark-models.json');
+ const batches=[],votes=[];
+ for(const m of models)for(const seed of [42,137,821])for(const task of Object.keys(designTasks)){
+  const batch=trialBatch({id:m.repository,sha:m.revision},seed,[task]).map(r=>({...r,
+   raw:'unit test '+r.pass,checks:{320:[],390:[],1280:[]},finish:'stop',
+   pixels:{320:'a'.repeat(64),390:'a'.repeat(64),1280:'a'.repeat(64)},
+   openPixels:{320:'b'.repeat(64),390:'b'.repeat(64),1280:'b'.repeat(64)}
+  }));
+  const row=batch[1];
+  row.pixels[390]='c'.repeat(64);
+  row.selected=true;
+  row.verdict={decision:'approve',evidence:['B','A'].map(slot=>({reviewer:'critic',slot,
+   result:{preference:slot,A:rating(slot==='A'?5:4),B:rating(slot==='B'?5:4),reason:'The route is more legible'}}))};
+  batches.push(batch);
+  if(['hotel','project'].includes(task))votes.push({human:true,blind:true,rater:'fixture',pair:pairID(row),pass:row.pass,choice:'guided'});
+ }
+ assert.equal(releaseReport(models,batches,votes).status,'eligible');
+ const selected=batches[0][1];
+ selected.verdict.evidence[0].result.B.critical=true;
+ assert.equal(releaseReport(models,batches,votes).status,'blocked');
+ selected.verdict.evidence[0].result.B.critical=false;
+ delete selected.openPixels[390];
+ assert.equal(releaseReport(models,batches,votes).unsafe,1);
 });

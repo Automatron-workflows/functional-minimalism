@@ -14,6 +14,9 @@ mx.random.seed(settings["seed"])
 prompts = []
 for job in jobs:
     messages = [dict(role=r, content=job[r]) for r in ("system", "user")]
+    if job.get("feedback"):
+        messages.extend([dict(role="assistant", content=job["previousDraft"]),
+                         dict(role="user", content=job["feedback"])])
     tokens = tokenizer.apply_chat_template(messages, tokenize=True,
         add_generation_prompt=True, enable_thinking=False)
     prompts.append(tokens.input_ids if hasattr(tokens, "input_ids") else tokens)

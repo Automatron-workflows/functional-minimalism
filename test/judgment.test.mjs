@@ -94,7 +94,6 @@ test('the benchmark cannot pass on missing runs or absent human judgments',()=>{
 
 import {repairJob} from '../src/benchmark.mjs';
 import {blindStudy} from '../scripts/benchmark-blind.mjs';
-import {pairID} from '../src/release.mjs';
 test('repair uses the least defective guided draft, preserves settings and stops at a plateau',()=>{
  const m=read('examples/benchmark-models.json')[0];
  const rows=trialBatch({id:m.repository,sha:m.revision},42,['rail']).map((r,i)=>({...r,raw:'draft '+i,verdict:{defects:Array(i===2?1:3).fill('small action'),evidence:[]}}));

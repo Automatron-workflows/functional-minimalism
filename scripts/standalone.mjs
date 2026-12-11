@@ -1,5 +1,6 @@
 import {readFile,writeFile} from 'node:fs/promises';
 import path from 'node:path';
+import {readPilotMedia} from './pilot-media.mjs';
 import {root} from './serve.mjs';
 import {packageSource} from './package.mjs';
 async function buildWorkshopStandalone(){
@@ -59,7 +60,9 @@ async function labData(){
  const freeform=JSON.parse(await read(`demo/freeform.json`));
  const recordings=JSON.parse(await read('demo/studies.json'));
  const trials=JSON.parse(await read('demo/trials.json'));
- return {index,presets,pack,contracts,fixtures,runs,benchmark,gallery,trials,recordings,experiment,photos,pairs,experimentsV3:JSON.parse(await read('demo/explorations.json')),freeformArchive:freeform,reviewedArchive:JSON.parse(await read("demo/reviewed.json"))};
+ const plate=await readFile(path.join(root,'references/pilot/corona-plate.webp'));
+ const observationSheet=(await read('references/pilot/observation-sheet.html')).replace('src="corona-plate.webp"','src="data:image/webp;base64,'+plate.toString('base64')+'"');
+ return {referencePilot:JSON.parse(await read('demo/reference-pilot.json')),pilotMedia:await readPilotMedia(),observationSheet,index,presets,pack,contracts,fixtures,runs,benchmark,gallery,trials,recordings,experiment,photos,pairs,experimentsV3:JSON.parse(await read('demo/explorations.json')),freeformArchive:freeform,reviewedArchive:JSON.parse(await read("demo/reviewed.json"))};
 }
 
 function stripModule(code){return code.replace(/^import .*;\n/gm,'').replace(/^export /gm,'');}
@@ -75,7 +78,7 @@ export async function buildStandalone(){
  const core=stripModule(await read('src/judgment.mjs'))+'\n'+stripModule(await read('src/core.mjs'));
  const lab=stripModule(await read('src/browser.mjs'))+'\n'+stripModule(await read('src/lab.mjs'));
  const measure=stripModule(await read('demo/measure.mjs'));
- const compare=stripModule(await read('src/freeform.mjs'))+'\n'+stripModule(await read('src/self-review.mjs'))+'\n'+stripModule(await read('src/benchmark.mjs'))+'\n'+stripModule(await read('src/experiment.mjs'))+'\n'+stripModule(await read('src/product-views.mjs'))+'\n'+stripModule(await read('src/reference-studies.mjs'))+'\n'+stripModule(await read('demo/studies.mjs'))+'\n'+stripModule(await read('src/preferences.mjs'))+'\n'+stripModule(await read('src/gallery.mjs'))+'\n'+stripModule(await read('demo/preferences.mjs'))+'\n'+stripModule(await read('src/studies.mjs'))+'\n'+stripModule(await read('src/study-views.mjs'))+'\n'+stripModule(await read('src/atelier.mjs'))+'\n'+stripModule(await read('src/directions.mjs'))+'\n'+stripModule(await read('src/pairs.mjs'))+'\n'+stripModule(await read('demo/compare.mjs'));
+ const compare=stripModule(await read('src/design-references.mjs'))+'\n'+stripModule(await read('src/freeform.mjs'))+'\n'+stripModule(await read('src/self-review.mjs'))+'\n'+stripModule(await read('src/benchmark.mjs'))+'\n'+stripModule(await read('src/experiment.mjs'))+'\n'+stripModule(await read('src/product-views.mjs'))+'\n'+stripModule(await read('src/reference-studies.mjs'))+'\n'+stripModule(await read('demo/studies.mjs'))+'\n'+stripModule(await read('src/preferences.mjs'))+'\n'+stripModule(await read('src/gallery.mjs'))+'\n'+stripModule(await read('demo/preferences.mjs'))+'\n'+stripModule(await read('src/studies.mjs'))+'\n'+stripModule(await read('src/study-views.mjs'))+'\n'+stripModule(await read('src/atelier.mjs'))+'\n'+stripModule(await read('src/directions.mjs'))+'\n'+stripModule(await read('src/pairs.mjs'))+'\n'+stripModule(await read('demo/compare.mjs'));
  const embedded=await labData();
  const embeddedJSON=JSON.stringify(embedded).replace(/<\/script/gi,'<\\/script');
  let script=`globalThis.__labData=${embeddedJSON};\n${core}\n${lab}\n${measure}\n${compare}`;

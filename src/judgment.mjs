@@ -21,6 +21,13 @@ export function validRating(r){
 export function clears(r){
  return validRating(r)&&!r.critical&&visualDimensions.every(key=>r[key]>=4);
 }
+// Rank held drafts for inspection. Qualification still requires review in both presentation orders.
+export function diagnosticRating(evidence){
+ if(evidence?.length!==2)return -1;
+ const grades=evidence.map(({slot,result})=>result[slot]);
+ if(!grades.every(validRating)||grades.some(grade=>grade.critical))return -1;
+ return visualDimensions.reduce((total,key)=>total+Math.min(...grades.map(grade=>grade[key])),0);
+}
 export function sameGenerator(a,b){
  const name=value=>String(value).trim().toLowerCase().split('/').at(-1).replace(/[-_](4|8)bit$/,'');
  return name(a)===name(b);
@@ -30,8 +37,8 @@ function incumbent(entry){return usable(entry)&&entry.approved===true;}
 
 export function judgmentContext({contract,brand='',references=[],preferences=[]}){
  const scoped=item=>contract?.project&&brand&&item?.scope===contract.project&&item.brand===brand;
- const approved=references.filter(r=>scoped(r)&&r.approved===true&&r.principle?.trim())
-  .slice(0,3).map(({principle,image})=>({principle,image}));
+ const approved=(Array.isArray(references)?references:[]).filter(r=>scoped(r)&&r.approved===true&&r.principle?.trim()&&(!r.screen||r.screen===contract.id))
+  .sort((a,b)=>Number(!!b.screen)-Number(!!a.screen)).slice(0,3).map(({principle,image})=>({principle,image}));
  const rules=preferences.filter(p=>scoped(p)&&p.accepted===true&&p.rule?.trim()).map(p=>p.rule);
  return {task:contract?.goal,brand,references:approved,preferences:rules};
 }
@@ -47,6 +54,7 @@ export async function reviewDesign({original,candidate,contract,reviewer,brand='
  const fallback=(reason,defects=[])=>({
   decision:incumbent(original)?'retain':'hold',reason,evidence,defects,
   strengths:[...new Set(evidence.map(e=>e.result[e.slot].strength))],
+  originalStrengths:[...new Set(evidence.map(e=>e.result[e.slot==='A'?'B':'A']?.strength).filter(Boolean))],
   corrections:[...new Set(defects)],
   ...(incumbent(original)?{candidate:original.candidate,source:'original'}:{})
  });
@@ -71,10 +79,15 @@ export async function reviewDesign({original,candidate,contract,reviewer,brand='
  }
  const defects=ratings.filter(r=>!clears(r.guided)).map(r=>r.guided.observation);
  if(defects.length)return fallback('Below the visual standard',[...new Set(defects)]);
- if(ratings[0].winner!==ratings[1].winner)return fallback('Order changed the judgment');
- if(ratings[0].winner!=='guided')return fallback(ratings[0].winner==='tie'?'No meaningful gain':'Guided design did not win');
+ if(ratings[0].winner!==ratings[1].winner)return fallback('Order changed the judgment',ratings.map(r=>r.guided.observation));
+ if(ratings[0].winner!=='guided'){
+  const observations=ratings.map(r=>r.guided.observation);
+  const preference=evidence.map(e=>e.result.reason);
+  return fallback(ratings[0].winner==='tie'?'No meaningful gain':'Guided design did not win',
+   [...new Set([...observations,...preference])]);
+ }
  if(baseline&&ratings.some(r=>visualDimensions.some(key=>r.guided[key]<r.baseline[key])))return fallback('A visual dimension regressed',ratings.map(r=>r.guided.observation));
- if(baseline&&ratings.some(r=>!visualDimensions.some(key=>r.guided[key]>r.baseline[key])))return fallback('No measurable visual advantage');
+ if(baseline&&ratings.some(r=>!visualDimensions.some(key=>r.guided[key]>r.baseline[key])))return fallback('No measurable visual advantage',ratings.map(r=>r.guided.observation));
  return {decision:'approve',corrections:[],source:'guided',candidate:candidate.candidate,reason:evidence[0].result.reason,
   strengths:ratings.map(r=>r.guided.strength),defects:[],evidence};
 }
@@ -86,7 +99,8 @@ export async function runJudgment({original,generate,inspect,repair,reviewer,con
  for(let direction=0;direction<3;direction++){
   const context=judgmentContext({contract,brand,references,preferences});
   let draft=await generate(direction,{...context,intent:explorationPrompts[direction],
-   constraints:'Preserve explicit brand requirements, essential facts, accessible actions and recovery. Use preferences only where compatible.',
+   original:original?.candidate,
+   constraints:'Identify a strength of the original to preserve. Preserve explicit brand requirements, essential facts, accessible actions and recovery. Use preferences only where compatible.',
    avoidRepeating:history.filter(h=>h.attempt===0).map(h=>h.entry.candidate)}),previous;
   const attempts=new Set();
   for(let attempt=0;attempt<=3;attempt++){
@@ -111,7 +125,8 @@ export async function runJudgment({original,generate,inspect,repair,reviewer,con
    },0):100+new Set(verdict.defects).size;
    if(previous!==undefined&&cost>=previous)break;
    previous=cost;
-   const next=await repair({draft,defects:verdict.defects,keep:verdict.strengths,attempt:attempt+1});
+   const next=await repair({...context,draft,defects:verdict.defects,keep:verdict.strengths,
+    originalStrengths:verdict.originalStrengths,attempt:attempt+1});
    if(next===draft)break;
    draft=next;
   }

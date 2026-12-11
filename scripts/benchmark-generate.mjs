@@ -1,3 +1,4 @@
+import {generationImageFiles} from '../src/design-references.mjs';
 import {checkpoint} from './benchmark-checkpoint.mjs';
 import {openSync,closeSync,readFileSync,existsSync,mkdirSync,writeFileSync} from 'node:fs';
 import {spawnSync} from 'node:child_process';
@@ -20,7 +21,7 @@ for(const seed of seeds?seeds.split(',').map(Number):benchmarkSeeds){
    writeFileSync(input,JSON.stringify(pending));
    const fd=openSync(input,'r');
    let run;
-   try{run=spawnSync(process.env.PYTHON??'python3',['scripts/review-mlx.py',folder,batch],{stdio:[fd,'inherit','inherit'],env:{...process.env,HF_HUB_OFFLINE:'1'}});}finally{closeSync(fd);}
+   try{run=spawnSync(process.env.PYTHON??'python3',['scripts/review-mlx.py',folder,batch,JSON.stringify(pending.map(j=>j.recipe>=4?generationImageFiles(j.task,j.variant):[]))],{stdio:[fd,'inherit','inherit'],env:{...process.env,HF_HUB_OFFLINE:'1'}});}finally{closeSync(fd);}
    if(run.status!==0)throw run.error??Error('Model generation failed');
   }
   const rows=JSON.parse(readFileSync(batch));

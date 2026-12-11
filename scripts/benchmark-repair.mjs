@@ -1,3 +1,4 @@
+import {generationImageFiles} from '../src/design-references.mjs';
 import {checkpoint} from './benchmark-checkpoint.mjs';
 import {openSync,closeSync,readFileSync,writeFileSync,existsSync,mkdtempSync,rmSync} from 'node:fs';
 import {join,basename} from 'node:path';
@@ -26,7 +27,7 @@ for(let i=0;i<=3;i++){
    const input=join(dir,'requests.json');
    writeFileSync(input,JSON.stringify(pending));
    const fd=openSync(input,'r');
-   try{run(process.env.PYTHON??'python3',['scripts/review-mlx.py',folder,file],fd);}
+   try{run(process.env.PYTHON??'python3',['scripts/review-mlx.py',folder,file,JSON.stringify(pending.map(j=>j.recipe>=4?generationImageFiles(j.task,j.variant):[]))],fd);}
    finally{closeSync(fd);}
    const rows=read(file);
    if(rows.length!==pending.length||rows.some((r,j)=>!r.raw||Object.entries(pending[j]).some(([k,v])=>r[k]!==v)))throw Error('Unmatched repair');

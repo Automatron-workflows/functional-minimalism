@@ -98,7 +98,8 @@ export async function initialize(project, packPath, bundleRoot, client='both', a
   await writeNew(path.join(directory,'references/hardwire.md'),await readFile(path.join(bundleRoot,'references/hardwire.md'),'utf8'));
   await writeNew(path.join(directory,'references/functional-minimalism.md'),await readFile(path.join(bundleRoot,'references/functional-minimalism.md'),'utf8'));
   await writeNew(path.join(directory,'references/object-first.md'),await readFile(path.join(bundleRoot,'references/object-first.md'),'utf8'));
-  for(const module of ['core.mjs','browser.mjs','judgment.mjs','vision.mjs'])await writeNew(path.join(directory,'src',module),await readFile(path.join(bundleRoot,'src',module),'utf8'));
+  await cp(path.join(bundleRoot,'references/pilot'),path.join(directory,'references/pilot'),{recursive:true,errorOnExist:true,force:false});
+  for(const module of ['core.mjs','browser.mjs','judgment.mjs','vision.mjs','design-references.mjs'])await writeNew(path.join(directory,'src',module),await readFile(path.join(bundleRoot,'src',module),'utf8'));
   const block='For UI design and implementation, read `.design-harness/WORKFLOW.md`, the pinned `.design-harness/pack.json`, and accepted decisions in `.design-harness/memory.json`. Start from a screen contract. Use minimum reading, maximum clarity. Run the rendered review in the workflow before delivery. Withhold unresolved designs. Preserve current user instructions and project-specific visual identity.';
   for(const name of client==='both'?['AGENTS.md','CLAUDE.md']:[client==='codex'?'AGENTS.md':'CLAUDE.md']) await appendInstructions(path.join(project,name),block);
   return {project:path.resolve(project),pack:pack.id,digest:config.packDigest,client};

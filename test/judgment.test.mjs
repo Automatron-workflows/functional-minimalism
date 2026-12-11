@@ -1,12 +1,13 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
+import {createHash} from 'node:crypto';
 import {reviewDesign,visualDimensions,runJudgment} from '../src/judgment.mjs';
 import {visionReviewer} from '../src/vision.mjs';
 import {designTasks,trialBatch} from '../src/benchmark.mjs';
 import {comparisonDeck,visualGallery,previewSide} from '../src/gallery.mjs';
 import {preferenceRules} from '../src/preferences.mjs';
-import {releaseReport} from '../src/release.mjs';
+import {pairID,releaseReport} from '../src/release.mjs';
 import {referenceStudies,selectedStudies} from '../src/reference-studies.mjs';
 
 const read=file=>JSON.parse(readFileSync(file,'utf8'));
@@ -67,7 +68,7 @@ test('preference calibration is scoped, optional and reversible',()=>{
 });
 test('the benchmark cannot pass on missing runs or absent human judgments',()=>{
  const models=read('examples/benchmark-models.json');
- assert.equal(models.length,10);assert.equal(Object.keys(designTasks).length,8);
+ assert.equal(models.length,11);assert.equal(Object.keys(designTasks).length,8);
  const plan=trialBatch({id:models[0].repository,sha:models[0].revision},42);
  assert.equal(plan.length,32);
  for(const task of Object.keys(designTasks)){
@@ -76,7 +77,7 @@ test('the benchmark cannot pass on missing runs or absent human judgments',()=>{
   assert.equal(new Set(tasks.map(t=>t.system)).size,4);
  }
  const report=releaseReport(models,[]);
- assert.equal(report.expected,240);assert.equal(report.status,'blocked');assert.equal(report.human.agreement,null);
+ assert.equal(report.expected,264);assert.equal(report.status,'blocked');assert.equal(report.human.agreement,null);
  const args=['reviewed','freeform','explorations'].map(file=>read('demo/'+file+'.json'));
  const deck=comparisonDeck(...args);
  assert.equal(deck.length,24);
@@ -209,13 +210,103 @@ test('instruction revisions keep the user request and baseline fixed',()=>{
  assert.throws(()=>trialBatch(meta,42,['light'],99));
 });
 
-test('the real independent review passes and a later interaction failure would veto it',()=>{
+test('the historical visual approval remains inspectable after the project owner rejects the composition',()=>{
  const args=['reviewed','freeform','explorations'].map(file=>read('demo/'+file+'.json'));
  const run=visualGallery('eclipse',...args).runs.find(r=>r.model.id==='qwen3-4b');
  const {verdict,functionalDefects}=run.conditions.after.independent;
  assert.deepEqual(verdict.evidence.map(e=>[e.slot,e.result.preference]),[['B','B'],['A','A']]);
  assert.deepEqual(functionalDefects,[]);
- assert.equal(run.decision,'approve');
+ assert.equal(run.conditions.after.humanReview.decision,'reject');
+ assert.equal(run.decision,'hold');
+ delete run.conditions.after.humanReview;
+ delete args[0].runs.find(r=>r.humanReview).humanReview;
+ assert.equal(visualGallery('eclipse',...args).runs.find(r=>r.model.id==='qwen3-4b').decision,'approve');
  functionalDefects.push('touch did not reveal result');
  assert.equal(visualGallery('eclipse',...args).runs.find(r=>r.model.id==='qwen3-4b').decision,'hold');
+});
+
+test('the reference pilot shares product imagery while art direction stays scoped',async()=>{
+ const {pilotReference,scopedPilotReferences,suppliedImageHTML,generationImageFiles}=await import('../src/design-references.mjs');
+ const {designMessages}=await import('../src/benchmark.mjs');
+ const {readPilotMedia}=await import('../scripts/pilot-media.mjs');
+ const media=await readPilotMedia();
+ for(const task of ['shop','record']){
+  const ref=pilotReference(task);
+  const original=designMessages(task,0),guided=designMessages(task,1);
+  assert.equal(original.user,guided.user);
+  assert.ok(original.user.includes(ref.asset));
+  assert.ok(guided.system.includes(ref.principle));
+  assert.ok(!original.system.includes(ref.principle));
+  assert.deepEqual(scopedPilotReferences(task,'other',media),[]);
+  assert.equal(scopedPilotReferences(task,'demo',media)[0].image,media[ref.imageFile]);
+  assert.deepEqual(generationImageFiles(task,0),[ref.asset]);
+  assert.deepEqual(generationImageFiles(task,1),[ref.asset,ref.imageFile]);
+  const html='<img alt="Product" src="./'+ref.asset+'"><img src="absent.webp">';
+  assert.equal(suppliedImageHTML(html,task,3,media),html);
+  assert.equal(suppliedImageHTML(html,task,4,media),html.replace('./'+ref.asset,media[ref.asset]));
+ }
+ const eclipse=designMessages('eclipse',1).system;
+ assert.match(eclipse,/centered stack/);assert.match(eclipse,/observation sheet/);
+});
+
+test('portable briefs and model callbacks use matching project references',async()=>{
+ const {composeBrief}=await import('../src/core.mjs');
+ const pack=read('packs/studio/pack.json'),screen=read('examples/invoice.screen.json');
+ const ref={scope:screen.project,brand:pack.id,approved:true,principle:'Keep the payment decision aligned with its amount.'};
+ pack.source.references=['brand.md',ref,{...ref,scope:'elsewhere',principle:'Other project reference'},{...ref,screen:'different',principle:'Other screen reference'}];
+ for(const compact of [true,false]){
+  const brief=composeBrief(pack,screen,undefined,{compact});
+  assert.ok(brief.includes(ref.principle));assert.ok(!brief.includes('Other project reference'));assert.ok(!brief.includes('Other screen reference'));assert.ok(!brief.includes('[object Object]'));
+ }
+});
+
+test('a visual critique is repaired before an ineligible direction with fewer notes',()=>{
+ const m=read('examples/benchmark-models.json')[0];
+ const rows=trialBatch({id:m.repository,sha:m.revision},42,['record']).map(r=>({...r,raw:'draft '+r.pass,verdict:{defects:['small action'],evidence:[]}}));
+ rows[3].verdict={defects:['Oversized transport','Unrelated box'],evidence:[{slot:'B',result:{A:rating(4),B:rating(3)}}]};
+ const next=repairJob(rows);
+ assert.equal(next.direction,3);assert.match(next.feedback,/Oversized transport/);assert.match(next.feedback,/Strength of the original/);
+});
+
+test('a visual repair receives the scoped reference and the original’s strengths',async()=>{
+ const ref={scope:contract.project,brand:'rail',approved:true,principle:'Keep the route readable.',image:picture('ticket')};
+ const replies=[];
+ await runJudgment({...settings,brand:'rail',references:[ref],generate:()=>candidate.candidate,
+  inspect:async name=>entry(name),reviewer:{id:'another',review:({screens})=>{
+   const base=Object.keys(screens).find(slot=>screens[slot][0].image===picture('original'));
+   const guided=base==='A'?'B':'A';
+   return {[base]:{...rating(4),strength:'Aligned stops identify the route.'},[guided]:rating(3),preference:base,reason:'The original groups its train times.'};
+  }},repair:async next=>{replies.push(next);return next.draft;}});
+ assert.equal(replies.length,3);
+ for(const reply of replies){
+  assert.deepEqual(reply.originalStrengths,['Aligned stops identify the route.']);
+  assert.deepEqual(reply.references,[{principle:ref.principle,image:ref.image}]);
+ }
+});
+
+test('the eight pilot votes use the rendered pair, including held results',async()=>{
+ const {pilotDeck,withPilot}=await import('../src/gallery.mjs');
+ const {readPilotMedia}=await import('../scripts/pilot-media.mjs');
+ const current=read('demo/reviewed.json'),archive=read('demo/freeform.json'),earlier=read('demo/explorations.json'),pilot=read('demo/reference-pilot.json');
+ const media=await readPilotMedia(),deck=pilotDeck(current,archive,pilot,media);
+ const digests=Object.fromEntries(Object.keys(media).map(name=>[name,createHash('sha256').update(readFileSync('references/pilot/'+name)).digest('hex')]));
+ assert.deepEqual(pilot.mediaDigests,digests);
+ assert.equal(deck.length,8);
+ assert.equal(new Set(deck.map(p=>p.product+'/'+p.model)).size,8);
+ for(const p of deck){
+  const run=visualGallery(p.product,current,archive,withPilot(earlier,pilot),p.model,'auto',media).runs.find(r=>r.model.id===p.model);
+  assert.equal(p.standard,run.conditions.before.html);assert.equal(p.free,run.conditions.after.html);
+  assert.equal(run.conditions.first.variant,1);
+ }
+});
+
+test('the published pilot counts reproduce from its recorded attempts',()=>{
+ const gallery=read('demo/reference-pilot.json'),pairs=new Map();
+ for(const row of gallery.runs){
+  const key=pairID(row);
+  if(!pairs.has(key))pairs.set(key,[]);
+  pairs.get(key).push(row);
+ }
+ const report=releaseReport(read('examples/benchmark-models.json'),[...pairs.values()]);
+ assert.deepEqual(report,read('docs/reference-pilot.json'));
 });

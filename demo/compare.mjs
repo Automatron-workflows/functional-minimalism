@@ -7,7 +7,8 @@ import {pairedRuns,renderPair} from '../src/pairs.mjs';
 import {designSignals} from '../src/browser.mjs';
 import {products,trialRequest,trialSeeds,scopedRequest} from '../src/experiment.mjs';
 import {experimentRuns,mountProduct,productHTML} from '../src/product-views.mjs';
-import {visualGallery,comparisonDeck,previewSide} from '../src/gallery.mjs';
+import {pilotReference,generationImageFiles,loadPilotMedia,suppliedImageHTML} from '../src/design-references.mjs';
+import {visualGallery,comparisonDeck,previewSide,withPilot,pilotDeck} from '../src/gallery.mjs';
 import {setupPreference,applyPreferences} from './preferences.mjs';
 import {studies,studyDraft,studySelection} from '../src/studies.mjs';
 import {renderStudy,recordedStudy} from '../src/study-views.mjs';
@@ -22,6 +23,7 @@ const emptyMemory={schema:'design-harness.memory/1',decisions:[]};
 const STORE_KEY='functional-minimalism.lab.connection.v1';
 const state={prompt:'',busy:false,connection:null,connector:null,abort:null,results:new Map(),targets:[],liveCards:new Map(),side:'after',viewer:null};
 let data=null;
+let observationSheetURL;
 
 const prompt=$('#prompt'),grid=$('#models-grid'),runButton=$('#run'),runLabel=$('#run-label'),runStatus=$('#run-status'),liveModel=$('#live-model'),showRecordedButton=$('#show-recorded'),recordedNote=$('#recorded-note');
 const connectorNote=$('#connector-note');
@@ -45,7 +47,20 @@ async function loadRecordings(playground){
  if(freeform){
   const [current,archive,experiments]=await Promise.all([globalThis.__labData?.reviewedArchive??fetchJSON('./reviewed.json'),globalThis.__labData?.freeformArchive??fetchJSON('./freeform.json'),globalThis.__labData?.experimentsV3??fetchJSON('./explorations.json')]);
   if(params.get('series')==='original')return freeformRuns(product,archive,params.get('pass')??'auto');
-  return {...visualGallery(product,current,archive,experiments,selected,params.get('pass')??'auto'),deck:comparisonDeck(current,archive,experiments)};
+  if(params.get('series')==='previous-pilot')return {...visualGallery(product,current,archive,experiments,selected,params.get('pass')??'auto'),deck:comparisonDeck(current,archive,experiments)};
+  const [pilot,media]=await Promise.all([
+   globalThis.__labData?.referencePilot??fetchJSON('./reference-pilot.json'),
+   globalThis.__labData?.pilotMedia??loadPilotMedia(async name=>{
+    const response=await fetch('../references/pilot/'+name);
+    if(!response.ok)throw Error('Reference image unavailable');
+    const blob=await response.blob();
+    return new Promise((resolve,reject)=>{
+     const reader=new FileReader();reader.onload=()=>resolve(reader.result);reader.onerror=reject;reader.readAsDataURL(blob.slice(0,blob.size,'image/webp'));
+    });
+   })
+  ]);
+  return {...visualGallery(product,current,archive,withPilot(experiments,pilot),selected,params.get('pass')??'auto',media),
+   media,deck:pilotDeck(current,archive,pilot,media)};
  }
  const archive=params.get('series')==='archive'||params.get('view')==='reviewed'||['beam-free','claude-haiku-5-5','longcat-2.5-free','qwen3.8-flash'].includes(selected);
  if(!archive){
@@ -149,7 +164,7 @@ function renderRunButton(){
 const stage=$('#stage'),picker=$('#model'),overview=$('#overview'),review=$('#review'),expand=$('#expand');
 const params=new URLSearchParams(location.search);
 // Old invoice bookmarks (including the reference) keep their original target.
-const freeform=params.get('series')==='freeform'||Object.hasOwn(freeformTasks,params.get('product'))||
+const freeform=['freeform','previous-pilot'].includes(params.get('series'))||Object.hasOwn(freeformTasks,params.get('product'))||
  !['product','series','model','view','mode','layout','selftest'].some(key=>params.has(key));
 const product=freeform?(Object.hasOwn(designTasks,params.get('product'))?params.get('product'):'eclipse'):Object.hasOwn(products,params.get('product'))||Object.hasOwn(studies,params.get('product'))?params.get('product'):params.has('product')?'invoice':(['view','model','series','layout'].some(key=>params.has(key))?'invoice':'shop');
 const seed=trialSeeds.find(n=>n===Number(params.get('seed')))??trialSeeds[0];
@@ -179,7 +194,8 @@ function initFreeformInfo(){
  };
  setupPreference(()=>{
   const r=activeRun();
-  return {product,model:r.model.id,revision:r.model.revision,mode:(r.exploration?'direction-':r.tested?'reviewed-':'freeform-')+(r.conditions.after.variant??r.conditions.after.round??0),untrusted:true,seed:r.conditions.before.seed,standard:r.conditions.before.html,free:r.conditions.after.html};
+  const mode=r.conditions.before.recipe>=4?'reference-pilot-'+r.conditions.after.pass:(r.exploration?'direction-':r.tested?'reviewed-':'freeform-')+(r.conditions.after.variant??r.conditions.after.round??0);
+  return {product,model:r.model.id,revision:r.model.revision,mode,untrusted:true,seed:r.conditions.before.seed,standard:r.conditions.before.html,free:r.conditions.after.html};
  },data.deck);
  $('#about-title').textContent='How to compare';
  $('#about p').textContent='Both screens use the same model, task and settings. Each was written from scratch. Scripts and external resources are blocked.';
@@ -190,12 +206,20 @@ function initFreeformInfo(){
  $('[data-open="about"]').addEventListener('click',()=>{
   const run=activeRun();
   $('#about .key + p').textContent=run.model.label+' · Seed '+run.conditions.before.seed+' · '+fmtDate(run.createdAt);
+  const guided=run.conditions.after;
+  if(guided.recipe>=4){
+   $('#about p').textContent='Both screens use the same checkpoint, request, batch seed and sampling settings. The model chose the layout and wrote the HTML. Each revision edits a recorded draft.';
+   $('#about .key').innerHTML='<dt>Before</dt><dd>Task and any supplied product image</dd><dt>After</dt><dd>Same inputs with reference guidance and review</dd>';
+  }else{
+   $('#about p').textContent='Both screens use the same model, task and settings. The original replies are available below.';
+   $('#about .key').innerHTML='<dt>Before</dt><dd>Task only</dd><dt>After</dt><dd>Task and a written design brief</dd>';
+  }
   evidence.replaceChildren();
   if(run.tested){
    const p=document.createElement('p');
    const verdict=run.conditions.after.independent?.verdict??run.conditions.after.verdict;
    const blocked=run.conditions.after.independent?.functionalDefects;
-   p.textContent=blocked?.length?'Interaction check failed. '+blocked.join(' · '):run.decision==='approve'?'Independent visual and functional checks passed.':(verdict?.reason??'This recording has no independent visual approval.')+' The action is simulated.';
+   p.textContent=run.conditions.after.humanReview?.reason??(blocked?.length?'Interaction check failed. '+blocked.join(' · '):run.decision==='approve'?'Independent visual and functional checks passed.':(verdict?.reason??'This recording has no independent visual approval.')+' The action is simulated.');
    evidence.append(p);
    if(verdict?.evidence?.length){
     const details=document.createElement('details'),summary=document.createElement('summary');
@@ -211,6 +235,23 @@ function initFreeformInfo(){
    const p=document.createElement('p');
    p.textContent='Earlier recording. Checks cover layout and content only.';
    evidence.append(p);
+  }
+  const reference=run.conditions.after.recipe===4&&pilotReference(product);
+  if(reference){
+   const details=document.createElement('details'),summary=document.createElement('summary'),img=new Image(),p=document.createElement('p');
+   summary.textContent='Reference · '+reference.title;
+   img.src=data.media[reference.imageFile];img.alt='Authored composition study: '+reference.title;img.style.maxWidth='100%';
+   p.textContent=reference.principle;details.append(summary,img,p);
+   if(product==='eclipse'){
+    const sheet=document.createElement('a');
+    const embedded=globalThis.__labData?.observationSheet;
+    observationSheetURL??=embedded?URL.createObjectURL(new Blob([embedded],{type:'text/html'})):'../references/pilot/observation-sheet.html';
+    sheet.href=observationSheetURL;sheet.target='_blank';sheet.rel='noopener';sheet.textContent='Try the authored observation sheet';details.append(sheet);
+   }
+   for(const url of [reference.source,reference.related].filter(Boolean)){
+    const a=document.createElement('a');a.href=url;a.textContent='Research on '+new URL(url).hostname;a.target='_blank';a.rel='noopener';details.append(a);
+   }
+   evidence.append(details);
   }
   const notes=findingsFor(run.conditions[state.side]);
   if(run.conditions.after.pass==='polish'){
@@ -233,12 +274,13 @@ function initFreeformInfo(){
    if(!row)continue;
    const detail=document.createElement('details'),summary=document.createElement('summary'),pre=document.createElement('pre');
    summary.textContent=title+' · Prompt and reply'+(row.finish==='stop'?'':' · Token limit');
-   const checks=Object.entries(row.checks).map(([width,issues])=>width+' px · '+(issues.join(', ')||'No findings')).join('\n');
+   const checks=Object.entries(row.checks).map(([width,issues])=>width+' px · '+(issues.join(', ')||'Checks passed')+(row.observations?.[width]?.length?' · Inspect '+row.observations[width].join(', '):'')).join('\n');
    pre.textContent=[checks,row.model+' @ '+row.revision,'Temperature '+row.temperature+' · Token limit '+row.maxTokens+' · Repetition penalty '+(row.repetitionPenalty??1),row.system,row.user,...(row.feedback?[row.previousDraft,row.feedback]:[]),row.raw].join('\n\n');
    detail.append(summary,pre);evidence.append(detail);
   }
   if(params.get('series')!=='original'){
    const link=document.createElement('a');link.href='?series=original&product='+product;
+   if(reference)link.href='?series=previous-pilot&product='+product+'&model='+selected;
    link.textContent='Previous recordings';evidence.append(link);
   }
  });
@@ -331,8 +373,7 @@ function productLinks(){
   const query=new URLSearchParams({product:target,model:selected,view:state.side==='before'?'before':'after'});
   if(data.freeform)query.delete('view');
   else query.set('seed',seed);
-  if(data.freeform&&params.get('series')==='original')query.set('series','original');
-  else if(data.freeform)query.set('series','freeform');
+  if(data.freeform)query.set('series',['original','previous-pilot'].includes(params.get('series'))?params.get('series'):'freeform');
   else if(data.paired)query.set('mode',comparison);
   else if(data.local){query.set('series','previous');if(Object.hasOwn(products,target))query.set('mode',composition);}
   if(all)query.set('layout','all');
@@ -448,7 +489,7 @@ function syncURL(){
   const url=new URL(location.href);
   if(data.local)url.searchParams.set('product',product);
   if(data.freeform){
-   if(!Object.hasOwn(freeformTasks,product))url.searchParams.set('series','freeform');
+   if(!Object.hasOwn(freeformTasks,product)&&!url.searchParams.has('series'))url.searchParams.set('series','freeform');
    if(activeRun()?.conditions.first&&$('#revision').value!==String(activeRun().recommended))url.searchParams.set('pass',$('#revision').value);
    else url.searchParams.delete('pass');
   }
@@ -676,7 +717,7 @@ function preferredModels(connection){
 function liveTargetsFor(connection){
  if(!connection)return[];
  if(connection.provider==='connector')return state.connector?.models??[];
- return preferredModels(connection).slice(0,4).map(model=>({id:model.id,label:model.label,free:!!model.free}));
+ return preferredModels(connection).slice(0,4).map(model=>({id:model.id,label:model.label,free:!!model.free,visionInput:!!model.visionInput}));
 }
 function setBusy(busy){state.busy=busy;$('[data-open="playground"]').disabled=busy;$('#cancel').hidden=!busy;showRecordedButton.disabled=busy;renderRunButton();}
 // Inspect untrusted markup in an inert template. Never mount it in the host
@@ -738,15 +779,24 @@ async function runComparison(){
       catch{throw new Error('Invalid layout response');}
      }
      const nativeTask=data.freeform&&promptText===data.study.prompt;
-     const baseline=await call(nativeTask?designMessages(product,0):paired?matched('before'):experiment?messages('standard'):exact?studyDraft(data.study):buildBaselineMessages(request));
-     const beforeHTML=paired?pairedHTML(baseline.text):experiment?draw('standard',baseline.text):sanitizeHTML(extractHTML(baseline.text));
+     const nativeMessages=variant=>{
+      let messages=designMessages(product,variant);
+      if(variant)messages=applyPreferences(messages,product);
+      if(!connector&&target.visionInput&&data.media){
+       messages.images=generationImageFiles(product,variant).map(name=>({label:name.endsWith('-study.webp')?'Composition reference':'Supplied product image',url:data.media[name]}));
+      }
+      return messages;
+     };
+     const baseline=await call(nativeTask?nativeMessages(0):paired?matched('before'):experiment?messages('standard'):exact?studyDraft(data.study):buildBaselineMessages(request));
+     const nativeHTML=text=>suppliedImageHTML(sanitizeHTML(extractHTML(text)),product,nativeTask?4:0,data.media);
+     const beforeHTML=paired?pairedHTML(baseline.text):experiment?draw('standard',baseline.text):nativeHTML(baseline.text);
      markLiveCard(target,'Harness');
      const context=presetContext(promptText,preset(),data.gallery);
      const composed=!!(exact||!data.paired&&!data.freeform&&context.preset?.referenceHTML);
-     const harness=await call(nativeTask?applyPreferences(designMessages(product,activeRun()?.conditions.after.direction??(activeRun()?.conditions.after.variant||1)),product):paired?matched('after'):experiment?messages('scoped'):exact?studySelection(data.study,baseline.text):composed?buildCompositionMessages(promptText,baseline.text):guidedHTML(request));
+     const harness=await call(nativeTask?nativeMessages(activeRun()?.conditions.after.direction??([1,2,3].includes(activeRun()?.conditions.after.variant)?activeRun().conditions.after.variant:1)):paired?matched('after'):experiment?messages('scoped'):exact?studySelection(data.study,baseline.text):composed?buildCompositionMessages(promptText,baseline.text):guidedHTML(request));
      let afterHTML;
      try{
-      afterHTML=paired?pairedHTML(harness.text):experiment?draw('scoped',harness.text):exact?renderStudy(product,harness.text):composed?renderAtelier(harness.text,data.fixtures[context.preset.id],context.preset.referenceHTML):sanitizeHTML(extractHTML(harness.text));
+      afterHTML=paired?pairedHTML(harness.text):experiment?draw('scoped',harness.text):exact?renderStudy(product,harness.text):composed?renderAtelier(harness.text,data.fixtures[context.preset.id],context.preset.referenceHTML):nativeHTML(harness.text);
      }catch{throw new Error('Invalid layout response');}
      if(!composed){
       const defects=previewDefects(afterHTML,promptText);

@@ -1,4 +1,4 @@
-import {reviewDesign} from './judgment.mjs';
+import {reviewDesign,judgmentContext} from './judgment.mjs';
 // Pure, browser-compatible contracts and checks. No model or service dependency.
 const keyPattern = /^[a-z][a-z0-9]*(?:[.-][a-z0-9]+)*$/;
 const object = value => value !== null && typeof value === 'object' && !Array.isArray(value);
@@ -235,7 +235,7 @@ export const visualJudgment='Judge the silhouette at a glance. Choose a relation
 export const reductionRule='Start with the smallest usable version. Keep the brief private. Begin with the object, the facts needed to decide and the direct action. Default every extra to absent. Add it only if its removal breaks the task, understanding, access, recovery or a specific approved brand requirement. Give each purpose one home. Subtract repeated copy and its wrapper. Preserve meaningful content, labels, units, consequences and state. Stop once the task works.';
 
 function designContext(pack,contract){
-  const references=Array.isArray(pack.source.references)?pack.source.references:[];
+  const references=Array.isArray(pack.source.references)?pack.source.references.filter(r=>typeof r==='string'):[];
   const tokens=Object.entries(pack.tokens);
   const resolved=resolveTokens(pack.tokens);
   const examples=new Map();
@@ -264,11 +264,13 @@ export function composeBrief(pack, contract, memory={schema:'design-harness.memo
   const pattern=contract.pattern?(pack.patterns??[]).find(p=>p.id===contract.pattern):null;
   invariant(!contract.pattern||pattern,`Unknown contract pattern: ${contract.pattern}`);
   const decisions=selectDecisions(memory,{pack:pack.id,project:contract.project,screen:contract.id});
+  const context=judgmentContext({contract,brand:pack.id,references:options.references??pack.source.references??[],preferences:options.preferences});
+  const guidance=[...context.references.map(r=>r.principle),...context.preferences];
   if(options.compact)return [
     `# ${contract.id} | ${pack.id}@${pack.version}`,
     `Task: ${contract.goal}\nObject: ${contract.object}\nAction: ${contract.primaryAction}\nLayout: ${contract.composition}${pattern?`\nPattern: ${pattern.id} (${pattern.object}) · ${pattern.structure.join(" → ")}`:''}`,
     `Preserve: ${contract.essential.join('; ')}`,
-    designContext(pack,contract),
+    designContext(pack,contract),...guidance,
     ...(surfaceBrief(contract)?[surfaceBrief(contract)]:[]),
     `Rules:\n${[...pack.principles,...(pattern?.rules??[])].join('\n')}`,
     `Components:\n${components.map(c=>`${c.name}=${c.source}#${c.export} [${c.variants.join('|')}] ${c.rules.join(' ')}`).join('\n')}`,
@@ -282,7 +284,7 @@ export function composeBrief(pack, contract, memory={schema:'design-harness.memo
     designContext(pack,contract),
     ...(surfaceBrief(contract)?[`## Interface decisions\n${surfaceBrief(contract)}`]:[]),
     ...(pattern?[`## Composition pattern\n${pattern.structure.map(x=>`- ${x}`).join('\n')}\n${pattern.rules.map(x=>`- ${x}`).join('\n')}`]:[]),
-    `## Design judgment\n${pack.principles.map(x=>`- ${x}`).join('\n')}`,
+    `## Design judgment\n${[...pack.principles,...guidance].map(x=>`- ${x}`).join('\n')}`,
     `## Components\n${components.map(c=>`- ${c.name}: ${c.source} → ${c.export}; variants: ${c.variants.join(', ')}. ${c.rules.join(' ')}`).join('\n')}`,
     `## Accepted decisions\n${decisions.length?decisions.map(d=>`- [${d.scope}:${d.target}] ${d.rule} Reason: ${d.reason}`).join('\n'):'No accepted scoped decisions yet.'}`,
     `## Evidence before delivery\nRender ${contract.viewports.join(', ')}px widths. Exercise: ${contract.states.join(', ')}. Keep essential information visible in ready and confirmation states. Check keyboard, focus, contrast, enlarged text, and reduced motion. Record actual evidence; a model opinion is not a test.`,
@@ -581,7 +583,9 @@ export function reviewSignals(signals,policy={}){
 // An adapter supplies the model and renders its candidate in the real host.
 // Rejected candidates stay in history and never occupy the deliverable slot.
 export async function verifyDesign({pack,contract,memory,compose,render,exercise,repair,original,judge,visual}){
- const brief=composeBrief(pack,contract,memory,{compact:true});
+ const references=visual?.references??pack.source.references??[];
+ const context=visual&&judgmentContext({...visual,references,brand:pack.id,contract});
+ const brief=composeBrief(pack,contract,memory,{compact:true,references,preferences:visual?.preferences});
  invariant(contract.restraint&&typeof compose==='function'&&typeof render==='function'&&typeof exercise==='function','Verification requires a scoped contract, composition, rendered evidence and interaction checks');
  const history=[];
  async function inspect(candidate,pass){
@@ -601,12 +605,12 @@ export async function verifyDesign({pack,contract,memory,compose,render,exercise
  const priorApproved=baseline?.valid&&(!visual||visual.originalApproved===true);
  const visualEntry=check=>check&&({candidate:check.entry.candidate,model:check.evidence.model??visual.generator,
   functional:check.valid,frames:check.evidence.frames,approved:check===baseline&&priorApproved});
- let candidate=await compose(brief);
+ let candidate=await compose(brief,context);
  for(let pass=0;pass<=3;pass++){
   const check=await inspect(candidate,pass);
   const {entry,evidence,valid}=check;
   if(valid&&visual){
-   const verdict=await reviewDesign({...visual,brand:pack.id,contract,original:visualEntry(baseline),candidate:visualEntry(check)});
+   const verdict=await reviewDesign({...visual,references,brand:pack.id,contract,original:visualEntry(baseline),candidate:visualEntry(check)});
    entry.review=verdict;
    if(verdict.decision==='approve')return {status:'pass',candidate,source:'guided',history};
    if(!verdict.defects.length)break;
@@ -622,7 +626,7 @@ export async function verifyDesign({pack,contract,memory,compose,render,exercise
    else return {status:'pass',candidate,source:'guided',history};
   }
   if(pass===3||typeof repair!=='function')break;
-  candidate=await repair({brief,...entry,pass:pass+1});
+  candidate=await repair({brief,context,...entry,pass:pass+1});
  }
  return priorApproved?keep():{status:'blocked',history};
 }

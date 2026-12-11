@@ -1,5 +1,7 @@
 # Functional Minimalism v1.0 implementation status
 
+The [11 December reference pilot](REFERENCE-PILOT.md) records eight fresh Before and After comparisons across rail, music, furniture and astronomy. The local demo includes the first direction, revisions, reference studies and blind voting.
+
 [Visual judgment preview](JUDGMENT.md) · Compare actual model outputs, inspect three guided directions and rate anonymous pairs. Only independently reviewed improvements qualify for strict delivery. [Pilot evidence](benchmark-v3.json).
 
 [Earlier model review](SELF-REVIEW.md) · The previous study covered six models. Fresh runs on three models cover a record player, eclipse reminder and rail ticket. Each trial keeps the original HTML and every revision. A working original wins ties in product review.

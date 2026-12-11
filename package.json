@@ -15,6 +15,7 @@
   "exports": {
     ".": "./src/core.mjs",
     "./judgment": "./src/judgment.mjs",
+    "./references": "./src/design-references.mjs",
     "./vision": "./src/vision.mjs",
     "./browser": "./src/browser.mjs",
     "./node": "./src/node.mjs",

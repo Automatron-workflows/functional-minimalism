@@ -126,5 +126,17 @@
         "sha256": "77190cd1dcf244522869bf923558340112b26d7db2ef3692f88407dd9b33c25d"
       }
     ]
+  },
+  {
+    "id": "granite-4-1b",
+    "label": "Granite 4.0 1B",
+    "repository": "mlx-community/granite-4.0-h-1b-4bit",
+    "revision": "a5a21e23f01a461f501dcd2b7a34c9efc6fba6a6",
+    "weights": [
+      {
+        "file": "model.safetensors",
+        "sha256": "1dceb7c335a9bdd95231f0d7d0c524fddaaf6e00cebc99d3f672deace5d4b471"
+      }
+    ]
   }
 ]

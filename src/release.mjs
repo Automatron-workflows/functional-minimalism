@@ -83,7 +83,7 @@ export function releaseReport(models,batches,ratings=[]){
  const preference=wins+losses?wins/(wins+losses):null,agreement=heldOut?agree/heldOut:null;
  const coverage=approved/expected.size;
  const instructions=[...new Set(batches.map(batch=>batch[0].recipe??1))];
- return {status:instructions.length===1&&expected.size===240&&measured.size===expected.size&&!unsafe&&coverage>=.7&&
+ return {status:instructions.length===1&&expected.size>=11*Object.keys(designTasks).length*benchmarkSeeds.length&&measured.size===expected.size&&!unsafe&&coverage>=.7&&
   preference>=.8&&agreement>=.85&&ratedPairs.size>=24&&wins+losses>=24?'eligible':'blocked',
   instructions,expected:expected.size,completed:measured.size,missing:expected.size-measured.size,approved,unsafe,coverage,
   documents,revisions,truncated,retained,rescued,unresolved:measured.size-approved-retained,failedDocuments:failures,unchanged,

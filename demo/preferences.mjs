@@ -55,7 +55,10 @@ export function setupPreference(getPair,deck=[]){
   const a=document.createElement('a');a.download='design-preferences.json';a.href=url;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
  };
  function show(i){
-  switches.forEach((el,n)=>el.setAttribute('aria-pressed',String(n===i)));
+  switches.forEach((el,n)=>{
+   el.setAttribute('aria-pressed',String(n===i));
+   el.disabled=seen.size===0&&n!==i;
+  });
   frame.title='Design '+(i?'B':'A');
   frame.srcdoc=pair[order[i]];
  }
@@ -63,6 +66,7 @@ export function setupPreference(getPair,deck=[]){
   if(!dialog.open||!frame.hasAttribute('srcdoc'))return;
   if(!pair.untrusted&&frame.contentDocument?.querySelector('main'))mountProduct(frame.contentDocument);
   seen.add(frame.title);
+  for(const tab of switches)tab.disabled=false;
   for(const button of fields.children)button.disabled=seen.size!==2;
  });
  switches.forEach((el,i)=>el.onclick=()=>show(i));

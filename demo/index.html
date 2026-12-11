@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="Compare original model-generated interfaces with and without design guidance."><meta name="color-scheme" content="dark"><meta name="theme-color" content="#101211"><meta property="og:title" content="Functional Minimalism · Model comparison"><meta property="og:description" content="Compare six models with and without design guidance. Inspect the original replies and judge the results blind."><meta property="og:type" content="website"><title>Functional Minimalism · Model comparison</title><link rel="icon" href="./mark.svg"><link rel="stylesheet" href="./brand.css?v=2026-12-07-9"></head>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="Compare original model-generated interfaces with and without design guidance."><meta name="color-scheme" content="dark"><meta name="theme-color" content="#101211"><meta property="og:title" content="Functional Minimalism · Model comparison"><meta property="og:description" content="Compare model outputs with and without design guidance. Inspect the original replies and judge the results blind."><meta property="og:type" content="website"><title>Functional Minimalism · Model comparison</title><link rel="icon" href="./mark.svg"><link rel="stylesheet" href="./brand.css?v=2026-12-07-10"></head>
 <body><a class="skip" href="#lab">Skip to comparison</a><div class="wrap">
 <header class="header">
   <a class="wordmark" href="./">functional minimalism</a>
@@ -43,7 +43,6 @@
   <div class="stage-tools" hidden>
     <button id="overview" class="quiet">All four models</button>
     <button id="settings" class="quiet" data-open="experiment" hidden>Free composition</button>
-    <select id="revision" class="quiet" aria-label="Guided result" hidden></select>
     <button id="blind" class="quiet" hidden>Blind test</button>
     <button id="review" class="quiet" aria-pressed="false" aria-controls="review-note">Reviewed</button>
     <button id="reference" class="quiet" aria-haspopup="dialog" hidden>Reference</button>
@@ -66,19 +65,33 @@
  </form>
 </dialog>
 <dialog class="viewer" id="preference" aria-label="Blind comparison">
- <div class="viewer-head"><div class="all-switch" role="group" aria-label="Compare designs"><button id="choice-a">A</button><button id="choice-b">B</button></div><button class="icon" data-close aria-label="Close blind comparison">×</button></div>
+ <div class="viewer-head"><div class="all-switch" role="group" aria-label="Compare designs"><button id="choice-a">A</button><button id="choice-b">B</button></div><span id="vote-progress"></span><button class="icon" data-close aria-label="Close blind comparison">×</button></div>
  <div class="viewer-stage"><iframe title="Design comparison" sandbox="allow-same-origin"></iframe></div>
  <form id="rating">
-  <div id="criteria"></div>
-  <button type="submit" class="apply" disabled>Save &amp; reveal</button>
+  <div id="criteria" role="group" aria-label="Which design do you prefer?"></div>
+  <select id="vote-reason" aria-label="Remember a preference for this product" hidden></select>
+  <button id="next-vote" class="apply" type="button" hidden>Next</button>
   <output hidden></output><button id="undo-vote" type="button" class="quiet" hidden>Undo</button>
  </form>
+</dialog>
+<dialog id="library" aria-label="Design studies">
+ <div class="dialog-head"><select aria-label="Study category"></select><button class="icon" data-close aria-label="Close studies">×</button></div>
+ <article aria-label="Illustrative design study">
+  <div class="study-art" aria-hidden="true"></div>
+  <strong data-field="object"></strong><span data-field="fact"></span><span data-field="action"></span>
+ </article>
+ <div class="study-controls"><button class="quiet" id="prev-study" aria-label="Previous study">←</button><output></output><button class="quiet" id="next-study" aria-label="Next study">→</button><button class="quiet" id="use-study"></button></div>
+ <p data-field="principle"></p><details><summary>Design notes</summary><p data-field="detail"></p><p data-field="counterexample"></p></details>
 </dialog>
 <dialog id="about" aria-labelledby="about-title">
   <div class="dialog-head"><h2 id="about-title">One invoice, four models</h2><button class="icon" data-close aria-label="Close about">×</button></div>
   <p>Each model drafted the same fictional invoice, then revised it with Functional Minimalism and the Atelier design system. No money moves.</p>
   <dl class="key"><dt>Before</dt><dd>First draft</dd><dt>After</dt><dd>Raw second pass</dd><dt>Reviewed</dt><dd>Accepted edits and notes</dd><dt>Reference</dt><dd>New Atelier design study, separate from the model runs</dd></dl>
   <p>One recording per model, made before v1.0. These examples do not measure usability.</p>
+  <label id="versions" hidden>Guided draft <select id="revision" aria-label="Guided draft" hidden></select></label>
+  <button type="button" class="quiet" id="open-library">Design studies</button>
+  <button type="button" class="quiet" id="calibrate" hidden>Calibrate</button>
+  <details id="taste"><summary>My choices</summary><p>Saved on this device. Optional preferences apply to this product only.</p><div id="votes"></div><button type="button" class="quiet" id="export-votes" hidden>Export choices</button></details>
   <a id="collection" class="header-link" href="?product=shop">Earlier component studies</a>
   <div id="experiment-links" hidden></div>
   <div class="dialog-footer"><a id="series" href="?series=archive">November archive</a><a href="./workshop.html">Workshop</a><a href="../gallery/">Gallery</a><a href="../README.md">Guide</a><a href="https://github.com/Automatron-workflows/functional-minimalism">GitHub</a></div>
@@ -102,4 +115,4 @@
 <p>Open the project in your agent and ask it to build from <code>.design-harness/START_HERE.md</code>. Test the result before accepting any corrections.</p>
 <p>Already have a design system? Follow the <a href="../README.md">existing project guide</a> to inspect and approve your own components.</p></details></dialog>
 <dialog id="viewer" class="viewer" aria-labelledby="viewer-title"><div class="viewer-head"><div><h2 id="viewer-title">Recorded design</h2><p class="viewer-meta" id="viewer-meta"></p></div><div class="viewer-controls"><div class="all-switch viewer-switch" role="group" aria-label="Design state"><button type="button" data-viewer-side="before" aria-pressed="false">Before</button><button type="button" data-viewer-side="after" aria-pressed="true">After</button></div><button class="icon" type="button" data-close aria-label="Close comparison">×</button></div></div><div class="viewer-stage" id="viewer-stage"><iframe id="viewer-frame" title="Recorded design" sandbox=""></iframe></div><p class="viewer-note"></p></dialog>
-<script type="module" src="./compare.mjs?v=2026-12-07-9"></script></body></html>
+<script type="module" src="./compare.mjs?v=2026-12-07-10"></script></body></html>

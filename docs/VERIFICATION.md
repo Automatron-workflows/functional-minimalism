@@ -1,6 +1,10 @@
-# Functional Minimalism verification · 7 December 2026
+# Functional Minimalism verification · 11 December 2026
 
-[Model review](SELF-REVIEW.md) · Compare six models in one gallery. Fresh runs on three models cover a record player, eclipse reminder and rail ticket. Each trial keeps the original HTML and every revision. A working original wins ties in product review.
+The [11 December reference pilot](REFERENCE-PILOT.md) records eight fresh Before and After comparisons across rail, music, furniture and astronomy. The local demo includes the first direction, revisions, reference studies and blind voting.
+
+[Visual judgment preview](JUDGMENT.md) · Compare actual model outputs, inspect three guided directions and rate anonymous pairs. Only independently reviewed improvements qualify for strict delivery. [Pilot evidence](benchmark-v3.json).
+
+[Earlier model review](SELF-REVIEW.md) · The previous study covered six models. Fresh runs on three models cover a record player, eclipse reminder and rail ticket. Each trial keeps the original HTML and every revision. A working original wins ties in product review.
 
 [Earlier freeform HTML study](FREEFORM.md) · Four open models generated 47 full documents. All 12 matched pairs, failed attempts and five model revisions are available for inspection. The renderer adds no product components.
 
@@ -107,3 +111,11 @@ The dependency-free browser runner requires an installed, permitted Chrome.
 Open dist/Functional_Minimalism_Preview.html for the complete offline demo. Open dist/Functional_Minimalism_Workshop.html for the standalone workshop.
 
 Remaining evidence limits: no human usability study, assistive-technology review, or paired model comparison has been run. Time and token savings remain unmeasured. Live Figma import and an Alps source pack remain unimplemented.
+
+### Design judgment pilot, 7 December
+
+The [pilot report](benchmark-v3.json) covers 20 matched trials, six generating checkpoints, eight products and one seed. The gallery also includes earlier work from four other checkpoints. Every pilot document had at least one recorded finding. Two of ten repairs reduced the finding count, seven had the same count, and one increased it. This is a diagnostic sample with two instruction versions. It cannot establish an improvement in preference.
+
+A separate local Qwen3 VL 8B check of the earlier Qwen3 4B Eclipse recording favored the guided revision in both anonymous orders. A first incomplete reply with a numeric strength was rejected. The subsequent review supplied explicit matching preferences on the two rating objects. The adapter preserves those judgments and rejects conflicting preferences. Resizing a single touch-enabled browser session produced false negatives at 320 and 390 pixels. The actual demo passed at 320, 390 and 1280 pixels. The isolated replay also passed after creating a fresh browser context at each size. The recording initially qualified for visual approval. On 11 December the project owner rejected its centered composition. The demo now marks it Needs review and preserves the earlier assessment. It is outside the fresh pilot and has no human preference rating. Browser emulation does not establish physical-device behavior.
+
+No external screenshot sharing, model training or human votes were used. The full benchmark, blind human preference and agreement requirements are outstanding.

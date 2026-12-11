@@ -14,6 +14,9 @@
   },
   "exports": {
     ".": "./src/core.mjs",
+    "./judgment": "./src/judgment.mjs",
+    "./references": "./src/design-references.mjs",
+    "./vision": "./src/vision.mjs",
     "./browser": "./src/browser.mjs",
     "./node": "./src/node.mjs",
     "./react": "./src/react.mjs"
@@ -39,6 +42,10 @@
     "trials:directions": "node scripts/explore.mjs",
     "trials:experiment": "node scripts/experiment.mjs",
     "trials:freeform": "node scripts/freeform.mjs",
+    "trials:v3": "node scripts/benchmark-generate.mjs",
+    "repair:v3": "node scripts/benchmark-repair.mjs",
+    "review:v3": "node scripts/benchmark-review.mjs",
+    "report:v3": "node scripts/benchmark-report.mjs",
     "audit:review": "node scripts/recheck-reviews.mjs",
     "trials:review": "node scripts/review-loop.mjs",
     "audit:freeform": "node scripts/audit-freeform.mjs",

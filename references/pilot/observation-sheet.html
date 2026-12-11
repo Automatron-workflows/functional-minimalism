@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <title>Total solar eclipse in Reykjavík · Working study</title>
+  <style>
+    * { box-sizing: border-box; }
+    body { margin: 0; background: #070808; color: #eeece4; font-family: "Instrument Sans", Helvetica, Arial, sans-serif; }
+    main {
+      position: relative; isolation: isolate; min-height: 100svh; display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(16rem, 27rem); gap: 5vw;
+      align-items: end; padding: clamp(2rem, 6vw, 7rem);
+    }
+    .plate { position: absolute; z-index: -1; inset: 0; width: 100%; height: 86%; object-fit: cover; object-position: left bottom; mask-image: linear-gradient(black 80%, transparent); }
+    h1, .time { font: normal 5rem/.93 "Baskervville", Baskerville, Georgia, serif; letter-spacing: -.055em; margin: 0; }
+    h1 { font-size: clamp(4.5rem, 8.6vw, 9.5rem); font-weight: 400; }
+    h1 em { display: block; font-weight: 400; }
+    .reading { padding-bottom: .35rem; }
+    .place, .date { margin: 0; color: #cac9c1; font-size: clamp(.98rem, 1.15vw, 1.2rem); }
+    .place { display: flex; align-items: baseline; gap: .65rem; letter-spacing: .015em; }
+    .place span { font-size: .83em; color: #a6a8a2; }
+    .time { display: block; font-size: clamp(5.2rem, 8.9vw, 9rem); margin: .13em 0 .11em; }
+    details { border-top: 1px solid #6c6d66; margin-top: 2rem; }
+    summary { display: flex; align-items: center; justify-content: space-between; gap: 1rem; min-height: 52px; cursor: pointer; list-style: none; }
+    summary::-webkit-details-marker { display: none; }
+    .mark::after { content: "+"; font-size: 1.5rem; font-weight: 300; }
+    summary:focus-visible { outline: 2px solid #e8d77f; outline-offset: 4px; }
+    summary:hover { color: #e8d77f; }
+    summary .remove, details[open] .set { display: none; }
+    details[open] .remove { display: inline; }
+    details[open] .mark::after { content: "−"; }
+    .result { margin: 0; color: #d7d3b9; font-size: .95rem; line-height: 1.5; }
+    @media (max-width: 720px) {
+      main { grid-template-columns: 1fr; align-content: end; gap: 1.8rem; padding: clamp(10rem, 37svh, 22rem) 1.5rem 1.55rem; }
+      .plate { height: min(57svh, 34rem); object-position: left center; mask-image: linear-gradient(black 68%, transparent); }
+      h1 { font-size: clamp(3.35rem, 9.4vw, 4.7rem); }
+      h1 em { display: inline; }
+      .reading { padding: 0; }
+      .time { font-size: clamp(4.1rem, 14vw, 6rem); margin: .12em 0; }
+      details { margin-top: 1.2rem; }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <img class="plate" src="corona-plate.webp" alt="Illustration of the silver corona tracing the edge of a dark lunar disk.">
+    <h1>Total solar <em>eclipse</em></h1>
+    <section class="reading" aria-label="Local observation">
+      <p class="place">Reykjavík <span>Local time</span></p>
+      <time class="time" datetime="2026-08-12T17:48">17:48</time>
+      <p class="date"><time datetime="2026-08-12">12 August 2026</time></p>
+      <details>
+        <summary><span class="set">Set reminder</span><span class="remove">Remove reminder</span><span class="mark" aria-hidden="true"></span></summary>
+        <p class="result">Reminder set in this preview.</p>
+      </details>
+    </section>
+  </main>
+</body>
+</html>

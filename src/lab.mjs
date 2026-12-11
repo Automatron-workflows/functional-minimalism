@@ -49,7 +49,9 @@ export function extractHTML(text) {
   const fenced = value.match(/```(?:html)?\s*([\s\S]*?)```/i);
   if (fenced) value = fenced[1].trim();
   const start = value.search(htmlStart);
-  if (start > 0) value = value.slice(start);
+  // Strip introductory prose only. An HTML fragment may begin with a style,
+  // heading or disclosure long before its first div.
+  if (start > 0 && !value.startsWith('<')) value = value.slice(start);
   const end = value.toLowerCase().lastIndexOf('</html>');
   if (end >= 0) value = value.slice(0, end + 7);
   if (!/^<!doctype/i.test(value) && !/^<html[\s>]/i.test(value)) {
@@ -179,18 +181,30 @@ export function providerHeaders(providerId, key) {
 }
 
 export function providerBody(providerId, { model, messages, maxTokens = 12000, temperature = 0.3, reasoningEffort = null }) {
+  let content = messages.user;
+  if (messages.images?.length) {
+    content = [{type: 'text', text: messages.user}];
+    for (const {label, url} of messages.images) {
+      const match = /^data:(image\/(?:webp|png|jpeg));base64,([A-Za-z0-9+/]+=*)$/.exec(url);
+      if (!match) throw Error('Expected a bundled reference image');
+      content.push({type: 'text', text: label});
+      content.push(providerId === 'anthropic'
+        ? {type: 'image', source: {type: 'base64', media_type: match[1], data: match[2]}}
+        : {type: 'image_url', image_url: {url}});
+    }
+  }
   if (providerId === 'anthropic') return {
     model,
     max_tokens: maxTokens,
     temperature,
     system: messages.system,
-    messages: [{ role: 'user', content: messages.user }]
+    messages: [{ role: 'user', content }]
   };
   if (providerId === 'openrouter') return {
     model,
     messages: [
       { role: 'system', content: messages.system },
-      { role: 'user', content: messages.user }
+      { role: 'user', content }
     ],
     max_tokens: maxTokens,
     temperature,
@@ -202,7 +216,7 @@ export function providerBody(providerId, { model, messages, maxTokens = 12000, t
     model,
     messages: [
       { role: 'system', content: messages.system },
-      { role: 'user', content: messages.user }
+      { role: 'user', content }
     ],
     ...(openAIReasoning ? { max_completion_tokens: maxTokens } : { max_tokens: maxTokens, temperature }),
     ...(reasoningEffort ? { reasoning_effort: reasoningEffort } : {})
@@ -251,6 +265,8 @@ export function parseModels(providerId, json) {
       id,
       label: row.display_name ?? row.name ?? id,
       free,
+      ...(row.architecture?.input_modalities?.includes('image') || row.capabilities?.image_input?.supported ||
+        providerId === 'openai' && /^gpt-5\.4-(?:nano|mini)(?:-2026-03-17)?$/.test(id) ? {visionInput:true} : {}),
       context: row.context_length ?? row.context_window ?? null,
       created: row.created ?? null
     };

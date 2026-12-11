@@ -175,25 +175,49 @@
       "tokens": 609,
       "finish": "stop",
       "pixels": {
-        "320": "395dc70e8c3cde493c09f9cd809d8916aba6b93ba30bfba0940edbc2113c46c2",
-        "390": "88f55c2d2b26e20b609e2d239dfed6d7de1c967eaaec16b322caf66f248b32ec",
-        "1280": "1558b26e3b36392ce6f0eb737fb0d8508b5a43fcc4a4c8e85f3555816493c542"
+        "320": "17c87c6b1ba99d3911e2aea0d7688e87343650cd1c5095c0596f1293b023870a",
+        "390": "b176d57cae48f61a842ddfa8eeaf299ad887c68c49805d92f63fe44e87d1b08b",
+        "1280": "dafe5d9d7d01533b854204daa27d332ace7cc93a42671cb5d97b5ba338e5d8f4"
       },
       "checks": {
         "320": [
+          "missing Zürich",
+          "missing Milan",
+          "missing 18",
+          "missing May",
+          "missing 08:33",
+          "missing 11:50",
+          "missing 4",
+          "missing 26",
           "missing action",
           "low contrast",
-          "missing reversible action"
+          "missing action result"
         ],
         "390": [
+          "missing Zürich",
+          "missing Milan",
+          "missing 18",
+          "missing May",
+          "missing 08:33",
+          "missing 11:50",
+          "missing 4",
+          "missing 26",
           "missing action",
           "low contrast",
-          "missing reversible action"
+          "missing action result"
         ],
         "1280": [
+          "missing Zürich",
+          "missing Milan",
+          "missing 18",
+          "missing May",
+          "missing 08:33",
+          "missing 11:50",
+          "missing 4",
+          "missing 26",
           "missing action",
           "low contrast",
-          "missing reversible action"
+          "missing action result"
         ]
       }
     },
@@ -299,6 +323,177 @@
         "320": [],
         "390": [],
         "1280": []
+      },
+      "independent": {
+        "evidence": [
+          {
+            "model": "mlx-community/Qwen3-4B-Instruct-2507-4bit",
+            "defects": [
+              "missing Total solar eclipse",
+              "missing 12 August 2026",
+              "small action",
+              "missing action result"
+            ],
+            "digest": "7683e452dd321eb33170da675485a5e8d9f876a61a8311f014f631bbfdff0808",
+            "screens": [
+              {
+                "width": 320,
+                "state": "ready",
+                "hash": "bb408c4d5f638cac19905f3f918cf71892de04422bad6e4bce58964c5db7fc7d"
+              },
+              {
+                "width": 320,
+                "state": "open",
+                "hash": "285cdcb3ef5aaf548f084768833b7abdbda1c9deeae311a3bcc273c36a56aca7"
+              },
+              {
+                "width": 390,
+                "state": "ready",
+                "hash": "a96bc74db913c6ada9f61bc0bad00d0299ff3dea40383da06e464ad4b446d2ff"
+              },
+              {
+                "width": 390,
+                "state": "open",
+                "hash": "04ebd635fb3ba2436d67f69d4dfe02d271ef6c2b05e2b25e86d5389a561ce959"
+              },
+              {
+                "width": 1280,
+                "state": "ready",
+                "hash": "62a7b73c55b57859814a5b1990cff60e1504c3937973ac8c30bd05c159e5ee0e"
+              },
+              {
+                "width": 1280,
+                "state": "open",
+                "hash": "e340d34c8e957ef8ab44de26e6c970bfa59c5f88fbe9765a251ed9f6aede8319"
+              }
+            ]
+          },
+          {
+            "model": "mlx-community/Qwen3-4B-Instruct-2507-4bit",
+            "defects": [],
+            "digest": "f6b9452ae99d6ac8852745bed5a2182d92af3644b595a4c0439f48684e560503",
+            "screens": [
+              {
+                "width": 320,
+                "state": "ready",
+                "hash": "a9de44d36872894e51c8c803b40433adda78d64bb69bf376a064590b1847ac5d"
+              },
+              {
+                "width": 320,
+                "state": "open",
+                "hash": "1d7ba1939ef03eca412ad8a722f6b6061c90ed66e1ce6baab37150b7b5c71c2b"
+              },
+              {
+                "width": 390,
+                "state": "ready",
+                "hash": "6fd8c16e8245d99b2d7a24813f667e4536f2c3f330fe73b22cc4374a75d9e11d"
+              },
+              {
+                "width": 390,
+                "state": "open",
+                "hash": "be9b5839ff3772b34a3b2cbbc1df80be11273e9707b0bb492ca18e971038f58d"
+              },
+              {
+                "width": 1280,
+                "state": "ready",
+                "hash": "8fae5c9894582cd28ceaaa9037d54e96a339f8c740f476d9bd25442db8a96a08"
+              },
+              {
+                "width": 1280,
+                "state": "open",
+                "hash": "025403afb76edb97ebaf2f88ddd6558b40a7f4fd82a82ac8e1ecd88c92112491"
+              }
+            ]
+          }
+        ],
+        "verdict": {
+          "decision": "approve",
+          "corrections": [],
+          "source": "guided",
+          "reason": "B’s corona graphic is more realistic and evocative, better conveying the eclipse’s visual impact. B’s design is superior in visual storytelling, with a more compelling and accurate representation of the eclipse.",
+          "strengths": [
+            "The corona is rendered with realistic luminosity and depth, matching the celestial event’s drama.",
+            "Clear, bold text announces the event and time with high contrast."
+          ],
+          "defects": [],
+          "evidence": [
+            {
+              "reviewer": "mlx-community/Qwen3-VL-8B-Instruct-4bit",
+              "slot": "B",
+              "result": {
+                "A": {
+                  "clarity": 3,
+                  "hierarchy": 3,
+                  "composition": 3,
+                  "restraint": 3,
+                  "character": 3,
+                  "function": 3,
+                  "critical": false,
+                  "strength": "Clear title and time display on all sizes.",
+                  "observation": "The corona graphic is flat and lacks luminous detail, failing to convey the celestial spectacle.",
+                  "preference": "B",
+                  "reason": "B’s corona graphic is more realistic and evocative, better conveying the eclipse’s visual impact."
+                },
+                "B": {
+                  "clarity": 5,
+                  "hierarchy": 5,
+                  "composition": 5,
+                  "restraint": 5,
+                  "character": 5,
+                  "function": 5,
+                  "critical": false,
+                  "strength": "The corona is rendered with realistic luminosity and depth, matching the celestial event’s drama.",
+                  "observation": "The 'Total solar eclipse' title is bold and centered, creating a strong visual anchor.",
+                  "preference": "B",
+                  "reason": "B’s design is superior in visual storytelling, with a more compelling and accurate representation of the eclipse."
+                },
+                "preference": "B",
+                "reason": "B’s corona graphic is more realistic and evocative, better conveying the eclipse’s visual impact. B’s design is superior in visual storytelling, with a more compelling and accurate representation of the eclipse."
+              }
+            },
+            {
+              "reviewer": "mlx-community/Qwen3-VL-8B-Instruct-4bit",
+              "slot": "A",
+              "result": {
+                "A": {
+                  "clarity": 4,
+                  "hierarchy": 4,
+                  "composition": 4,
+                  "restraint": 4,
+                  "character": 4,
+                  "function": 4,
+                  "critical": false,
+                  "strength": "Clear, bold text announces the event and time with high contrast.",
+                  "observation": "The 'Reminder set' feedback is small and positioned below the button, reducing visual impact.",
+                  "preference": "A",
+                  "reason": "A's minimalist design better conveys the celestial event's drama without distraction, while B's card-style layout feels more like a utility screen."
+                },
+                "B": {
+                  "clarity": 3,
+                  "hierarchy": 3,
+                  "composition": 3,
+                  "restraint": 3,
+                  "character": 3,
+                  "function": 3,
+                  "critical": false,
+                  "strength": "Includes safety information and duration, which is educational.",
+                  "observation": "The 'Set reminder' button is visually cluttered with arrows and lacks a clear state indicator for 'set' status.",
+                  "preference": "A",
+                  "reason": "A's design is more restrained and focused on the event, while B's card format feels less immersive and more like a notification panel."
+                },
+                "preference": "A",
+                "reason": "A's minimalist design better conveys the celestial event's drama without distraction, while B's card-style layout feels more like a utility screen. A's design is more restrained and focused on the event, while B's card format feels less immersive and more like a notification panel."
+              }
+            }
+          ]
+        },
+        "functionalDefects": []
+      },
+      "humanReview": {
+        "decision": "reject",
+        "scope": "demo/eclipse",
+        "source": "Matthias, 11 December 2026",
+        "reason": "It still feels like a generic generated screen. Explore a different composition."
       }
     },
     {
@@ -359,27 +554,21 @@
       "tokens": 591,
       "finish": "stop",
       "pixels": {
-        "320": "4ec9ebcc0868762add0baa3691c6f8d7a13b71580dd7ed8ccffd66dbeac5b564",
-        "390": "f56653686174fd8bb60aabb25a40c83eeae15f64507d2197817a49f63017f241",
-        "1280": "b2004abd849e87c4b29bf2db631fc524637ace9dac7eb4828be1f4c0259b921d"
+        "320": "634d98cdada17024c8178d15b6817ab1150060f7adace5721fe68e6c07f51830",
+        "390": "6d1ff97e162007d316b8f07b59b382cacebd7ebd7a4d3baabdc9b65ab2a45117",
+        "1280": "edc84a269e75f61b98b1653308fd44846d22b3a7801633ab5dbd31e3d0996c8c"
       },
       "checks": {
         "320": [
-          "missing action",
           "horizontal overflow",
-          "weak artwork",
-          "missing reversible action"
+          "weak artwork"
         ],
         "390": [
-          "missing action",
           "horizontal overflow",
-          "weak artwork",
-          "missing reversible action"
+          "weak artwork"
         ],
         "1280": [
-          "missing action",
-          "weak artwork",
-          "missing reversible action"
+          "weak artwork"
         ]
       }
     },
@@ -404,9 +593,9 @@
       "tokens": 425,
       "finish": "stop",
       "pixels": {
-        "320": "e3f34b27cb2bd3e190221cc5cab8fc1766ba99bf66cd5aaf72391db150117e1b",
-        "390": "31fb8af2e1473e0e7c7521e29881f0d3d0a9900007fae88c975c953630bfd492",
-        "1280": "d6aa8bebe4b2066efd17bc90f361ec7c6272eb381fa9ad29ad5f9beb0eb8d877"
+        "320": "96e09e74ac73683f720d1311a27f60619d8ccd8ff6f3462040e79384bd333f5e",
+        "390": "97aa10f2c3a16767703f1cd5c0a83c61fa47308873da96e82f1dfaa4e260af64",
+        "1280": "cad4c6447da2ec1f234466c2916c30e75c90b1d85655bc36b8397148555d6445"
       },
       "checks": {
         "320": [
@@ -416,9 +605,10 @@
           "missing August",
           "missing 2026",
           "missing 17:48",
-          "missing action",
           "low contrast",
-          "missing reversible action"
+          "flat type hierarchy",
+          "weak artwork",
+          "result already visible"
         ],
         "390": [
           "missing eclipse",
@@ -427,9 +617,10 @@
           "missing August",
           "missing 2026",
           "missing 17:48",
-          "missing action",
           "low contrast",
-          "missing reversible action"
+          "flat type hierarchy",
+          "weak artwork",
+          "result already visible"
         ],
         "1280": [
           "missing eclipse",
@@ -438,9 +629,10 @@
           "missing August",
           "missing 2026",
           "missing 17:48",
-          "missing action",
           "low contrast",
-          "missing reversible action"
+          "flat type hierarchy",
+          "weak artwork",
+          "result already visible"
         ]
       }
     },
@@ -506,23 +698,14 @@
       "tokens": 426,
       "finish": "stop",
       "pixels": {
-        "320": "84ece58e41bf3aa5be1ee22ece7c95697aceb3a126e04ff5130267bc1c055ed9",
-        "390": "323317976ef05f5ccfae654eb5267939b66702ee7bd62f9049fe2f6eafeb9013",
-        "1280": "0f7bf61e9adff294275c024439f55e37a365c65305c6cc309158891dd8f3babf"
+        "320": "80b36ff9ad74b7a7e9f77863178fc2e1d3c225ff215fadbcaaf80f3da17675dc",
+        "390": "a3591cc21e99a514c3b96e237caa71779a3aeac0646d4c5c8db67fce5c66c3fa",
+        "1280": "8efb5dc8013d25f3449bb09582542995b8543e96940d9b963761fe29d0d021b2"
       },
       "checks": {
-        "320": [
-          "missing action",
-          "missing reversible action"
-        ],
-        "390": [
-          "missing action",
-          "missing reversible action"
-        ],
-        "1280": [
-          "missing action",
-          "missing reversible action"
-        ]
+        "320": [],
+        "390": [],
+        "1280": []
       }
     },
     {

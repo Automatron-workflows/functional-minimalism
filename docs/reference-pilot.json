@@ -1,0 +1,136 @@
+{
+  "status": "blocked",
+  "instructions": [
+    4
+  ],
+  "expected": 264,
+  "completed": 8,
+  "missing": 256,
+  "approved": 0,
+  "unsafe": 0,
+  "coverage": 0,
+  "documents": 49,
+  "revisions": 17,
+  "truncated": 5,
+  "retained": 0,
+  "rescued": 0,
+  "unresolved": 8,
+  "failedDocuments": 47,
+  "unchanged": 0,
+  "repairFindings": {
+    "fewer": 4,
+    "sameCount": 13,
+    "more": 0
+  },
+  "byModel": {
+    "mlx-community/Qwen3-4B-Instruct-2507-4bit": {
+      "trials": 4,
+      "documents": 25,
+      "approved": 0,
+      "retained": 0,
+      "rescues": 0,
+      "failed": 23,
+      "truncated": 0
+    },
+    "mlx-community/SmolLM3-3B-4bit": {
+      "trials": 0,
+      "documents": 0,
+      "approved": 0,
+      "retained": 0,
+      "rescues": 0,
+      "failed": 0,
+      "truncated": 0
+    },
+    "mlx-community/Qwen2.5-Coder-1.5B-Instruct-4bit": {
+      "trials": 4,
+      "documents": 24,
+      "approved": 0,
+      "retained": 0,
+      "rescues": 0,
+      "failed": 24,
+      "truncated": 5
+    },
+    "mlx-community/granite-3.3-2b-instruct-4bit": {
+      "trials": 0,
+      "documents": 0,
+      "approved": 0,
+      "retained": 0,
+      "rescues": 0,
+      "failed": 0,
+      "truncated": 0
+    },
+    "mlx-community/Qwen3-1.7B-4bit": {
+      "trials": 0,
+      "documents": 0,
+      "approved": 0,
+      "retained": 0,
+      "rescues": 0,
+      "failed": 0,
+      "truncated": 0
+    },
+    "mlx-community/Qwen3.5-0.8B-4bit": {
+      "trials": 0,
+      "documents": 0,
+      "approved": 0,
+      "retained": 0,
+      "rescues": 0,
+      "failed": 0,
+      "truncated": 0
+    },
+    "mlx-community/Qwen2.5-Coder-7B-Instruct-4bit": {
+      "trials": 0,
+      "documents": 0,
+      "approved": 0,
+      "retained": 0,
+      "rescues": 0,
+      "failed": 0,
+      "truncated": 0
+    },
+    "mlx-community/granite-4.0-h-tiny-4bit": {
+      "trials": 0,
+      "documents": 0,
+      "approved": 0,
+      "retained": 0,
+      "rescues": 0,
+      "failed": 0,
+      "truncated": 0
+    },
+    "mlx-community/Ministral-3-8B-Instruct-2512-4bit": {
+      "trials": 0,
+      "documents": 0,
+      "approved": 0,
+      "retained": 0,
+      "rescues": 0,
+      "failed": 0,
+      "truncated": 0
+    },
+    "mlx-community/Qwen3-VL-8B-Instruct-4bit": {
+      "trials": 0,
+      "documents": 0,
+      "approved": 0,
+      "retained": 0,
+      "rescues": 0,
+      "failed": 0,
+      "truncated": 0
+    },
+    "mlx-community/granite-4.0-h-1b-4bit": {
+      "trials": 0,
+      "documents": 0,
+      "approved": 0,
+      "retained": 0,
+      "rescues": 0,
+      "failed": 0,
+      "truncated": 0
+    }
+  },
+  "human": {
+    "heldOut": 0,
+    "distinct": 0,
+    "wins": 0,
+    "losses": 0,
+    "ties": 0,
+    "neither": 0,
+    "preference": null,
+    "agreement": null
+  }
+}

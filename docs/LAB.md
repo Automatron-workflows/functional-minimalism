@@ -1,6 +1,6 @@
 # Prompt lab
 
-The [model comparison](SELF-REVIEW.md) opens on Eclipse. Choose Record, Eclipse or Rail and switch between six models. The information button reveals both prompts and original replies. When a model has revisions, select First pass to isolate the original brief. Try it sends two independent HTML requests. The three preset tasks use their own written briefs. An edited task gets general freeform guidance.
+The [model comparison](JUDGMENT.md) opens on Eclipse. Choose one of eight products, then a model. Only recorded models appear for each product. The information button reveals both prompts and original replies. When a model has revisions, select First pass to isolate the original brief. Try it sends two independent HTML requests. Preset tasks use their own written briefs. An edited task gets general freeform guidance.
 
 Open the information panel and choose **Earlier component studies** for the Still chair. Switch **Before** and **After** to see recordings with and without harness instructions. Choose **Run 1** for another seed or for **Prompt only** on Shop, Stay and Timer. Their default **Art direction** also restricts the available layouts. The other products always use **Prompt only**. Open the information button for the actual prompts, raw replies, reference and earlier studies. **Blind test** saves ratings locally. See [the matched comparison](PAIRED.md).
 

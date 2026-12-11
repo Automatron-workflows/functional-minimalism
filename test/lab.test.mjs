@@ -2,6 +2,20 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 import {buildBaselineMessages,buildHarnessMessages,contentOnlyHTML,extractHTML,parseModels,parseProviderResponse,providerBody,runSlug,sanitizeHTML} from '../src/lab.mjs';
+
+test('live references follow declared image support and each provider’s input format',()=>{
+ const url='data:image/webp;base64,QUJD';
+ const messages={system:'Draw a sleeve',user:'Record',images:[{label:'Supplied product image',url}]};
+ for(const [provider,entry] of [['anthropic',{id:'demo',capabilities:{image_input:{supported:true}}}],
+  ['openrouter',{id:'demo',architecture:{input_modalities:['text','image']}}],['openai',{id:'gpt-5.4-mini'}]]){
+  const [model]=parseModels(provider,[entry]);assert.equal(model.visionInput,true);
+  const request=providerBody(provider,{model:model.id,messages});
+  const content=request.messages.at(-1).content;
+  assert.equal(content[1].text,'Supplied product image');
+  assert.deepEqual(content[2],provider==='anthropic'?{type:'image',source:{type:'base64',media_type:'image/webp',data:'QUJD'}}:{type:'image_url',image_url:{url}});
+ }
+ assert.equal(parseModels('openrouter',[{id:'text',architecture:{input_modalities:['text']}}])[0].visionInput,undefined);
+});
 import {composeBrief,validateContract,validatePack} from '../src/core.mjs';
 import {craftScore} from '../src/craft.mjs';
 
@@ -115,4 +129,11 @@ test('the craft heuristic rewards restraint and a clear action',()=>{
  const highScore=craftScore(high).score,lowScore=craftScore(low).score;
  assert.ok(highScore>lowScore+30,`expected a meaningful gap, got ${highScore} vs ${lowScore}`);
  assert.ok(highScore>=90);
+});
+
+test('model fragments preserve semantic elements before the first div',()=>{
+ const fragment='<style>summary{padding:18px}</style><h1>Studio</h1><details><summary>Preview</summary><div>100% brightness</div></details>';
+ assert.ok(sanitizeHTML(fragment).includes(fragment));
+ assert.ok(sanitizeHTML('<details><summary>Open</summary><div>Code</div></details>').includes('<summary>Open</summary>'));
+ assert.ok(!sanitizeHTML('<script>alert(1)</script><div>Content</div>').includes('alert('));
 });
